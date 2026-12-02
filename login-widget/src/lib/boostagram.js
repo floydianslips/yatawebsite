@@ -35,13 +35,13 @@ import { withTimeout } from './utils.js'
 // Hardcoded lightning address for the show. No runtime kind-0 lookup —
 // boosts always go to one place, and a network round-trip on modal-open
 // just adds latency + a failure surface.
-export const RECIPIENT_LUD16 = 'localbitcoiners@getalby.com'
+export const RECIPIENT_LUD16 = 'YATA_SHOW_LN_ADDRESS'
 
 // Recipient npub for the optional kind 1 share-to-feed note. Decoded once
 // at module load; the hex pubkey populates the kind 1 `p` tag and the
 // raw npub goes into the `nostr:` mention so followers can click through
 // to the show's profile.
-export const RECIPIENT_NPUB = 'npub1cvcgs83gw6pcrhvtmlf8gdqaegx93qkznwry96jteqhh2cexgkfq45rtya'
+export const RECIPIENT_NPUB = 'YATA_SHOW_NPUB'
 export const RECIPIENT_PUBKEY_HEX = (() => {
   try {
     const d = nip19.decode(RECIPIENT_NPUB)
@@ -52,13 +52,13 @@ export const RECIPIENT_PUBKEY_HEX = (() => {
 // Site URL used in event tags + kind 1 share body. Hardcoded prod URL
 // regardless of where the modal was authored from — readers should land
 // on the live site, not localhost / preview env.
-export const SITE_URL = 'https://localbitcoiners.com'
+export const SITE_URL = 'https://YATA_DOMAIN'
 
 // RSS <podcast:guid> for the Local Bitcoiners feed. Used for NIP-73
 // external-content identity tags (i/k) on the kind 1 boost share notes so
 // GUID-aware podcast clients (Fountain, Primal, BoostMeBitch) can associate
 // the note with the show / episode.
-export const FEED_GUID = '56fbb1aa-da79-5e4b-bebc-3b934ab8914c'
+export const FEED_GUID = 'YATA_FEED_GUID'
 
 // Validate that a lud16 looks like a valid lightning address. Tightened
 // from `[a-zA-Z0-9.-]+` for the host to a real(ish) hostname rule —

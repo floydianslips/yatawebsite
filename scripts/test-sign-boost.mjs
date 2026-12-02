@@ -47,7 +47,7 @@ function realTemplate(over = {}) {
     episodeTitle: '002. Idea Economy',
     podcastGuid: '7c6f7875-2b73-491e-b32c-e2c8d6e91d53',
     itemGuid: 'a1b2c3',
-    bmbUrl: 'https://localbitcoiners.com/episode/a1b2c3',
+    bmbUrl: 'https://YATA_DOMAIN/episode/a1b2c3',
     ...over,
   })
 }
@@ -263,7 +263,7 @@ function envWith(over = {}) {
 }
 function post(body, env = envWith()) {
   return onRequestPost({
-    request: new Request('https://localbitcoiners.com/api/sign-boost', {
+    request: new Request('https://YATA_DOMAIN/api/sign-boost', {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'CF-Connecting-IP': '203.0.113.7' },
       body: typeof body === 'string' ? body : JSON.stringify(body),
@@ -468,7 +468,7 @@ function showTemplate(over = {}) {
     message: 'great episode',
     senderName: 'Smoke Tester',
     episode: { number: 24, title: 'Ep. 024 | Something', guid: 'abc-123' },
-    pageUrl: 'https://localbitcoiners.com',
+    pageUrl: 'https://YATA_DOMAIN',
     boostSession: SHOW_SESSION,
     ...over,
   })
@@ -493,7 +493,7 @@ await ok('it is the bots\' standalone note, line for line', () => {
   assert.equal(lines[2], '👤 Smoke Tester')
   assert.equal(lines[3], '💬 great episode')
   assert.equal(lines[4], '🎙️ Ep. 024 | Something')
-  assert.equal(lines[5], '🔗 https://localbitcoiners.com/ep024')
+  assert.equal(lines[5], '🔗 https://YATA_DOMAIN/ep024')
   assert.equal(lines[6], '')
   assert.equal(lines[7], '#LocalBitcoiners')
 })
@@ -502,7 +502,7 @@ await ok('a blank name is "A Local Bitcoiner", and a show boost links the site',
   const lines = t.content.split('\n')
   assert.equal(lines[2], '👤 A Local Bitcoiner')
   assert.equal(lines[3], '💬 great episode')
-  assert.equal(lines[4], '🔗 https://localbitcoiners.com')
+  assert.equal(lines[4], '🔗 https://YATA_DOMAIN')
   assert.equal(t.tags.some((x) => x[0] === 'i' && x[1].startsWith('podcast:item:guid:')), false)
   validateShowBoostTemplate(t)
 })
@@ -544,9 +544,9 @@ showRejects('a parenthetical claiming less than the headline is refused', (() =>
 })(), /invalid amount/)
 await ok('the 🔗 line and the r tag are this site\'s /ep page, matching the bot, whatever Fountain URL the episode carries', () => {
   const t = showTemplate({ episode: { number: 24, title: 'T', guid: 'g', fountainUrl: 'https://fountain.fm/episode/abc123' } })
-  assert.equal(t.content.split('\n').some((l) => l === '🔗 https://localbitcoiners.com/ep024'), true)
+  assert.equal(t.content.split('\n').some((l) => l === '🔗 https://YATA_DOMAIN/ep024'), true)
   assert.equal(t.content.includes('fountain.fm'), false)
-  assert.deepEqual(t.tags.filter((x) => x[0] === 'r').map((x) => x[1]), ['https://localbitcoiners.com/ep024'])
+  assert.deepEqual(t.tags.filter((x) => x[0] === 'r').map((x) => x[1]), ['https://YATA_DOMAIN/ep024'])
   validateShowBoostTemplate(t)
   const evil = showTemplate({ episode: { number: 24, title: 'T', guid: 'g', fountainUrl: 'https://evil.example/x' } })
   assert.equal(evil.content.includes('evil.example'), false)
@@ -558,7 +558,7 @@ await ok('a Feature boost’s naddr gets the bot’s web-link line, and the orac
   const meetup = nip19.naddrEncode({ kind: 31923, pubkey: pk, identifier: 'meet-1' })
   const listing = nip19.naddrEncode({ kind: 30402, pubkey: pk, identifier: 'item-1' })
   const other = nip19.naddrEncode({ kind: 30078, pubkey: pk, identifier: 'x' })
-  const message = `Boosting this article from https://localbitcoiners.com/?feed=articles#feeds\n\nnostr:${article} nostr:${article} nostr:${meetup} nostr:${listing} nostr:${other}`
+  const message = `Boosting this article from https://YATA_DOMAIN/?feed=articles#feeds\n\nnostr:${article} nostr:${article} nostr:${meetup} nostr:${listing} nostr:${other}`
   const t = showTemplate({ message })
   const lines = t.content.split('\n')
   const at = (prefix) => lines.findIndex((l) => l.startsWith(prefix))

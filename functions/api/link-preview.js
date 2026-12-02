@@ -28,7 +28,7 @@ const BODY_MAX_BYTES = 256 * 1024;
 const CACHE_SECONDS = 86_400;
 
 const ALLOWED_ORIGINS = new Set([
-  "https://localbitcoiners.com",
+  "https://YATA_DOMAIN",
   "http://localhost:8765",
   "http://127.0.0.1:8765",
   "http://localhost:8788",
@@ -39,7 +39,7 @@ const ALLOWED_ORIGINS = new Set([
 
 function pickCorsOrigin(originHeader) {
   return (typeof originHeader === "string" && ALLOWED_ORIGINS.has(originHeader))
-    ? originHeader : "https://localbitcoiners.com";
+    ? originHeader : "https://YATA_DOMAIN";
 }
 
 function json(body, corsOrigin, status = 200, cache = true) {
@@ -112,7 +112,7 @@ export async function onRequest(context) {
       method: "GET",
       redirect: "follow",
       headers: {
-        "User-Agent": "Mozilla/5.0 (compatible; LocalBitcoiners-LinkPreview/1.0; +https://localbitcoiners.com)",
+        "User-Agent": "Mozilla/5.0 (compatible; LocalBitcoiners-LinkPreview/1.0; +https://YATA_DOMAIN)",
         "Accept": "text/html,application/xhtml+xml;q=0.9,image/*;q=0.8,*/*;q=0.5",
         "Accept-Language": "en",
       },

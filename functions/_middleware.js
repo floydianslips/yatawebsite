@@ -8,8 +8,8 @@
 // from the raw HTML. Client-side rendering would have given every
 // shared link the generic site preview, which defeats the whole point.
 
-const RSS_URL = "https://serve.podhome.fm/rss/56fbb1aa-da79-5e4b-bebc-3b934ab8914c";
-const SITE_ORIGIN = "https://localbitcoiners.com";
+const RSS_URL = "YATA_FEED_URL";
+const SITE_ORIGIN = "https://YATA_DOMAIN";
 const OG_IMAGE = `${SITE_ORIGIN}/assets/LocalBitcoiners_banner.png`;
 const FETCH_TIMEOUT_MS = 10_000;
 const RESPONSE_MAX_BYTES = 5 * 1024 * 1024;
@@ -26,23 +26,23 @@ const EP_PATH_RE = /^\/ep(\d{1,4})\/?$/;
 // Subscribe-in-app dropdown URLs (show-level, not per-episode). Mirrors
 // the SUBSCRIBE_LINKS array on the homepage card; keep in sync.
 const SUBSCRIBE_LINKS = [
-  { name: "Fountain",     url: "https://fountain.fm/show/Q48WBr6nT3mrbwMZ8ydY" },
+  { name: "Fountain",     url: "YATA_FOUNTAIN_URL" },
   { name: "Podcast Guru", url: "https://app.podcastguru.io/podcast/local-bitcoiners-1874589042" },
   { name: "Podverse",     url: "https://podverse.fm/podcast/eKqrkoAVH" },
-  { name: "CurioCaster",  url: "https://curiocaster.com/podcast/pi7683299" },
-  { name: "Castamatic",   url: "https://castamatic.com/guid/56fbb1aa-da79-5e4b-bebc-3b934ab8914c" },
+  { name: "CurioCaster",  url: "https://curiocaster.com/podcast/piYATA_PODCASTINDEX_FEED_ID" },
+  { name: "Castamatic",   url: "https://castamatic.com/guid/YATA_FEED_GUID" },
 ];
 
 const HOSTS = [
   {
     name: "Reed",
-    npub: "npub1xgyjasdztryl9sg6nfdm2wcj0j3qjs03sq7a0an32pg0lr5l6yaqxhgu7s",
-    url: "https://primal.net/Reed",
+    npub: "YATA_HOST1_NPUB",
+    url: "https://primal.net/p/YATA_HOST1_NPUB",
   },
   {
     name: "Rev Hodl",
-    npub: "npub1f5pre6wl6ad87vr4hr5wppqq30sh58m4p33mthnjreh03qadcajs7gwt3z",
-    url: "https://primal.net/p/nprofile1qqsy6q3ua80awknlxp6m368qssqghct6ra6scca4meepumhcswkuwegutksft",
+    npub: "YATA_HOST2_NPUB",
+    url: "https://primal.net/p/YATA_HOST2_NPUB",
   },
 ];
 
@@ -852,34 +852,34 @@ function renderEpisodePage(ep) {
     <div class="footer-col footer-about">
       <h3>Local Bitcoiners</h3>
       <p>A Bitcoin podcast about meetup culture. Hosts Reed and Rev Hodl sit down with organizers from across the country on how they find, build, and grow local Bitcoin communities — not price charts, real-world grassroots adoption.</p>
-      <p>Run a meetup and want to come on, or curious about Grassroots Bitcoin and the quarterly organizer calls? <a href="mailto:localbitcoiners@gmail.com">localbitcoiners@gmail.com</a></p>
+      <p>Run a meetup and want to come on, or curious about Grassroots Bitcoin and the quarterly organizer calls? <a href="mailto:YATA_CONTACT_EMAIL">YATA_CONTACT_EMAIL</a></p>
       <div class="footer-hosts">
-        <a class="footer-host" href="https://primal.net/Reed" target="_blank" rel="noopener">⚡ Reed</a>
-        <a class="footer-host" href="https://primal.net/p/nprofile1qqsy6q3ua80awknlxp6m368qssqghct6ra6scca4meepumhcswkuwegutksft" target="_blank" rel="noopener">⚡ Rev Hodl</a>
+        <a class="footer-host" href="https://primal.net/p/YATA_HOST1_NPUB" target="_blank" rel="noopener">⚡ Reed</a>
+        <a class="footer-host" href="https://primal.net/p/YATA_HOST2_NPUB" target="_blank" rel="noopener">⚡ Rev Hodl</a>
       </div>
     </div>
 
     <div class="footer-col">
       <h3>Listen &amp; Follow</h3>
       <ul>
-        <li><a href="https://fountain.fm/show/Q48WBr6nT3mrbwMZ8ydY" target="_blank" rel="noopener">🎙 Fountain</a></li>
-        <li><a href="https://podcasts.apple.com/us/podcast/local-bitcoiners/id1874589042" target="_blank" rel="noopener">🍎 Apple Podcasts</a></li>
-        <li><a href="https://open.spotify.com/show/5v5AX2C7ubaV1xjfL2EMZV" target="_blank" rel="noopener">🎵 Spotify</a></li>
+        <li><a href="YATA_FOUNTAIN_URL" target="_blank" rel="noopener">🎙 Fountain</a></li>
+        <li><a href="YATA_APPLE_URL" target="_blank" rel="noopener">🍎 Apple Podcasts</a></li>
+        <li><a href="YATA_SPOTIFY_URL" target="_blank" rel="noopener">🎵 Spotify</a></li>
         <li><a href="https://www.youtube.com/@LocalBitcoiners" target="_blank" rel="noopener">▶️ YouTube</a></li>
         <li><a href="https://app.podcastguru.io/podcast/local-bitcoiners-1874589042" target="_blank" rel="noopener">🎧 Podcast Guru</a></li>
         <li><a href="https://podverse.fm/podcast/eKqrkoAVH" target="_blank" rel="noopener">🎧 Podverse</a></li>
-        <li><a href="https://curiocaster.com/podcast/pi7683299" target="_blank" rel="noopener">🎧 CurioCaster</a></li>
-        <li><a href="https://castamatic.com/guid/56fbb1aa-da79-5e4b-bebc-3b934ab8914c" target="_blank" rel="noopener">🎧 Castamatic</a></li>
-        <li><a href="https://serve.podhome.fm/rss/56fbb1aa-da79-5e4b-bebc-3b934ab8914c" target="_blank" rel="noopener">📡 RSS Feed</a></li>
+        <li><a href="https://curiocaster.com/podcast/piYATA_PODCASTINDEX_FEED_ID" target="_blank" rel="noopener">🎧 CurioCaster</a></li>
+        <li><a href="https://castamatic.com/guid/YATA_FEED_GUID" target="_blank" rel="noopener">🎧 Castamatic</a></li>
+        <li><a href="YATA_FEED_URL" target="_blank" rel="noopener">📡 RSS Feed</a></li>
       </ul>
     </div>
 
     <div class="footer-col">
       <h3>Connect</h3>
       <ul>
-        <li><a href="mailto:localbitcoiners@gmail.com">✉️ Email</a></li>
+        <li><a href="mailto:YATA_CONTACT_EMAIL">✉️ Email</a></li>
         <li><a href="https://x.com/LocalBitcoiners" target="_blank" rel="noopener">🐦 Twitter / X</a></li>
-        <li><a href="https://primal.net/p/nprofile1qqsvxvygrc58dqupmk9al5n5xswu5rzcstpfhpjzaf9ustm4vvnytys56dr5z" target="_blank" rel="noopener">🟣 Show on Nostr</a></li>
+        <li><a href="https://primal.net/p/YATA_SHOW_NPUB" target="_blank" rel="noopener">🟣 Show on Nostr</a></li>
         <li><a href="https://github.com/Reeds-Agent-Team/Bitcoin-Meetups" target="_blank" rel="noopener">📖 Meetup Resources</a></li>
         <li><a href="https://github.com/ReedBTC/localbitcoiners" target="_blank" rel="noopener">💻 Site Source</a></li>
       </ul>
@@ -888,7 +888,7 @@ function renderEpisodePage(ep) {
     <div class="footer-col">
       <h3>Support the Show</h3>
       <ul>
-        <li><a href="lightning:lb_v4v@getalby.com">⚡ Zap: lb_v4v@getalby.com</a></li>
+        <li><a href="lightning:YATA_V4V_LN_ADDRESS">⚡ Zap: YATA_V4V_LN_ADDRESS</a></li>
         <li>
           🔗 Silent Payment
           <a class="muted-link" href="https://docs.cakewallet.com/cryptos/bitcoin/#silent-payments" target="_blank" rel="noopener">(what's this?)</a>
@@ -904,7 +904,7 @@ function renderEpisodePage(ep) {
 
   </div>
   <div class="footer-bottom">
-    <p>© 2026 Local Bitcoiners Podcast &nbsp;·&nbsp; <a href="mailto:localbitcoiners@gmail.com">localbitcoiners@gmail.com</a></p>
+    <p>© 2026 Local Bitcoiners Podcast &nbsp;·&nbsp; <a href="mailto:YATA_CONTACT_EMAIL">YATA_CONTACT_EMAIL</a></p>
   </div>
 </footer>
 <!-- FOOTER:END -->

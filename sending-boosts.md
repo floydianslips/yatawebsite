@@ -95,9 +95,9 @@ This is the boost from 2026-09-03 rewritten as a keysend leg to Reed:
   "app_name": "bullishBoosts",
   "app_version": "1.0.0",
   "podcast": "Local Bitcoiners",
-  "feedID": "7683299",
-  "guid": "56fbb1aa-da79-5e4b-bebc-3b934ab8914c",
-  "url": "https://serve.podhome.fm/rss/56fbb1aa-da79-5e4b-bebc-3b934ab8914c",
+  "feedID": "YATA_PODCASTINDEX_FEED_ID",
+  "guid": "YATA_FEED_GUID",
+  "url": "YATA_FEED_URL",
   "episode": "Quiet on Quantum Loud on Privacy w/Satsie and Armin: Boston, MA | Ep. 027",
   "episode_guid": "12649a7e-ad7e-4db6-a384-56900442ab6c",
   "itemID": "59848974289",
@@ -105,7 +105,7 @@ This is the boost from 2026-09-03 rewritten as a keysend leg to Reed:
   "sender_name": "The Bullish ₿itcoiner",
   "sender_id": "a10260a2aa2f092d85e2c0b82e95eac5f8c60ea19c68e4898719b58ccaa23e3e",
   "senderPubkey": "a10260a2aa2f092d85e2c0b82e95eac5f8c60ea19c68e4898719b58ccaa23e3e",
-  "name": "reed@getalby.com",
+  "name": "YATA_HOST1_LN_ADDRESS",
   "value_msat": 37000,
   "value_msat_total": 111000,
   "ts": 1788410272
@@ -118,7 +118,7 @@ Which fields each reader actually uses:
 |---|---|---|
 | `action` | `boost` or `stream` | must be `boost` |
 | `podcast` | displayed | feed gate: must be exactly `Local Bitcoiners` if present |
-| `feedID` / `feedId` / `feed_id` | | feed gate: `7683299` if present |
+| `feedID` / `feedId` / `feed_id` | | feed gate: `YATA_PODCASTINDEX_FEED_ID` if present |
 | `url` | | feed gate: the Fountain feed URL if present |
 | `guid` / `feedGuid` / `podcastGuid` | | feed gate: `56fbb1aa-…` if present |
 | `episode` | displayed | episode title; placeholder values (`0`, `undefined`, …) are treated as absent |
@@ -166,7 +166,7 @@ rss::payment::boost https://castamatic.com/boost/AD7A6B29-F07E-4709-85DC-452D65E
 - The URL must be `https://` and contain no whitespace. Helipad reads up to
   the first whitespace. The LB bots strip a trailing `?payment=<id>` from the
   URL (Fountain's shape) and treat everything after the URL as the message.
-- Watch `commentAllowed` on the LNURL-pay response. reed@getalby.com allows
+- Watch `commentAllowed` on the LNURL-pay response. YATA_HOST1_LN_ADDRESS allows
   255 characters; the URL plus message must fit, so use short ids (Fountain
   uses a 20-character id, Tardbox a 26-character ULID).
 - The LNURL service must put the comment into the invoice description so it
@@ -197,7 +197,7 @@ record, decoded:
   "item_title": "003. Dimly LIT",
   "message": "Split test",
   "sender_name": "ChadF",
-  "recipient_address": "reed@getalby.com",
+  "recipient_address": "YATA_HOST1_LN_ADDRESS",
   "recipient_name": "Reed",
   "split": 33,
   "value_msat": 3000,
@@ -241,23 +241,23 @@ Use these exact values wherever a field asks for them.
 | | |
 |---|---|
 | Podcast title | `Local Bitcoiners` |
-| Podcast guid | `56fbb1aa-da79-5e4b-bebc-3b934ab8914c` |
-| Podcast Index feed id | `7683299` |
-| Feed URL | `https://serve.podhome.fm/rss/56fbb1aa-da79-5e4b-bebc-3b934ab8914c` |
+| Podcast guid | `YATA_FEED_GUID` |
+| Podcast Index feed id | `YATA_PODCASTINDEX_FEED_ID` |
+| Feed URL | `YATA_FEED_URL` |
 | Episode guid | the `<guid>` of the RSS item, e.g. `12649a7e-ad7e-4db6-a384-56900442ab6c` for Ep. 027 |
 
 The value block is lightning-address only:
 
 ```xml
 <podcast:value type="lightning" method="lnaddress">
-  <podcast:valueRecipient name="reed@getalby.com" split="33" type="lnaddress" address="reed@getalby.com"/>
-  <podcast:valueRecipient name="revhodl@minibits.cash" split="33" type="lnaddress" address="revhodl@minibits.cash"/>
-  <podcast:valueRecipient name="lb_v4v@getalby.com" split="34" type="lnaddress" address="lb_v4v@getalby.com"/>
+  <podcast:valueRecipient name="YATA_HOST1_LN_ADDRESS" split="33" type="lnaddress" address="YATA_HOST1_LN_ADDRESS"/>
+  <podcast:valueRecipient name="YATA_HOST2_LN_ADDRESS" split="33" type="lnaddress" address="YATA_HOST2_LN_ADDRESS"/>
+  <podcast:valueRecipient name="YATA_V4V_LN_ADDRESS" split="34" type="lnaddress" address="YATA_V4V_LN_ADDRESS"/>
 </podcast:value>
 ```
 
 Episodes override this with guest splits; always read the item-level block
-when there is one. Of the hosts, only `reed@getalby.com` exposes the keysend
+when there is one. Of the hosts, only `YATA_HOST1_LN_ADDRESS` exposes the keysend
 well-known endpoint today, so a spec-following client ends up sending Path A
 to Reed and Path B to the others. That is fine: each recipient's tooling only
 ever sees its own leg.

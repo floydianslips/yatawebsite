@@ -42,13 +42,13 @@ import MultiLegBoostForm from './MultiLegBoostForm.jsx'
 import ConfirmLeaveOverlay from './ConfirmLeaveOverlay.jsx'
 
 const SHOW_RECIPIENTS_RAW = [
-  { name: 'Reed',     address: 'reed@getalby.com',      splitWeight: 33, type: 'lnaddress' },
-  { name: 'RevHodl',  address: 'revhodl@minibits.cash', splitWeight: 33, type: 'lnaddress' },
-  { name: 'LB V4V',   address: 'lb_v4v@getalby.com',    splitWeight: 34, type: 'lnaddress' },
+  { name: 'Reed',     address: 'YATA_HOST1_LN_ADDRESS',      splitWeight: 33, type: 'lnaddress' },
+  { name: 'RevHodl',  address: 'YATA_HOST2_LN_ADDRESS', splitWeight: 33, type: 'lnaddress' },
+  { name: 'LB V4V',   address: 'YATA_V4V_LN_ADDRESS',    splitWeight: 34, type: 'lnaddress' },
 ]
 // The leg a feature takes over. Named rather than indexed so a future
 // reorder of the list above can't silently redirect a host's sats.
-const REASSIGNABLE_ADDRESS = 'lb_v4v@getalby.com'
+const REASSIGNABLE_ADDRESS = 'YATA_V4V_LN_ADDRESS'
 const REASSIGNABLE_WEIGHT = SHOW_RECIPIENTS_RAW.find((r) => r.address === REASSIGNABLE_ADDRESS).splitWeight
 
 function buildSplits(recipients) {

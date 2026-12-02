@@ -240,7 +240,7 @@ async function payNodeLegViaKeysend({ leg, update, baseResult, wallet, episodeMe
     episodeTitle: episodeMeta?.title || '',
     podcastGuid: FEED_GUID,
     itemGuid: episodeMeta?.guid || '',
-    url: epNum ? `https://localbitcoiners.com/ep${epNum.padStart(3, '0')}` : (pageUrl || 'https://localbitcoiners.com'),
+    url: epNum ? `https://YATA_DOMAIN/ep${epNum.padStart(3, '0')}` : (pageUrl || 'https://YATA_DOMAIN'),
     recipientName: leg.recipient.name || '',
     boostUuid: boostSession || '',
   })

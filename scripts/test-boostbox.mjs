@@ -59,7 +59,7 @@ function stubUpstream({ status = 200, body = null, headers = {} } = {}) {
 const realFetch = globalThis.fetch
 
 function post(body, env) {
-  const request = new Request('https://localbitcoiners.com/api/boostbox', {
+  const request = new Request('https://YATA_DOMAIN/api/boostbox', {
     method: 'POST',
     headers: { 'content-type': 'application/json', 'cf-connecting-ip': '203.0.113.4' },
     body: typeof body === 'string' ? body : JSON.stringify(body),

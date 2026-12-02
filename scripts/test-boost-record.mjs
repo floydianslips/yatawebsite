@@ -32,7 +32,7 @@ function ok(label, fn) {
 
 const SENDER_HEX = '0a6863dfcf6534171557d9cac249ef47e0c5d6caa5c311a853149f535ef48681'
 const SENDER_NPUB = 'npub1pf5x8h70v56pw92hm89vyj00glsvt4k25hp3r2znzj04xhh5s6qs0jthwf'
-const SHOW_HEX = 'c330881e28768381dd8bdfd274341dca0c5882c29b8642ea4bc82f7563264592'
+const SHOW_HEX = 'c'.repeat(64) // synthetic stand-in for the show key (YATA_SHOW_PUBKEY_HEX); must be valid hex
 const ROOT = 'e36cb32dad0e08cfc6f1e2519f4c955a67c2a6bbc2797922626b3078eaaf3fd4'
 
 // A real Fountain trailer: the nevent is the zap receipt (kind 9735).

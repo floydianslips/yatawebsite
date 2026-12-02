@@ -20,8 +20,8 @@ same `d` tag and a newer `created_at` just refreshes it.
 
 Publish from the show's public account:
 
-- npub: `npub1cvcgs83gw6pcrhvtmlf8gdqaegx93qkznwry96jteqhh2cexgkfq45rtya`
-- hex:  `c330881e28768381dd8bdfd274341dca0c5882c29b8642ea4bc82f7563264592`
+- npub: `YATA_SHOW_NPUB`
+- hex:  `YATA_SHOW_PUBKEY_HEX`
 
 ⚠️ **Confirm the bots can sign as this account.** If the boost-publisher
 signs with a different key, either publish the packs from that key
@@ -39,7 +39,7 @@ website link's `?p=` MUST be the same pubkey.
     ["d", "<slug>"],                       // stable per pack — see table
     ["title", "<title>"],
     ["description", "<optional>"],
-    ["image", "https://localbitcoiners.com/assets/LocalBitcoiners.png"],  // optional
+    ["image", "https://YATA_DOMAIN/assets/LocalBitcoiners.png"],  // optional
     ["p", "<member hex pubkey>"],          // one per member
     ["p", "<member hex pubkey>"],
     ...
@@ -88,8 +88,8 @@ survive only as the definition of who belongs in `lb-supporters-all`.
 **Booster tiers** — from `data/sats.json` rows:
 - Group by `sender_npub`; sum `total_sats` (boosts **and** streams).
 - Exclude hosts (same two npubs the page/stats use):
-  - Reed: `npub1xgyjasdztryl9sg6nfdm2wcj0j3qjs03sq7a0an32pg0lr5l6yaqxhgu7s`
-  - Rev Hodl: `npub1f5pre6wl6ad87vr4hr5wppqq30sh58m4p33mthnjreh03qadcajs7gwt3z`
+  - Reed: `YATA_HOST1_NPUB`
+  - Rev Hodl: `YATA_HOST2_NPUB`
 - Each supporter lands in exactly one tier by lifetime total (≥100k, ≥69k,
   ≥21k, else ≥1).
 - **Only supporters with an `sender_npub`** go in packs. Name-only
@@ -103,7 +103,7 @@ comma-split, validate `^npub1[02-9ac-hj-np-z]{58}$`).
 
 **Coding Contributors** — hardcoded, must match `CODING_CONTRIBUTORS` in
 `assets/js/supporters.js`:
-- Reed: `npub1xgyjasdztryl9sg6nfdm2wcj0j3qjs03sq7a0an32pg0lr5l6yaqxhgu7s`
+- Reed: `YATA_HOST1_NPUB`
 - Chad Farrow: `npub177fz5zkm87jdmf0we2nz7mm7uc2e7l64uzqrv6rvdrsg8qkrg7yqx0aaq7`
 
 ## Cadence
@@ -123,7 +123,7 @@ Publish to the show's write relays + the usual fallback set
 Each category's "Follow Pack" button links to:
 
 ```
-https://following.space/d/<slug>?p=c330881e28768381dd8bdfd274341dca0c5882c29b8642ea4bc82f7563264592
+https://following.space/d/<slug>?p=YATA_SHOW_PUBKEY_HEX
 ```
 
 e.g. Show Guests → `https://following.space/d/lb-supporters-guests?p=c330881e…2645 92`

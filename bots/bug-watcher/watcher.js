@@ -29,7 +29,7 @@ import { nip19 } from 'nostr-tools'
 const CONFIG = {
   // Shared bug relay (same one mynostr uses); LB reports are isolated by
   // the `tag` below, which the relay's strfry write-policy must whitelist.
-  relay:  'wss://relay.mynostr.app',
+  relay:  'wss://YATA_RELAY_HOST',
   tag:    'localbitcoiners-alpha',  // strict — events without this exact tag are ignored
   repo:   'ReedBTC/localbitcoiners',
   // No in-app Known Issues viewer on LB (yet), so just label + route.

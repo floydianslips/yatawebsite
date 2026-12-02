@@ -6,7 +6,7 @@
  * to the thing being featured (an naddr, or the OnlyBoosts episode URL). The
  * sats-log bot scans the message and the item lands in the tab's gold box.
  * What this module adds is the money side: the show's third split leg (34%,
- * normally the show's V4V wallet, lb_v4v@getalby.com) is pointed at whoever made the thing, so the sats follow
+ * normally the show's V4V wallet, YATA_V4V_LN_ADDRESS) is pointed at whoever made the thing, so the sats follow
  * what is being promoted. The two host legs are untouched, which is what keeps
  * the bots' LB-feed-identity classifier seeing the boost as ours.
  *

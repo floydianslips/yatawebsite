@@ -49,7 +49,7 @@ PUBLISHED_EVENTS_FILE = _BOTS_ROOT / "boost-publisher/published_events.json"
 DONATION_EVENTS_FILE = _BOTS_ROOT / "localbitcoiners-publisher/donation_events.json"
 
 # Alby Hub appIds that route to the LB donations lightning address
-# (localbitcoiners@getalby.com — appId 28). Any settled tx on these apps
+# (YATA_SHOW_LN_ADDRESS — appId 28). Any settled tx on these apps
 # with `descriptionHash` set, that doesn't match an earlier classifier
 # source (LocalBitcoinersEpNNN, rss::payment::*, keysend), is treated as a
 # candidate lb_donation and confirmed via kind 30078 lookup. Deployment-
@@ -111,7 +111,7 @@ V4V_RELAYS = [
 LB_WEBSITE_RE = LB.website_comment_re
 
 # Show-level website boosts route through the website's own 33/33/34 split
-# (not the RSS zap split). LB's leg is the 33% to reed@getalby.com — the
+# (not the RSS zap split). LB's leg is the 33% to YATA_HOST1_LN_ADDRESS — the
 # kind 30078's `amount` tag is that leg's pre-fee msats, and we divide by
 # this divisor to recover the donor's full intended amount for display.
 # Independent from `get_divisor()` (which tracks RSS-zap-split history) so
@@ -133,7 +133,7 @@ LB_SHOW_URL   = f"https://fountain.fm/show/{LB_SHOW_ID}"
 # the note with the show / episode. See build_podcast_guid_tags.
 LB_FEED_GUID  = LB.guid
 
-# Podcast Index feed id for the Local Bitcoiners feed (byfeedid=7683299).
+# Podcast Index feed id for the Local Bitcoiners feed (byfeedid=YATA_PODCASTINDEX_FEED_ID).
 # The most spoof-resistant of the feed-identity signals a boostagram carries.
 # Confirmed against the PI API alongside LB_FEED_GUID / RSS_FEED. See
 # LB_FEED_IDENTITY and feed_verdict for how these gate incoming boosts.
@@ -251,7 +251,7 @@ def record_reply_event(events, payment_hash, reply_id):
         return
     rec["reply_id"] = reply_id
 
-FOUNTAIN_VIEWER = "c330881e28768381dd8bdfd274341dca0c5882c29b8642ea4bc82f7563264592"
+FOUNTAIN_VIEWER = "YATA_SHOW_PUBKEY_HEX"
 RSS_FEED        = LB.feed_url
 SPLIT_CUTOFF_V2 = "2026-03-29T13:10:00Z"   # 98% → 49%
 SPLIT_CUTOFF_V3 = "2026-04-20T20:23:25Z"   # 49% → 33%
@@ -274,9 +274,9 @@ def get_divisor(settled_at):
 # because the feed and the node have not always agreed on which one is live,
 # and a boost is reconstructed against whichever the block actually names.
 OUR_VALUE_ADDRESSES = frozenset({
-    "reed@getalby.com",
-    "reed@localbitcoiners.com",
-    "localbitcoiners@getalby.com",
+    "YATA_HOST1_LN_ADDRESS",
+    "YATA_HOST1_ALT_LN_ADDRESS",
+    "YATA_SHOW_LN_ADDRESS",
 })
 
 # Below this, a back-calculated total is dominated by sat-granularity rounding
@@ -1232,7 +1232,7 @@ def _fountain_episode_feed(episode_url, cache):
 KNOWN_BOOST_PAGE_HOSTS = ("fountain.fm", "castamatic.com", "tardbox.com")
 
 # Any of these appearing in a boost page's HTML positively names Local
-# Bitcoiners. Deliberately excludes LB_FEED_ID ("7683299") — a bare 7-digit
+# Bitcoiners. Deliberately excludes LB_FEED_ID ("YATA_PODCASTINDEX_FEED_ID") — a bare 7-digit
 # number matches by coincidence in a page of ids and timestamps.
 LB_PAGE_MARKERS = LB.page_markers
 
@@ -1407,7 +1407,7 @@ def classify_lb_tx(tx, cache=None):
 
     # Wallet gate. The hub API is node-wide, so a sub-wallet's incoming payments
     # arrive in the same list as ours. Since 2026-09 the show's V4V leg
-    # (lb_v4v@getalby.com) IS such a sub-wallet: one boost settles twice on
+    # (YATA_V4V_LN_ADDRESS) IS such a sub-wallet: one boost settles twice on
     # this hub, once per leg, each with its own payment hash. Only the wallets
     # in LB.ingest_app_ids feed this pipeline, so the second leg is invisible
     # here and can neither publish a second note nor double a total. Anything
@@ -1434,7 +1434,7 @@ def classify_lb_tx(tx, cache=None):
     if boostagram.get("action") == "boost":
         return _classify_keysend(tx, boostagram, payment_hash, settled_at, our_msats, cache)
 
-    # General LB donations: V4V 2.0 boosts to localbitcoiners@getalby.com that
+    # General LB donations: V4V 2.0 boosts to YATA_SHOW_LN_ADDRESS that
     # don't carry an episode tag (LocalBitcoinersEp NNN). Confirmed by the
     # presence of a kind 30078 keyed on paymentHash. Vanilla LN-address tips
     # without a kind 30078 fall through to None just like any other unmatched
@@ -2387,7 +2387,7 @@ def _classify_keysend(tx, boostagram, payment_hash, settled_at, our_msats, cache
     return info
 
 def _classify_lb_donation(tx, payment_hash, settled_at, our_msats, cache):
-    """General V4V 2.0 donation to localbitcoiners@getalby.com — distinct
+    """General V4V 2.0 donation to YATA_SHOW_LN_ADDRESS — distinct
     from website episode boosts (which match LocalBitcoinersEpNNN) because
     these aren't tied to any specific episode. The donations bot already
     publishes a real-time receipt note for these; the classifier surfaces
@@ -2535,10 +2535,10 @@ def _sender_display(info):
         return "Anon"
     return None
 
-LB_EPISODE_PAGE = "https://localbitcoiners.com/ep"
+LB_EPISODE_PAGE = "https://YATA_DOMAIN/ep"
 
 def episode_page_url(info):
-    """The site's own page for the boost's episode, `https://localbitcoiners.com/
+    """The site's own page for the boost's episode, `https://YATA_DOMAIN/
     ep` + the 3-digit number, or None for a show-level boost or an unknown
     episode. Since 2026-11-25 the 🔗 line prints this for every source, because
     the feed's item <link>s point at these pages and stop naming Fountain. The

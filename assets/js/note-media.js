@@ -104,13 +104,13 @@ export function linkLabel(url, max = 48) {
  *     `🔗 https://fountain.fm/episode/…` line on every show note, the same
  *     link Fountain's donor notes end with, BoostMeBuddy's `?podcast=`,
  *     Podcast Index, pod.link, Castamatic, Podcast Guru, Podhome, Wavlake,
- *     OnlyBoosts, and this site's own bare `https://localbitcoiners.com`
+ *     OnlyBoosts, and this site's own bare `https://YATA_DOMAIN`
  *     footer and `/ep###` pages. The meta row links the episode already.
  *
  * A share card or banner goes wherever it sits. A listen link goes only
  * when it is ALONE ON ITS LINE (a symbol or emoji in front allowed), which
  * is how every template writes it; one inside the booster's own sentence
- * ("Boosting this episode from https://localbitcoiners.com/feeds") is their
+ * ("Boosting this episode from https://YATA_DOMAIN/feeds") is their
  * prose and stays. The "Find it on <app>" line some relay bots write above
  * their link goes with it. The 📅 / 📄 / 🛒 feature lines stay: they point
  * at the featured item, which the card does not otherwise link. The note
@@ -135,7 +135,7 @@ const LISTEN_LINK_RE = new RegExp('^https?://(?:www\\.)?(?:' + [
   'serve\\.podhome\\.fm/episodepage/',
   'wavlake\\.com/(?:track|album)/',
   'onlyboosts\\.social/(?:episode|show)/',
-  'localbitcoiners\\.com/?(?:ep\\d+/?)?$',
+  'YATA_DOMAIN/?(?:ep\\d+/?)?$', // the site's own domain; escape its dots when filled in
 ].join('|') + ')', 'i')
 // A line that is nothing but a URL, with at most a symbol or emoji before it.
 const LINK_LINE_RE = /^[^\p{L}\p{N}\s]*\s*(https?:\/\/\S+)\s*$/u

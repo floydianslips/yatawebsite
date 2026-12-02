@@ -209,7 +209,7 @@ def test_registry():
           bf.LB_WEBSITE_RE.match("SoloPodEp001") is None)
     ident = feeds.identify_feed
     check("an LB keysend identifies as localbitcoiners",
-          ident({"title": "Local Bitcoiners", "feed_id": "7683299"}) == "localbitcoiners")
+          ident({"title": "Local Bitcoiners", "feed_id": "YATA_PODCASTINDEX_FEED_ID"}) == "localbitcoiners")
     check("Chad and Reeds by podhome url with feedId 0",
           ident({"title": "Chad and Reeds Podcast", "feed_id": "0",
                  "feed_url": "https://serve.podhome.fm/rss/7c6f7875-2b73-491e-b32c-e2c8d6e91d53"})
@@ -256,8 +256,8 @@ LB_KEYSEND = {
     "type": "incoming", "state": "settled", "amount": 10_000_000,
     "paymentHash": "ab" * 32, "settledAt": "2026-09-11T21:00:00Z",
     "boostagram": {
-        "action": "boost", "podcast": "Local Bitcoiners", "feedId": "7683299",
-        "url": "https://feeds.fountain.fm/uv4pyDVtNAiiCCx5emOU",
+        "action": "boost", "podcast": "Local Bitcoiners", "feedId": "YATA_PODCASTINDEX_FEED_ID",
+        "url": "YATA_LEGACY_FEED_URL",
         "episode": "Reducing Friction and Increasing Velocity builds Culture | Ep. 028",
         "message": "great show", "appName": "TestApp", "senderName": "tester",
         "valueMsatTotal": 10_000_000,
@@ -366,7 +366,7 @@ def test_boost_session():
         cache["kind_30078"][ph] = {
             "content": "hello from the site",
             "tags": [["d", ph], ["sender", ""], ["amount", "330000"], ["amount_total", "1000000"],
-                     ["recipient", "reed@getalby.com"], ["boost_session", "sess-1"],
+                     ["recipient", "YATA_HOST1_LN_ADDRESS"], ["boost_session", "sess-1"],
                      ["item_guid", "guid-028"], ["episode_title", "Ep. 028"]],
         }
         cache["kind_30078_by_d"]["sess-1"] = []
@@ -399,19 +399,19 @@ def test_podhome_move():
     contentLink, else a fountain.fm/episode/ <link>, else nothing."""
     print("podhome move")
     lb = bf.LB
-    for u in ("https://serve.podhome.fm/rss/56fbb1aa-da79-5e4b-bebc-3b934ab8914c",
-              "https://feeds.fountain.fm/uv4pyDVtNAiiCCx5emOU"):
+    for u in ("YATA_FEED_URL",
+              "YATA_LEGACY_FEED_URL"):
         check(f"feed url {u} → LB",
               bf.feed_verdict({"feed_url": u, "title": "Local Bitcoiners"},
                               lb.identity()) == bf.FEED_MATCH)
         check(f"feed url {u} → identify_feed localbitcoiners",
               bf.identify_feed({"feed_url": u}) == "localbitcoiners")
-    for fid in ("7683299", "8129640"):
+    for fid in ("YATA_PODCASTINDEX_FEED_ID", "YATA_PODCASTINDEX_FEED_ID_ALT"):
         check(f"PI feed id {fid} → LB",
               bf.feed_verdict({"feed_id": fid, "title": "Local Bitcoiners"},
                               lb.identity()) == bf.FEED_MATCH)
     check("primary feed_url is Podhome",
-          lb.feed_url == "https://serve.podhome.fm/rss/56fbb1aa-da79-5e4b-bebc-3b934ab8914c")
+          lb.feed_url == "YATA_FEED_URL")
     fid = bf._item_fountain_id
     check("contentLink wins over <link>",
           fid('<link>https://fountain.fm/episode/BBB</link>'
@@ -420,7 +420,7 @@ def test_podhome_move():
           fid("<link>https://fountain.fm/episode/HNqXnzeY6eLR0cIFPkuz</link>") == "HNqXnzeY6eLR0cIFPkuz")
     check("non-Fountain <link> (Ep. 001's nostree.me) → None",
           fid("<link>https://nostree.me/npub1cvcgs83gw6pc</link>") is None)
-    check("site <link> → None", fid("<link>https://localbitcoiners.com/</link>") is None)
+    check("site <link> → None", fid("<link>https://YATA_DOMAIN/</link>") is None)
     check("no link at all → None", fid("<title>x</title>") is None)
 
 
@@ -430,27 +430,27 @@ def test_episode_page_link():
     own URL otherwise."""
     print("episode page link")
     epu = bf.episode_page_url
-    check("padded number → /ep038", epu({"episode_number": "038"}) == "https://localbitcoiners.com/ep038")
-    check("unpadded number → /ep001", epu({"episode_number": "1"}) == "https://localbitcoiners.com/ep001")
+    check("padded number → /ep038", epu({"episode_number": "038"}) == "https://YATA_DOMAIN/ep038")
+    check("unpadded number → /ep001", epu({"episode_number": "1"}) == "https://YATA_DOMAIN/ep001")
     check("show-level → None", epu({"episode_number": "038", "show_level": True}) is None)
     check("no number → None", epu({"episode_number": None}) is None)
     check("non-numeric → None", epu({"episode_number": "abc"}) is None)
     check("Ep. 001's Fountain title (no number) → /ep001",
           epu({"episode_number": None, "episode_id": "",
                "episode_title": "Local Bitcoiners • 001. Starting and Growing Meetups"})
-          == "https://localbitcoiners.com/ep001")
+          == "https://YATA_DOMAIN/ep001")
     base = {"message": "", "total_sats": 111, "app_name": "Fountain", "sender_npub": None,
             "sender_name": "", "source": "fountain_boost", "guests": [],
             "episode_title": "Local Bitcoiners • Ep. 038", "legs_failed": 0}
     note = bf.format_note_from_info({**base, "episode_number": "038",
                                      "episode_url": "https://fountain.fm/episode/HNqXnzeY6eLR0cIFPkuz"})
     check("Fountain boost prints the site page, not Fountain",
-          "\n🔗 https://localbitcoiners.com/ep038\n" in note and "fountain.fm/episode" not in note)
+          "\n🔗 https://YATA_DOMAIN/ep038\n" in note and "fountain.fm/episode" not in note)
     note = bf.format_note_from_info({**base, "episode_number": "038", "episode_url": None,
                                      "source": "website", "app_name": "localbitcoiners.com"})
     check("website boost with no Fountain id still gets the line",
-          "\n🔗 https://localbitcoiners.com/ep038\n" in note)
-    show = "https://fountain.fm/show/Q48WBr6nT3mrbwMZ8ydY"
+          "\n🔗 https://YATA_DOMAIN/ep038\n" in note)
+    show = "YATA_FOUNTAIN_URL"
     note = bf.format_note_from_info({**base, "episode_number": None, "show_level": True,
                                      "episode_title": "", "episode_url": show})
     check("show-level keeps its URL", f"\n🔗 {show}\n" in note)

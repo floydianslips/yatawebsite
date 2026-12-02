@@ -8,7 +8,7 @@ import { nodePubkeyOf } from './keysendLookup.js'
  *
  * The global map is EMPTY as of 2026-09-11. From 2026-04 until then the
  * 2% leg the RSS feed attributes to Fountain's boostbot was rerouted to
- * the show's own V4V wallet (aquafox30@primal.net) before payment; Reed
+ * the show's own V4V wallet (YATA_LEGACY_V4V_LN_ADDRESS) before payment; Reed
  * ended that so the feed speaks for itself, and because the leg goes away
  * with the next hosting change regardless. The machinery stays because the
  * per-episode layer below still uses it.
@@ -99,13 +99,13 @@ export function getRecipientOverrides(episodeNumber) {
  * miss the metadata publish.
  */
 export const META_PUBLISH_ALLOWLIST = new Set([
-  'localbitcoiners@getalby.com',
+  'YATA_SHOW_LN_ADDRESS',
   // Reed's host leg. Both addresses are allowlisted so the show's boost
   // splits can point at either one — they're never both live in a single
   // episode's splits; the second is a hot standby if the primary's LNURL
   // host is down, so the kind 30078 publish keeps working after a swap.
-  'reed@getalby.com',
-  'reed@localbitcoiners.com',
+  'YATA_HOST1_LN_ADDRESS',
+  'YATA_HOST1_ALT_LN_ADDRESS',
 ])
 
 export function shouldPublishMetadata(address) {

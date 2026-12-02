@@ -1,4 +1,4 @@
-const UPSTREAM_URL = "https://relay.mynostr.app/sats.json";
+const UPSTREAM_URL = "https://YATA_DATA_HOST/sats.json";
 
 // Bound the upstream fetch: 10s wall-clock, 2 MB body cap. Same rationale
 // as community-articles.js — an unbounded fetch could pin the Pages Function's
@@ -11,7 +11,7 @@ const RESPONSE_MAX_BYTES = 2 * 1024 * 1024; // 2 MB
 // checks let lookalike origins get reflected into Access-Control-Allow-Origin,
 // so this stays an exact Set match, not a prefix check.
 const ALLOWED_ORIGINS = new Set([
-  "https://localbitcoiners.com",
+  "https://YATA_DOMAIN",
   "http://localhost:8765",
   "http://127.0.0.1:8765",
   "http://localhost:5173",
@@ -22,7 +22,7 @@ function pickCorsOrigin(originHeader) {
   if (typeof originHeader === "string" && ALLOWED_ORIGINS.has(originHeader)) {
     return originHeader;
   }
-  return "https://localbitcoiners.com";
+  return "https://YATA_DOMAIN";
 }
 
 export async function onRequest(context) {

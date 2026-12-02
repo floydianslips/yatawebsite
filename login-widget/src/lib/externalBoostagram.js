@@ -36,7 +36,7 @@ const APP_NAME = 'Local Bitcoiners'
  * and this index both read as "what this note is about". A second one pointing
  * at a decoration would make that ambiguous.
  */
-export const BOOST_BANNER_URL = 'https://localbitcoiners.com/assets/LocalBitcoiners_banner.png'
+export const BOOST_BANNER_URL = 'https://YATA_DOMAIN/assets/LocalBitcoiners_banner.png'
 
 /**
  * The banner a SITE DONATION note opens with.
@@ -54,7 +54,7 @@ export const BOOST_BANNER_URL = 'https://localbitcoiners.com/assets/LocalBitcoin
 export const DONATION_BANNER_URL = 'https://i.nostr.build/QoXlTuDurz3b4EqNefAzoC.png'
 
 /** Where a donation note points. The site itself: there is no episode. */
-export const DONATION_URL = 'https://localbitcoiners.com/'
+export const DONATION_URL = 'https://YATA_DOMAIN/'
 
 /**
  * A typed "From" name, as it is allowed to appear in a note the BOT signs.

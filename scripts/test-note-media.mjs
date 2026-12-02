@@ -91,9 +91,9 @@ ok('a BoostMeBitch note keeps the GIF and the prose, loses the listen links and 
   assert.equal(stripBoilerplate(note), '⚡ Boost ⚡\n\nMagic number.\nhttps://media.giphy.com/media/DQcqDjL0vcxz7lEhNT/giphy.gif\n\nChadF boosted 333 sats → Local Bitcoiners\n📻 Ep. 033\n\nnostr:nevent1abc')
 })
 ok("the site's own footer URL and /ep### alone on a line go; inside a sentence they stay", () => {
-  assert.equal(stripBoilerplate('Great show\nhttps://localbitcoiners.com'), 'Great show')
-  assert.equal(stripBoilerplate('Great show\nhttps://localbitcoiners.com/ep033'), 'Great show')
-  assert.equal(stripBoilerplate('Boosting this episode from https://localbitcoiners.com/feeds'), 'Boosting this episode from https://localbitcoiners.com/feeds')
+  assert.equal(stripBoilerplate('Great show\nhttps://YATA_DOMAIN'), 'Great show')
+  assert.equal(stripBoilerplate('Great show\nhttps://YATA_DOMAIN/ep033'), 'Great show')
+  assert.equal(stripBoilerplate('Boosting this episode from https://YATA_DOMAIN/feeds'), 'Boosting this episode from https://YATA_DOMAIN/feeds')
   assert.equal(stripBoilerplate('See https://fountain.fm/episode/abc for the one I mean'), 'See https://fountain.fm/episode/abc for the one I mean')
 })
 ok('feature lines (📅 plektos, 📄 mynostr, 🛒 shopstr) and other links stay', () => {

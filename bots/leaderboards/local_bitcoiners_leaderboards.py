@@ -156,8 +156,8 @@ def build_note_tags(note_text, nsec):
 
 EPS_TOP_N = 5
 EPS_HOST_NPUBS = [
-    "npub1xgyjasdztryl9sg6nfdm2wcj0j3qjs03sq7a0an32pg0lr5l6yaqxhgu7s",  # Reed
-    "npub1f5pre6wl6ad87vr4hr5wppqq30sh58m4p33mthnjreh03qadcajs7gwt3z",  # Rev
+    "YATA_HOST1_NPUB",  # Reed
+    "YATA_HOST2_NPUB",  # Rev
 ]
 
 
@@ -293,7 +293,7 @@ def eps_format_note(ranked, guest_cache, default_npub):
         lines.append(f"{eps_medal(ep)} {ep_label} with {guest_str}: {eps_ranks_slash(ep)}")
 
     lines.append("")
-    lines.append("https://localbitcoiners.com/stats")
+    lines.append("https://YATA_DOMAIN/stats")
     return "\n".join(lines)
 
 
@@ -406,8 +406,8 @@ def run_episodesats(rows, nsec):
 # the episodesats and top-boosts notes.
 BL_TOP_TIERS = 5
 BL_EXCLUDED_NPUBS = {
-    "npub1xgyjasdztryl9sg6nfdm2wcj0j3qjs03sq7a0an32pg0lr5l6yaqxhgu7s",  # reed
-    "npub1f5pre6wl6ad87vr4hr5wppqq30sh58m4p33mthnjreh03qadcajs7gwt3z",  # rev
+    "YATA_HOST1_NPUB",  # reed
+    "YATA_HOST2_NPUB",  # rev
 }
 
 
@@ -472,7 +472,7 @@ def bl_format_note(boosters):
     lines.append("")
     lines.append("#LocalBitcoiners #V4V #valuechain")
     lines.append("")
-    lines.append("🎧 https://fountain.fm/show/Q48WBr6nT3mrbwMZ8ydY")
+    lines.append("🎧 YATA_FOUNTAIN_URL")
     return "\n".join(lines)
 
 
@@ -613,7 +613,7 @@ def tb_format_note(ranked):
     lines.append("")
     lines.append("#LocalBitcoiners #V4V #valuechain")
     lines.append("")
-    lines.append("🎧 https://fountain.fm/show/Q48WBr6nT3mrbwMZ8ydY")
+    lines.append("🎧 YATA_FOUNTAIN_URL")
     return "\n".join(lines)
 
 

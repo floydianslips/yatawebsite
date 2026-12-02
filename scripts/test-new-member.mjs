@@ -25,7 +25,7 @@ function ok(label, fn) {
 const row = (o) => ({ kind: 'boost', payment_hash: null, sender_npub: null, sender_name: null, settled_at: '2026-05-01T00:00:00Z', total_sats: 100, ...o })
 const ALICE = 'npub1aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
 const GUEST = 'npub1gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg'
-const REED  = 'npub1xgyjasdztryl9sg6nfdm2wcj0j3qjs03sq7a0an32pg0lr5l6yaqxhgu7s'
+const REED  = 'YATA_HOST1_NPUB'
 
 console.log('identityOf')
 ok('the npub is the identity', () => assert.equal(identityOf({ sender_npub: ALICE, sender_name: 'Alice' }), ALICE))

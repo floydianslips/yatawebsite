@@ -10,7 +10,7 @@
  * transport, not a source of trust. Unrelated to community-boosts.js, which
  * serves OTHER podcasts' boosts for the /feeds tab.
  */
-const BOOST_WALL_URL = "https://relay.mynostr.app/boost_wall.json";
+const BOOST_WALL_URL = "https://YATA_DATA_HOST/boost_wall.json";
 
 // Bound the upstream fetch: 10s wall-clock, 10 MB body cap. Same rationale
 // as rss.js — an unbounded fetch could pin the Pages Function's CPU/memory
@@ -23,7 +23,7 @@ const RESPONSE_MAX_BYTES = 10 * 1024 * 1024; // 10 MB
 // lookalike origins get reflected into Access-Control-Allow-Origin, so this
 // stays an exact Set match, not a prefix check.
 const ALLOWED_ORIGINS = new Set([
-  "https://localbitcoiners.com",
+  "https://YATA_DOMAIN",
   "http://localhost:8765",
   "http://127.0.0.1:8765",
   "http://localhost:5173",
@@ -47,7 +47,7 @@ function pickCorsOrigin(originHeader) {
   if (typeof originHeader === "string" && ALLOWED_ORIGINS.has(originHeader)) {
     return originHeader;
   }
-  return "https://localbitcoiners.com";
+  return "https://YATA_DOMAIN";
 }
 
 export async function onRequest(context) {

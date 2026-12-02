@@ -1,7 +1,7 @@
 # Bug-relay watcher (localbitcoiners)
 
 Ported from `ReedBTC/mynostr`'s `scripts/bug-watcher`. Polls
-`wss://relay.mynostr.app` every 10 minutes for kind-1 events tagged
+`wss://YATA_RELAY_HOST` every 10 minutes for kind-1 events tagged
 `["t", "localbitcoiners-alpha"]` and opens one GitHub issue per new
 report in **`ReedBTC/localbitcoiners`** (labels `bug` + `from-relay`).
 
@@ -14,7 +14,7 @@ report in **`ReedBTC/localbitcoiners`** (labels `bug` + `from-relay`).
 - **Website side** (already shipped): the "Report a bug" item in the
   More ▾ dropdown opens a modal that signs a kind-1 note tagged
   `['t','localbitcoiners-alpha']` + `['client','localbitcoiners']` and
-  publishes it **only** to `wss://relay.mynostr.app`. See
+  publishes it **only** to `wss://YATA_RELAY_HOST`. See
   `login-widget/src/lib/bugReport.js`.
 - **Relay** (PREREQUISITE): `relay.mynostr.app`'s strfry write-policy
   must whitelist the literal tag `localbitcoiners-alpha` (Reed: this was

@@ -4,7 +4,7 @@
 Fetches recent Alby Hub txs, builds the lnbits comment map, enriches, and runs
 the real classifier over each recent incoming tx — printing what it resolves to
 before/after enrichment. Use this to confirm website + Fountain + keysend all
-classify correctly with reed@localbitcoiners.com receiving, prior to wiring the
+classify correctly with YATA_HOST1_ALT_LN_ADDRESS receiving, prior to wiring the
 enrichment into run_sats().
 """
 import sys

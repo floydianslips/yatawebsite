@@ -118,7 +118,7 @@ function fmtSats(n) { return Number(n || 0).toLocaleString() }
  *
  *   greyturkey26@primal.net   invoice 1.9s   pay  2.3s
  *   chadf@getalby.com         invoice 0.6s   pay 45.5s   → uncertain, settled later
- *   reed@getalby.com          invoice 0.8s   pay  0.4s
+ *   YATA_HOST1_LN_ADDRESS          invoice 0.8s   pay  0.4s
  *
  * So the donor sat in front of a spinner and one unchanging line for
  * three-quarters of a minute, and the escalating copy only began once the run

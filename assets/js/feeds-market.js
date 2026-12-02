@@ -575,7 +575,7 @@ function renderCard(item, rate, onContact, { featured = false, info = null } = {
 // feature by Local Bitcoiners (Reed, 2026-09-06). A house listing someone
 // ALSO paid to feature keeps the paid credit, since that is the newer fact
 // and the one the log records.
-const HOUSE_BY = { pubkey: MERCHANT_HEX, name: 'Local Bitcoiners', picture: 'https://localbitcoiners.com/assets/LocalBitcoiners.png' }
+const HOUSE_BY = { pubkey: MERCHANT_HEX, name: 'Local Bitcoiners', picture: 'https://YATA_DOMAIN/assets/LocalBitcoiners.png' }
 function houseFeatureInfo(item) {
   const p = item.profile || {}
   boosterProfiles.set(MERCHANT_HEX, {

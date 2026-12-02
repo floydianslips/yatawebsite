@@ -143,11 +143,11 @@ def test_channel_block_bucket_map():
     check(f"every channel-block address is in BUCKET_BY_ADDRESS "
           f"(block: {[r['address'] for r in chan]})", chan and not missing)
     check("the show's V4V wallet is mapped to the V4V column",
-          sl.BUCKET_BY_ADDRESS.get("lb_v4v@getalby.com") == "aquafox_sats"
-          and sl.BUCKET_BY_ADDRESS.get("aquafox30@primal.net") == "aquafox_sats")
+          sl.BUCKET_BY_ADDRESS.get("YATA_V4V_LN_ADDRESS") == "aquafox_sats"
+          and sl.BUCKET_BY_ADDRESS.get("YATA_LEGACY_V4V_LN_ADDRESS") == "aquafox_sats")
     check("the V4V wallet is NOT one of our divisor addresses "
           "(it is the second leg of a boost we already ingest)",
-          "lb_v4v@getalby.com" not in bf.OUR_VALUE_ADDRESSES)
+          "YATA_V4V_LN_ADDRESS" not in bf.OUR_VALUE_ADDRESSES)
 
 
 # ── 4. the website redirect mirror ───────────────────────────────────────────

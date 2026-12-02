@@ -170,7 +170,7 @@ def main():
         print(f"[error] Could not reach Alby Hub: {e}")
         return
 
-    # Address boosts (website legs + Fountain) received at reed@localbitcoiners.com
+    # Address boosts (website legs + Fountain) received at YATA_HOST1_ALT_LN_ADDRESS
     # carry their identifying comment only in lnbits, not on the node-level tx.
     # Patch the description back from lnbits before classifying, so build_note_from_tx
     # sees "LocalBitcoinersEpNNN" / "rss::payment::boost …" instead of the pay-link

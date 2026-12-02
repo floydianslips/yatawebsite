@@ -82,7 +82,7 @@ import { finalizeEvent, nip19 } from '../_shared/nostr-sign.js'
 // the widget source, so **the two must be changed together**;
 // `scripts/test-sign-boost.mjs` feeds this validator from the shipped builder
 // and asserts they agree, so a drift fails there rather than in production.
-const BOOST_BANNER_URL = 'https://localbitcoiners.com/assets/LocalBitcoiners_banner.png'
+const BOOST_BANNER_URL = 'https://YATA_DOMAIN/assets/LocalBitcoiners_banner.png'
 const CONTENT_PREFIX = '⚡Just boosted '
 const ALLOWED_OPENINGS = [CONTENT_PREFIX, `${BOOST_BANNER_URL}\n${CONTENT_PREFIX}`]
 const MAX_CONTENT = 2000
@@ -121,7 +121,7 @@ const DONATION_ALLOWED_TAGS = new Set(['t', 'client', 'r'])
 // like CALLBACK_HOST_ALLOWLIST and SITE_SIGN_MAX_SATS before it; if the
 // collector's set ever grows, grow this one.
 const BOOST_TOPIC_TAGS = new Set(['boostagram', 'value4value', 'boost'])
-const DONATION_URL = 'https://localbitcoiners.com/'
+const DONATION_URL = 'https://YATA_DOMAIN/'
 
 // The complete tag vocabulary of `buildExternalNoteTemplate` in
 // `login-widget/src/lib/externalBoostagram.js`. An allowlist, not a denylist.
@@ -213,8 +213,8 @@ const SHOW_AMOUNT_LINE_RE = /^💰 ([0-9]{1,10}) sats 📱 via localbitcoiners\.
 // on (uuid4 from payAllLegs#newBoostSession). The others are the claim tags
 // `build_boost_claim_tags` emits plus the NIP-73 pair. No `p`, no `P`.
 const SHOW_ALLOWED_TAGS = new Set(['i', 'k', 'r', 't', 'client', 'amount', 'boost_session'])
-const SHOW_FEED_GUID = '56fbb1aa-da79-5e4b-bebc-3b934ab8914c'
-const SHOW_SITE_ORIGIN = 'https://localbitcoiners.com'
+const SHOW_FEED_GUID = 'YATA_FEED_GUID'
+const SHOW_SITE_ORIGIN = 'https://YATA_DOMAIN'
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 function bad(message, status = 400) {

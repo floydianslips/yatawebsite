@@ -46,12 +46,12 @@ API_URL = "https://onlyboosts.social/api/v1/boosts"
 # Local Bitcoiners' <podcast:guid>. Same constant as boost_formatter.LB_FEED_GUID;
 # duplicated rather than imported so this module stays a standalone client of a
 # public API (it is useful from an audit script that has no formatter context).
-LB_FEED_GUID = "56fbb1aa-da79-5e4b-bebc-3b934ab8914c"
+LB_FEED_GUID = "YATA_FEED_GUID"
 
 # The show account. Our own claimed notes are indexed under this pubkey, so they
 # have to be excluded from "did somebody ELSE publish this boost" — otherwise a
 # re-fetch of an already-claimed boost would look like a donor note.
-SHOW_PUBKEY_HEX = "c330881e28768381dd8bdfd274341dca0c5882c29b8642ea4bc82f7563264592"
+SHOW_PUBKEY_HEX = "YATA_SHOW_PUBKEY_HEX"
 
 # How far a donor's note may sit from the node's settledAt and still be the same
 # boost. Generous on purpose: the donor's client stamps created_at when it signs
@@ -150,7 +150,7 @@ def _get(url, timeout):
         "Accept": "application/json",
         # Identify ourselves in the API's logs — this is the show's own bot
         # calling a public endpoint, and it should be legible as that.
-        "User-Agent": "localbitcoiners-boost-publisher (+https://localbitcoiners.com)",
+        "User-Agent": "localbitcoiners-boost-publisher (+https://YATA_DOMAIN)",
     })
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         return json.loads(resp.read().decode("utf-8"))

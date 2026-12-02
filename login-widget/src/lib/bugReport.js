@@ -7,7 +7,7 @@
  * to that team for the pattern.
  *
  * LB's bug-report channel rides the same dedicated relay mynostr uses
- * (`wss://relay.mynostr.app`), which only accepts events tagged with the
+ * (`wss://YATA_RELAY_HOST`), which only accepts events tagged with the
  * literal `["t", "localbitcoiners-alpha"]` (enforced by the relay's
  * strfry write-policy plugin). Reports are kind 1 notes signed by the
  * user's logged-in key, published *only* to that one relay — never to
@@ -25,7 +25,7 @@ import { NDKEvent, NDKRelaySet, NDKPrivateKeySigner } from '@nostr-dev-kit/ndk'
 import { getNDK, signWithTimeout } from './ndk.js'
 import { withTimeout } from './utils.js'
 
-export const BUG_RELAY = 'wss://relay.mynostr.app'
+export const BUG_RELAY = 'wss://YATA_RELAY_HOST'
 export const BUG_TAG   = 'localbitcoiners-alpha'
 
 const PUBLISH_TIMEOUT_MS = 10_000

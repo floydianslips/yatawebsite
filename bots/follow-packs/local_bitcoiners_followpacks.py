@@ -50,9 +50,9 @@ RSS_FEED         = LB.feed_url  # the registry's (bots/shared/feeds.py)
 # (NSEC_LOCAL_BITCOINERS → this hex); the website's ?p= link uses the hex, so
 # the pack owner and the link MUST match. Asserted against the signing key at
 # runtime before anything publishes.
-SHOW_NPUB  = "npub1cvcgs83gw6pcrhvtmlf8gdqaegx93qkznwry96jteqhh2cexgkfq45rtya"
-SHOW_HEX   = "c330881e28768381dd8bdfd274341dca0c5882c29b8642ea4bc82f7563264592"
-PACK_IMAGE = "https://localbitcoiners.com/assets/LocalBitcoiners.png"
+SHOW_NPUB  = "YATA_SHOW_NPUB"
+SHOW_HEX   = "YATA_SHOW_PUBKEY_HEX"
+PACK_IMAGE = "https://YATA_DOMAIN/assets/LocalBitcoiners.png"
 
 # Hosts (Reed + Rev) are NO LONGER excluded from the booster tiers — they rank
 # by what they've boosted, same as any supporter (mirrors supporters.js, which
@@ -61,7 +61,7 @@ PACK_IMAGE = "https://localbitcoiners.com/assets/LocalBitcoiners.png"
 # Coding contributors — hardcoded, mirrors CODING_CONTRIBUTORS in supporters.js.
 # Reed maintains this by hand; keep in sync with the website list.
 CODING_CONTRIBUTORS = [
-    "npub1xgyjasdztryl9sg6nfdm2wcj0j3qjs03sq7a0an32pg0lr5l6yaqxhgu7s",  # Reed
+    "YATA_HOST1_NPUB",  # Reed
     "npub177fz5zkm87jdmf0we2nz7mm7uc2e7l64uzqrv6rvdrsg8qkrg7yqx0aaq7",  # Chad Farrow
 ]
 
@@ -71,8 +71,8 @@ CODING_CONTRIBUTORS = [
 # first). Mirror any co-host handling the website adds to its guests display so
 # the /supporters page and this pack stay in sync.
 CO_HOSTS = [
-    "npub1xgyjasdztryl9sg6nfdm2wcj0j3qjs03sq7a0an32pg0lr5l6yaqxhgu7s",  # Reed
-    "npub1f5pre6wl6ad87vr4hr5wppqq30sh58m4p33mthnjreh03qadcajs7gwt3z",  # Rev
+    "YATA_HOST1_NPUB",  # Reed
+    "YATA_HOST2_NPUB",  # Rev
 ]
 
 # Minimum lifetime sats to enter the bottom tier — and therefore to appear in

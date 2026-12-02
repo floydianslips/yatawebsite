@@ -28,7 +28,7 @@ const RESPONSE_MAX_BYTES = 4 * 1024 * 1024;
 // checks let lookalike origins get reflected into Access-Control-Allow-Origin,
 // so this stays an exact Set match, not a prefix check.
 const ALLOWED_ORIGINS = new Set([
-  "https://localbitcoiners.com",
+  "https://YATA_DOMAIN",
   "http://localhost:8765",
   "http://127.0.0.1:8765",
   "http://localhost:8788",
@@ -41,7 +41,7 @@ function pickCorsOrigin(originHeader) {
   if (typeof originHeader === "string" && ALLOWED_ORIGINS.has(originHeader)) {
     return originHeader;
   }
-  return "https://localbitcoiners.com";
+  return "https://YATA_DOMAIN";
 }
 
 // The set changes only when someone boosts a podcast for the very first time,

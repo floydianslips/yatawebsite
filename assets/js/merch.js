@@ -31,7 +31,7 @@ import { SimplePool, nip19, nip59, getEventHash } from '/assets/widgets/nostr-to
 import { ready as obReady, hasBoosterPage, boosterUrl } from '/assets/js/onlyboosts.js'
 
 // ── Constants ────────────────────────────────────────────────────────
-const MERCHANT_NPUB = 'npub1cvcgs83gw6pcrhvtmlf8gdqaegx93qkznwry96jteqhh2cexgkfq45rtya'
+const MERCHANT_NPUB = 'YATA_SHOW_NPUB'
 // Decoded at module load; throws loudly if the npub is ever mistyped.
 const MERCHANT_HEX = (() => {
   const { type, data } = nip19.decode(MERCHANT_NPUB)
@@ -71,7 +71,7 @@ const DEFAULT_DM_RELAYS = [
 // Lightning address that merch payments are sent to. Hardcoded on purpose
 // so all merch revenue lands in one wallet regardless of the merchant's
 // kind-0 lud16 (which is used for boosts/zaps, not store orders).
-const MERCH_PAYMENT_LUD16 = 'localbitcoiners@getalby.com'
+const MERCH_PAYMENT_LUD16 = 'YATA_SHOW_LN_ADDRESS'
 
 const ORDERS_KEY = 'lb_merch_orders'   // localStorage: sent orders (for a future "My Orders")
 const CART_KEY   = 'lb_merch_cart'     // sessionStorage: { [coord]: qty }

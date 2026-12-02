@@ -55,8 +55,8 @@ import { rangeControl, sortControl, rangeStartMs, rangeWindow } from '/assets/js
   var RAIL_SIZE = 10;
   // The hosts never rank (stats.js HOST_NPUBS, the same two keys).
   var HOST_NPUBS = {
-    'npub1xgyjasdztryl9sg6nfdm2wcj0j3qjs03sq7a0an32pg0lr5l6yaqxhgu7s': true, // Reed
-    'npub1f5pre6wl6ad87vr4hr5wppqq30sh58m4p33mthnjreh03qadcajs7gwt3z': true, // Rev Hodl
+    'YATA_HOST1_NPUB': true, // Reed
+    'YATA_HOST2_NPUB': true, // Rev Hodl
   };
   var IDS = HOME
     ? { root: 'community-root', loading: 'community-loading', error: 'community-error' }
@@ -67,8 +67,8 @@ import { rangeControl, sortControl, rangeStartMs, rangeWindow } from '/assets/js
   // episode (they aren't in the RSS [guests:] roster, so we add them by hand).
   // Also ranked on the Supporters wall by what they've boosted.
   var CO_HOSTS = [
-    { npub: 'npub1xgyjasdztryl9sg6nfdm2wcj0j3qjs03sq7a0an32pg0lr5l6yaqxhgu7s', label: 'Reed' },
-    { npub: 'npub1f5pre6wl6ad87vr4hr5wppqq30sh58m4p33mthnjreh03qadcajs7gwt3z', label: 'Rev Hodl' },
+    { npub: 'YATA_HOST1_NPUB', label: 'Reed' },
+    { npub: 'YATA_HOST2_NPUB', label: 'Rev Hodl' },
   ];
   var CO_HOST_SET = Object.create(null);
   CO_HOSTS.forEach(function (c) { CO_HOST_SET[c.npub] = true; });
@@ -100,7 +100,7 @@ import { rangeControl, sortControl, rangeStartMs, rangeWindow } from '/assets/js
   // The show publishes one pack per category (bots/follow-packs); each
   // category's "Follow Pack" button links to it so people can one-click
   // follow everyone in that category. Owner = the show account.
-  var SHOW_PUBKEY_HEX = 'c330881e28768381dd8bdfd274341dca0c5882c29b8642ea4bc82f7563264592';
+  var SHOW_PUBKEY_HEX = 'YATA_SHOW_PUBKEY_HEX';
   var GUESTS_PACK = 'lb-supporters-guests';
   // Everyone on the wall — links off the "Supporters" heading.
   var ALL_PACK = 'lb-supporters-all';

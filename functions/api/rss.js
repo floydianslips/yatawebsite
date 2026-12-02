@@ -1,4 +1,4 @@
-const RSS_URL = "https://serve.podhome.fm/rss/56fbb1aa-da79-5e4b-bebc-3b934ab8914c";
+const RSS_URL = "YATA_FEED_URL";
 
 // Bound the upstream fetch: 10s wall-clock, 5 MB body cap. Without
 // these, a slow / hostile upstream could pin the Pages Function CPU
@@ -12,7 +12,7 @@ const RESPONSE_MAX_BYTES = 5 * 1024 * 1024; // 5 MB — RSS feeds are <500KB in 
 // itself reflected into Access-Control-Allow-Origin. Use exact host
 // matches; localhost variants include their dev ports.
 const ALLOWED_ORIGINS = new Set([
-  "https://localbitcoiners.com",
+  "https://YATA_DOMAIN",
   "http://localhost:8765",
   "http://127.0.0.1:8765",
   "http://localhost:5173",
@@ -23,7 +23,7 @@ function pickCorsOrigin(originHeader) {
   if (typeof originHeader === "string" && ALLOWED_ORIGINS.has(originHeader)) {
     return originHeader;
   }
-  return "https://localbitcoiners.com";
+  return "https://YATA_DOMAIN";
 }
 
 export async function onRequest(context) {

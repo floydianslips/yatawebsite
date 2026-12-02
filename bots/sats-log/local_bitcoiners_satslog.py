@@ -113,7 +113,7 @@ MEETUPS_CSV      = REPO_ROOT / "data" / "meetups.csv"
 MEETUPS_JSON     = REPO_ROOT / "data" / "meetups.json"
 
 # Local Bitcoiners Nostr identity — used to query zap receipts addressed to us.
-LB_NPUB = "npub1cvcgs83gw6pcrhvtmlf8gdqaegx93qkznwry96jteqhh2cexgkfq45rtya"
+LB_NPUB = "YATA_SHOW_NPUB"
 LB_HEX  = npub_to_hex(LB_NPUB)
 # npub_to_hex returns None rather than raising, so a typo here would silently
 # zero out every zap query instead of failing. This one's a constant: fail loud.
@@ -188,7 +188,7 @@ FIRESTORE_URL     = (
     f"https://firestore.googleapis.com/v1/projects/{FIRESTORE_PROJECT}"
     f"/databases/(default)/documents:runQuery?key={FIRESTORE_API_KEY}"
 )
-LB_SHOW_FOUNTAIN_ID = "Q48WBr6nT3mrbwMZ8ydY"  # entity._id for the LB show entity
+LB_SHOW_FOUNTAIN_ID = "YATA_FOUNTAIN_SHOW_ID"  # entity._id for the LB show entity
 SUPPORTERS_QUERY_LIMIT = 5000  # large enough to dodge pagination at our scale
 
 # Column order is the contract for downstream consumers. Append new columns to
@@ -660,7 +660,7 @@ def write_sats_json():
 #
 # Each row's total_sats is apportioned into 5 recipient buckets (Reed, Rev,
 # the show's V4V wallet — the aquafox_sats column, aquafox30 until 2026-09 and
-# lb_v4v@getalby.com since — guests, Fountain). The breakdown is calculated, not
+# YATA_V4V_LN_ADDRESS since — guests, Fountain). The breakdown is calculated, not
 # measured — our node only ever sees its own leg of a payment — so we apply
 # the canonical split to the reconstructed total. The five columns sum
 # exactly to total_sats; rounding drift lands in the largest bucket. Rows
@@ -705,19 +705,19 @@ ERA3_CUTOFF = "2026-04-20T20:23:25Z"
 # case-sensitive but every wallet treats it as insensitive; a stray
 # uppercase in RSS shouldn't misroute a bucket).
 BUCKET_BY_ADDRESS = {
-    "reed@getalby.com":              "reed_sats",
-    "revhodl@minibits.cash":         "rev_sats",
-    "aquafox30@primal.net":          "aquafox_sats",
+    "YATA_HOST1_LN_ADDRESS":              "reed_sats",
+    "YATA_HOST2_LN_ADDRESS":         "rev_sats",
+    "YATA_LEGACY_V4V_LN_ADDRESS":          "aquafox_sats",
     "boostbot@fountain.fm":          "fountain_sats",
-    "localbitcoiners@getalby.com":   "reed_sats",   # legacy node lud16 (era-3 RSS history)
+    "YATA_SHOW_LN_ADDRESS":   "reed_sats",   # legacy node lud16 (era-3 RSS history)
     # Self-hosted lnbits address (see bots/shared/lnbits_source.py). The feed
     # carried it on Ep001/Ep020 from 2026-07 until the VoidWallet outage sent
-    # the value blocks back to reed@getalby.com; either address can be live in
+    # the value blocks back to YATA_HOST1_LN_ADDRESS; either address can be live in
     # a <podcast:value> block, so both must bucket to Reed. Keep this set in
     # step with OUR_VALUE_ADDRESSES in bots/shared/boost_formatter.py and
     # META_PUBLISH_ALLOWLIST in login-widget/src/lib/recipientOverrides.js —
     # an address missing here doesn't error, it silently pays out as a guest.
-    "reed@localbitcoiners.com":      "reed_sats",
+    "YATA_HOST1_ALT_LN_ADDRESS":      "reed_sats",
     # The show's V4V wallet since 2026-09 (lb-v82): an Alby Hub sub-wallet on
     # our own node (appId 57), replacing aquafox30 in the channel block and in
     # the item blocks that carry no guest. Same column — it is the same budget
@@ -725,7 +725,7 @@ BUCKET_BY_ADDRESS = {
     # swap. The wallet is deliberately NOT in OUR_VALUE_ADDRESSES or the
     # ingest allowlist (feeds.LB): its leg is the SECOND settlement of a boost
     # we already ingest through the host leg. See feeds.py.
-    "lb_v4v@getalby.com":            "aquafox_sats",
+    "YATA_V4V_LN_ADDRESS":            "aquafox_sats",
 }
 
 # Per-host substitutions applied to RSS-derived splits before bucket
@@ -1239,7 +1239,7 @@ def run_sats(config, state, existing_boost_hashes):
     print(f"  Cursor (boosts only): settledAt > {cutoff}")
 
     cache                 = make_cache()
-    # Address boosts (website legs + Fountain) received at reed@localbitcoiners.com
+    # Address boosts (website legs + Fountain) received at YATA_HOST1_ALT_LN_ADDRESS
     # carry their identifying comment only in lnbits, not on the node-level tx.
     # Build the {payment_hash: comment} map once and patch each page below before
     # classifying. Fails safe: an unreachable lnbits yields {} → no enrichment

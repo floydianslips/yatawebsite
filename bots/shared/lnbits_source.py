@@ -2,8 +2,8 @@
 
 Why this exists
 ---------------
-When Reed's value-block LN address moved from ``reed@getalby.com`` to
-``reed@localbitcoiners.com`` (self-hosted lnbits on a Start9), the identifying
+When Reed's value-block LN address moved from ``YATA_HOST1_LN_ADDRESS`` to
+``YATA_HOST1_ALT_LN_ADDRESS`` (self-hosted lnbits on a Start9), the identifying
 LNURL *comment* on address/invoice boosts stopped reaching the node-level
 transaction. getalby reflected the payer comment (``LocalBitcoinersEpNNN`` for
 the website, ``rss::payment::boost …`` for Fountain) as the invoice

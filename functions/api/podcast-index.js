@@ -28,7 +28,7 @@ const TERM_MAX_LEN = 120;
 const GUID_MAX_LEN = 400;
 
 const ALLOWED_ORIGINS = new Set([
-  "https://localbitcoiners.com",
+  "https://YATA_DOMAIN",
   "http://localhost:8765",
   "http://127.0.0.1:8765",
   "http://localhost:8788",
@@ -39,7 +39,7 @@ const ALLOWED_ORIGINS = new Set([
 
 function pickCorsOrigin(originHeader) {
   return (typeof originHeader === "string" && ALLOWED_ORIGINS.has(originHeader))
-    ? originHeader : "https://localbitcoiners.com";
+    ? originHeader : "https://YATA_DOMAIN";
 }
 
 async function sha1Hex(str) {

@@ -504,7 +504,7 @@ export default function LoginScreen({ onLogin, embedded = false }) {
           perms: NC_PERMS,
           secret,
           name: 'Local Bitcoiners',
-          url: 'https://localbitcoiners.com',
+          url: 'https://YATA_DOMAIN',
         })
         savePendingNip46({ clientSecret, nostrConnectUri })
       }

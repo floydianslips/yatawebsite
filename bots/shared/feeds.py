@@ -92,42 +92,42 @@ class Feed:
 LB = Feed(
     slug="localbitcoiners",
     title="Local Bitcoiners",
-    guid="56fbb1aa-da79-5e4b-bebc-3b934ab8914c",
-    feed_id="7683299",                     # Podcast Index byfeedid
+    guid="YATA_FEED_GUID",
+    feed_id="YATA_PODCASTINDEX_FEED_ID",                     # Podcast Index byfeedid
     # PI's second entry for the show: it indexed the Podhome URL as a new feed
     # (2026-11-25) instead of following the 301. Apps resolving the show
-    # through it send feedId 8129640, and an unlisted id votes OTHER in
+    # through it send feedId YATA_PODCASTINDEX_FEED_ID_ALT, and an unlisted id votes OTHER in
     # feed_verdict, which drops an LB boost as another show's.
-    feed_ids=frozenset({"8129640"}),
+    feed_ids=frozenset({"YATA_PODCASTINDEX_FEED_ID_ALT"}),
     # Hosted on Podhome since 2026-11-25. The Fountain-hosted URL 301s here
     # until Reed cancels Fountain hosting (2026-12-09) and stays in feed_urls
     # for good: apps and Podcast Index carried it in every boostagram before
     # the move, and an unlisted URL votes OTHER in feed_verdict, which drops
     # the boost as not ours.
-    feed_url="https://serve.podhome.fm/rss/56fbb1aa-da79-5e4b-bebc-3b934ab8914c",
-    feed_urls=frozenset({"https://feeds.fountain.fm/uv4pyDVtNAiiCCx5emOU"}),
-    fountain_show_id="Q48WBr6nT3mrbwMZ8ydY",
+    feed_url="YATA_FEED_URL",
+    feed_urls=frozenset({"YATA_LEGACY_FEED_URL"}),
+    fountain_show_id="YATA_FOUNTAIN_SHOW_ID",
     # Any of these in a boost page's HTML positively names us. Deliberately
     # excludes the feed id — a bare 7-digit number matches by coincidence in a
     # page of ids and timestamps.
     page_markers=(
-        "56fbb1aa-da79-5e4b-bebc-3b934ab8914c",
-        "https://serve.podhome.fm/rss/56fbb1aa-da79-5e4b-bebc-3b934ab8914c",
-        "https://feeds.fountain.fm/uv4pyDVtNAiiCCx5emOU",
-        "Q48WBr6nT3mrbwMZ8ydY",
+        "YATA_FEED_GUID",
+        "YATA_FEED_URL",
+        "YATA_LEGACY_FEED_URL",
+        "YATA_FOUNTAIN_SHOW_ID",
         "Local Bitcoiners",
         "localbitcoiners.com",
     ),
     website_comment_prefix="LocalBitcoiners",
     # Alby Hub wallets whose incoming payments are Local Bitcoiners':
-    #   4     the Alby account behind reed@getalby.com — every boost shape
+    #   4     the Alby account behind YATA_HOST1_LN_ADDRESS — every boost shape
     #         since 2026-04-20 (the live host leg of the value split)
-    #   28    localbitcoiners@getalby.com, the era-2 address (Feb–Apr 2026);
+    #   28    YATA_SHOW_LN_ADDRESS, the era-2 address (Feb–Apr 2026);
     #         also LB_DONATION_APP_IDS in boost_formatter
     #   None  a keysend that reached the node directly, with no app attached
     #         (every direct keysend since 2026-05 arrives this way — the feed
     #         gate on its boostagram is the only thing that places it)
-    # NOT here, on purpose: 57, the lb_v4v@getalby.com sub-wallet that took
+    # NOT here, on purpose: 57, the YATA_V4V_LN_ADDRESS sub-wallet that took
     # over the show's V4V leg from aquafox30 in 2026-09. It receives the SAME
     # boost's second leg; ingesting it would double every row and note.
     ingest_app_ids=frozenset({4, 28, None}),
@@ -170,7 +170,7 @@ FEEDS = {f.slug: f for f in (LB, CHAD_AND_REEDS, BOWL_AFTER_BOWL)}
 # Real-world finding (surveyed off the live node): keysend boostagrams carry NO
 # podcast:guid. The signals that DO appear are `feedId`, feed `url`, and the
 # `podcast` title — and none is populated by every app (LB boosts show
-# feedId=7683299 from some apps but 0 from others; url present from some, empty
+# feedId=YATA_PODCASTINDEX_FEED_ID from some apps but 0 from others; url present from some, empty
 # from others; only the title is near-universal). So identity is a multi-signal
 # bundle and the verdict treats a missing/placeholder signal as ABSENT, never as
 # a mismatch. `guid` is kept for forward-compat even though few apps send it.

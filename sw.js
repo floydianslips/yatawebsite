@@ -209,8 +209,8 @@
 // links that 301 on every click. The feed renderers (feeds.js, feeds-*.js,
 // featured-shared.js) changed too: they are stale-while-revalidate, and an
 // old copy against the new page would still exclude featured items from All.
-// lb-v82: the show's V4V wallet moved from aquafox30@primal.net to
-// lb_v4v@getalby.com, and the site no longer reroutes Fountain's 2% boostbot
+// lb-v82: the show's V4V wallet moved from YATA_LEGACY_V4V_LN_ADDRESS to
+// YATA_V4V_LN_ADDRESS, and the site no longer reroutes Fountain's 2% boostbot
 // leg to the show's own wallet (Reed, 2026-09-11: let the feed speak for
 // itself). The show boost is now the channel block as published, 33/33/32/2,
 // and the Feature leg is 32%. Payment routing lives in the widget bundle and
@@ -280,7 +280,7 @@
 // episode cards, the /ep### page and its link previews, and the Top
 // Episodes tiles, which drop the place caption over it. The inline scripts,
 // home-rails.js and episode.css are cached.
-const VERSION = 'lb-v106';
+const VERSION = 'lb-v107';
 const STATIC_CACHE = `${VERSION}-static`;
 const HTML_CACHE = `${VERSION}-html`;
 const WIDGET_CACHE = `${VERSION}-widgets`;
