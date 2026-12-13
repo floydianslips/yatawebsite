@@ -60,6 +60,8 @@ async function load() {
       },
     })
     if (error || !rootEvent) {
+      // No boost-board root configured yet: say so rather than report an outage.
+      if (error === 'invalid-root') { $loading.style.display = 'none'; $list.innerHTML = '<p class="replies-empty">No boosts yet.</p>'; return }
       if (!painted) showError()
       return
     }

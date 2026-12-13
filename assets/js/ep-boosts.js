@@ -58,7 +58,9 @@ import { configureBoostActions } from '/assets/js/boost-actions.js'
   if (result.error || !result.rootEvent) {
     // Only surface the error if nothing rendered; a partial paint means the
     // boosts are on screen and only enrichment failed.
-    if (!painted) status.textContent = 'Couldn\'t load boosts right now — try again later.'
+    if (!painted) status.textContent = result.error === 'invalid-root'
+      ? 'No boosts yet.'
+      : 'Couldn\'t load boosts right now — try again later.'
     return
   }
 

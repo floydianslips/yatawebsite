@@ -45,7 +45,9 @@ import {
 } from '/assets/js/calendar-events.js'
 
 // ── Config ───────────────────────────────────────────────────────────
-export const ROOT_NEVENT = 'nevent1qvzqqqqqqypzpses3q0zsa5rs8wchh7jws6pmjsvtzpv9xuxgt4yhjp0w43jv3vjqyd8wumn8ghj7urewfsk66ty9enxjct5dfskvtnrdakj7qgwwaehxw309ahx7uewd3hkctcqyr3keved458q3n7x7839r86vj4dx0s4xh0p8j7fzvf4nq7824ulagy77tpj'
+// YATA's boost-board root note, published by the YATA show account (the note
+// every boost note replies to). Until it exists the boost feeds show "No boosts yet".
+export const ROOT_NEVENT = 'YATA_ROOT_NEVENT'
 
 // The show's own pubkey, read off the root nevent's author TLV rather than
 // restated as a second constant. A card whose shown note is the show's (the
@@ -149,24 +151,6 @@ export function relaysForAddressableKinds(relays) {
 //   amount_total bug fixed in lb-v39); corrected note republished manually.
 //   2026-07-22: additional bad boost note hidden at Reed's request.
 const EXCLUDED_NOTE_IDS = new Set([
-  '3d37e26095d46e844f4ad80ed00ce6bec94e9ba39b5b25278d3b1a8acfe20afc',
-  '82d715867ce36bcf121eb8ef3b9844b42b6b9e9151b255328f98534bb30619ef',
-  'bdf30ffae16bab70291733961931d95ca2bd73ed16341a236d9025bac26009a4',
-  'a1e400e578c1cd78fecd5348a533c487ca57b85723968e66cb3567b93c6f8dfd',
-  '44313741181237c5a833358f261f0e1bde53f5b3e2d3d54f6e95355965a5e82d',
-  '0a9bae72c5f6327bc4dfb18d85f2bc38ab66bf868529da49e3a213f39b40f282',
-  // 2026-08-19: Chad & Reed boosts misfiled as LB during a DNS outage
-  '24f53bb20d243b27d5356fa7f40955006511f4abf3ceecb797d1114a9e5bbf12',
-  '9b91a3bb306faae58873e08d86cf8cd11e04f58dee2ed44b7d1a10b12780c22a',
-  // 2026-08-22: OnlyBoosts test boost on Chad & Reed misfiled as LB (its
-  // Tardbox page carried no Show row, so the feed gate saw "absent")
-  'edb91c5a52cbc1fee15cd1f931f3c129c4daac7ed44efef5dcb627ffa39f9451',
-  // 2026-09-10: two Chad and Reeds Podcast boosts paged at truefans.fm
-  // misfiled as LB (the BOLT11 path gated only fountain.fm/castamatic/tardbox)
-  '54485346b694567283d3c9579e547525d2a64fefe57e435f4b1f2caab9302ecf',
-  'f4ec888b64c4448f1c39f2efe0fd17a885aa86bb80f4802498dc0f559e354d4b',
-  '5c66e1fe528a4231df9634d232d1231ace845a3b67c1407e721309fef7624613',
-  '569ec88fd2d710091dc55066569da13d2f4f54d9952f796c67a3cd0624e15368',
 ])
 
 // ── Module state ─────────────────────────────────────────────────────

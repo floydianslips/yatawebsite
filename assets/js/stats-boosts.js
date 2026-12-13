@@ -85,9 +85,6 @@ function updateSub() {
 // here so they still show in this feed. The bot threads notes correctly
 // now, so this list shouldn't need to grow.
 const EXTRA_BOOST_IDS = [
-  // npub1vpx9596… 10,420 sats, Ep 1 — a top-5 all-time boost, published
-  // un-threaded on 2026-04-22 (nevent1qqsrg23qx…).
-  '342a2036d29d57622d15338b10bc36e5f4055e178640e2e06b2e781cfd6f00f3',
 ]
 
 ;(async function init() {
@@ -105,8 +102,9 @@ const EXTRA_BOOST_IDS = [
   ])
 
   if (!result || result.error || !result.rootEvent) {
-    container.innerHTML =
-      '<p class="stats-error">Couldn\'t load boosts right now — try again later.</p>'
+    container.innerHTML = result?.error === 'invalid-root'
+      ? '<p class="stats-error">No boosts yet.</p>'
+      : '<p class="stats-error">Couldn\'t load boosts right now — try again later.</p>'
     return
   }
 

@@ -70,7 +70,7 @@ VPS_KEY_FILE = Path.home() / ".ssh" / "relay_mynostr_ed25519"
 # LOCAL_BITCOINERS_BOOST_BOARD; hardcoded here as the default so the rebuild
 # tool runs without credentials, and overridable from config by callers that
 # have them.
-BOOST_BOARD_ROOT = "e36cb32dad0e08cfc6f1e2519f4c955a67c2a6bbc2797922626b3078eaaf3fd4"
+BOOST_BOARD_ROOT = "YATA_BOOST_BOARD_ROOT_HEX"  # hex id of YATA's boost-board root note
 
 # Bot notes that should never be on the wall — mirrors EXCLUDED_NOTE_IDS in
 # assets/js/boosts-thread.js. Dropped on save so a relay-reconcile (which

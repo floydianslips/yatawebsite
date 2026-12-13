@@ -439,7 +439,7 @@
         <li>
           🔗 Silent Payment
           <a class="muted-link" href="https://docs.cakewallet.com/cryptos/bitcoin/#silent-payments" target="_blank" rel="noopener">(what's this?)</a>
-          <span class="payment-code">sp1qq0cvn8x7x43xcpmqjzmej24jr5ccnsmvqpvjcn7ctzlpntfq9u252qj70jgwxsqugcwp7tmuq6pq77ffepsklhlhv7r434ycxy00zknjygxgl0rl</span>
+          <span class="payment-code">YATA_SILENT_PAYMENT_ADDRESS</span>
         </li>
         <li>
           🏦 Paynym: <strong style="color:var(--cream)">+raggedtrack25</strong>
@@ -630,6 +630,8 @@
     if (error || !rootEvent) {
       // A partial paint means the thread rendered and only enrichment failed;
       // replacing it with an error screen would throw away a working feed.
+      // No boost-board root configured yet (ROOT_NEVENT placeholder): empty, not an outage.
+      if (error === 'invalid-root') { $loading.style.display = 'none'; $content.innerHTML = '<p class="replies-empty">No boosts yet.</p>'; return }
       if (!painted) showError()
       return
     }

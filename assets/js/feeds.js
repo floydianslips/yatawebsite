@@ -64,9 +64,6 @@ const AUTHOR_CHUNK = 50
 // covers the Featured box, the All list, the localStorage cache and the relay
 // backfill alike. Takedowns on request, one line each with the reason:
 const HIDDEN_EVENT_COORDS = new Set([
-  // "1 Second On The Clock" (31922, end 2027-12-31): the organizer emailed
-  // asking for it to come down, 2026-10-28.
-  '31922:ec45c75d6b020ce8d5e04703f5565b2367086eeb7d1953e71ba2d86f694d8d0f:da1e2d349dbc5efc',
 ])
 
 // ── DOM state helpers ────────────────────────────────────────────────

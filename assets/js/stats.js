@@ -43,9 +43,6 @@
   // Nostr "Biggest Boosts" feed instead. Not worth a general fix: the
   // bot is reliable now, so this list shouldn't grow.
   var PRE_NOSTR_EXCLUDE = {
-    // npub1vpx9596… 10,420 sats, Ep 1 — settled 2026-02-09, note
-    // published 2026-04-22 (nevent1qqsrg23qx…). A top-5 all-time boost.
-    '9afc2918883d0b147906abff80d0d58b0e0ae6ba6a5f21907342f4772432e3ad': true,
   };
 
   // Operating costs — billed monthly, dollar-denominated, converted to
