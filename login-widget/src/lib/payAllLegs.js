@@ -240,7 +240,7 @@ async function payNodeLegViaKeysend({ leg, update, baseResult, wallet, episodeMe
     episodeTitle: episodeMeta?.title || '',
     podcastGuid: FEED_GUID,
     itemGuid: episodeMeta?.guid || '',
-    url: epNum ? `https://YATA_DOMAIN/ep${epNum.padStart(3, '0')}` : (pageUrl || 'https://YATA_DOMAIN'),
+    url: epNum ? `https://youarethealgo.com/ep${epNum.padStart(3, '0')}` : (pageUrl || 'https://youarethealgo.com'),
     recipientName: leg.recipient.name || '',
     boostUuid: boostSession || '',
   })

@@ -76,7 +76,7 @@ function buildCalendarEventTags(form) {
   }
   // Client-attribution tag — matches buildDonationBoostagramTemplate
   // and buildEpisodeBoostShareTemplate over in boostagram.js.
-  tags.push(['client', 'YATA_DOMAIN'])
+  tags.push(['client', 'youarethealgo.com'])
   return { tags, dTag }
 }
 

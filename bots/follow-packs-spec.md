@@ -39,7 +39,7 @@ website link's `?p=` MUST be the same pubkey.
     ["d", "<slug>"],                       // stable per pack — see table
     ["title", "<title>"],
     ["description", "<optional>"],
-    ["image", "https://YATA_DOMAIN/assets/yata-logo.png"],  // optional
+    ["image", "https://youarethealgo.com/assets/yata-logo.png"],  // optional
     ["p", "<member hex pubkey>"],          // one per member
     ["p", "<member hex pubkey>"],
     ...

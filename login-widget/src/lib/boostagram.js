@@ -52,7 +52,7 @@ export const RECIPIENT_PUBKEY_HEX = (() => {
 // Site URL used in event tags + kind 1 share body. Hardcoded prod URL
 // regardless of where the modal was authored from — readers should land
 // on the live site, not localhost / preview env.
-export const SITE_URL = 'https://YATA_DOMAIN'
+export const SITE_URL = 'https://youarethealgo.com'
 
 // RSS <podcast:guid> for the YATA feed. Used for NIP-73
 // external-content identity tags (i/k) on the kind 1 boost share notes so
@@ -548,8 +548,8 @@ export function buildDonationBoostagramTemplate({
     : ''
   const baseTags = [
     ['d', paymentHash],
-    ['app', 'YATA_DOMAIN', '1.0.0'],
-    ['client', 'YATA_DOMAIN'],
+    ['app', 'youarethealgo.com', '1.0.0'],
+    ['client', 'youarethealgo.com'],
     ['type', 'donation_boostagram'],
     ['sender', donorNpub],
     ['recipient', recipientLud16],
@@ -765,8 +765,8 @@ export function buildBoostReceiptTemplate({
 
   const tags = [
     ['d', boostSession],
-    ['app', 'YATA_DOMAIN', '1.0.0'],
-    ['client', 'YATA_DOMAIN'],
+    ['app', 'youarethealgo.com', '1.0.0'],
+    ['client', 'youarethealgo.com'],
     ['type', 'boost_receipt'],
     ['boost_session', boostSession],
     ['sender', donorNpub || ''],
@@ -951,7 +951,7 @@ export function buildShowSiteNoteTemplate({
   // this note must be indistinguishable from one the bot would have written.
   // The parenthetical is the bots' own partial-website-boost annotation,
   // rendered exactly (boost_formatter.py#format_note_from_info).
-  let amountLine = `💰 ${sats} sats 📱 via YATA_DOMAIN`
+  let amountLine = `💰 ${sats} sats 📱 via youarethealgo.com`
   if (failed > 0) {
     amountLine += ` (${intended} sats intended; ${failed} ${failed === 1 ? 'leg' : 'legs'} failed)`
   }
@@ -976,7 +976,7 @@ export function buildShowSiteNoteTemplate({
     ['t', 'boostagram'],
     ['t', 'value4value'],
     ['r', episodeUrl],
-    ['client', 'YATA_DOMAIN'],
+    ['client', 'youarethealgo.com'],
     ['amount', String(sats * 1000)],
     ['i', `podcast:guid:${FEED_GUID}`],
     ['k', 'podcast:guid'],
@@ -1054,7 +1054,7 @@ export function buildEpisodeBoostShareTemplate({
     ['t', 'boostagram'],
     ['t', 'value4value'],
     ['r', pageUrl],
-    ['client', 'YATA_DOMAIN'],
+    ['client', 'youarethealgo.com'],
   ]
   if (RECIPIENT_PUBKEY_HEX) tags.push(['p', RECIPIENT_PUBKEY_HEX])
   if (fountainUrl) tags.push(['r', fountainUrl])
@@ -1213,7 +1213,7 @@ export async function publishBoostShareNote({
     ['t', 'boostagram'],
     ['t', 'value4value'],
     ['r', pageUrl],
-    ['client', 'YATA_DOMAIN'],
+    ['client', 'youarethealgo.com'],
   ]
   if (RECIPIENT_PUBKEY_HEX) tags.push(['p', RECIPIENT_PUBKEY_HEX])
   // Machine-readable boost amount in millisats (NIP-57 convention).

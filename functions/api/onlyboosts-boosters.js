@@ -7,7 +7,7 @@
 //
 // ⚠️ THE PROXY IS THE ONLY SUPPORTED PATH, not a convenience.
 // OnlyBoosts' /api/v1 CORS allowlist is shared by every endpoint on that side
-// and deliberately does NOT include YATA_DOMAIN — widening it for this
+// and deliberately does NOT include youarethealgo.com — widening it for this
 // one route would widen the whole surface. A server-side fetch is not subject
 // to CORS, which is why this works. A browser fetch straight to onlyboosts.social
 // WILL be blocked. Do not "simplify" this away.
@@ -28,7 +28,7 @@ const RESPONSE_MAX_BYTES = 4 * 1024 * 1024;
 // checks let lookalike origins get reflected into Access-Control-Allow-Origin,
 // so this stays an exact Set match, not a prefix check.
 const ALLOWED_ORIGINS = new Set([
-  "https://YATA_DOMAIN",
+  "https://youarethealgo.com",
   "http://localhost:8765",
   "http://127.0.0.1:8765",
   "http://localhost:8788",
@@ -41,7 +41,7 @@ function pickCorsOrigin(originHeader) {
   if (typeof originHeader === "string" && ALLOWED_ORIGINS.has(originHeader)) {
     return originHeader;
   }
-  return "https://YATA_DOMAIN";
+  return "https://youarethealgo.com";
 }
 
 // The set changes only when someone boosts a podcast for the very first time,

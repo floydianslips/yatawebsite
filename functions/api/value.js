@@ -18,7 +18,7 @@ const PI_BASE = "https://api.podcastindex.org/api/1.0";
 const FETCH_TIMEOUT_MS = 10_000;
 
 const ALLOWED_ORIGINS = new Set([
-  "https://YATA_DOMAIN",
+  "https://youarethealgo.com",
   "http://localhost:8765",
   "http://127.0.0.1:8765",
   "http://localhost:5173",
@@ -27,7 +27,7 @@ const ALLOWED_ORIGINS = new Set([
 
 function pickCorsOrigin(originHeader) {
   return (typeof originHeader === "string" && ALLOWED_ORIGINS.has(originHeader))
-    ? originHeader : "https://YATA_DOMAIN";
+    ? originHeader : "https://youarethealgo.com";
 }
 
 async function sha1Hex(str) {

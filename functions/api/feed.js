@@ -17,7 +17,7 @@ const FETCH_TIMEOUT_MS = 10_000;
 const RESPONSE_MAX_BYTES = 5 * 1024 * 1024;
 
 const ALLOWED_ORIGINS = new Set([
-  "https://YATA_DOMAIN",
+  "https://youarethealgo.com",
   "http://localhost:8765",
   "http://127.0.0.1:8765",
   "http://localhost:5173",
@@ -28,7 +28,7 @@ function pickCorsOrigin(originHeader) {
   if (typeof originHeader === "string" && ALLOWED_ORIGINS.has(originHeader)) {
     return originHeader;
   }
-  return "https://YATA_DOMAIN";
+  return "https://youarethealgo.com";
 }
 
 // Reject non-http(s) and hosts that could reach internal infrastructure. The

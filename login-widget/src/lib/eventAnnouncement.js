@@ -25,16 +25,16 @@ const NADDR_PLACEHOLDER = '{naddr}'
 // tab's own URL is what a note points at. Notes published before that still
 // say /feeds, which 301s to the same place.
 export const DEFAULT_KIND1_TEMPLATE =
-  `I just posted a meetup on https://YATA_DOMAIN/events`
+  `I just posted a meetup on https://youarethealgo.com/events`
 
 export const DEFAULT_BOOST_TEMPLATE =
-  `I just posted a meetup on https://YATA_DOMAIN/events`
+  `I just posted a meetup on https://youarethealgo.com/events`
 
 // Default for the "boost an existing meetup" flows (My Meetups + Search
 // modals). Reads as "I have one already, here it comes" rather than the
 // just-published framing of DEFAULT_BOOST_TEMPLATE.
 export const BOOST_EXISTING_TEMPLATE =
-  `Boosting my meetup from https://YATA_DOMAIN/events`
+  `Boosting my meetup from https://youarethealgo.com/events`
 
 /**
  * Replace {naddr} placeholders with the real naddr1… string. If the
@@ -57,7 +57,7 @@ export function interpolateNaddr(text, naddr) {
  * Tags:
  *   - ['a', '<kind>:<authorpk>:<dtag>'] — addressable coordinate
  *   - ['k', '31922'|'31923']            — kind reference
- *   - ['client', 'YATA_DOMAIN'] — attribution
+ *   - ['client', 'youarethealgo.com'] — attribution
  *
  * @param {object} args
  * @param {string} args.text   — the (editable, possibly placeholder-bearing) note body
@@ -72,7 +72,7 @@ export function buildEventAnnouncementTemplate({ text, naddr, kind, pubkey, dTag
   const tags = [
     ['a', `${k}:${pubkey}:${dTag}`],
     ['k', k],
-    ['client', 'YATA_DOMAIN'],
+    ['client', 'youarethealgo.com'],
   ]
   return {
     kind: 1,

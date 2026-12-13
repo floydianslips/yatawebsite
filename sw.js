@@ -282,7 +282,8 @@
 // home-rails.js and episode.css are cached.
 // lb-v108 (2026-12-13): YATA rebrand: copy, titles, the mushroom logo, favicon and banner.
 // lb-v109 (2026-12-13): the login/boost widget rebuilt with the YATA text.
-const VERSION = 'lb-v109';
+// lb-v110 (2026-12-13): the domain youarethealgo.com filled in everywhere.
+const VERSION = 'lb-v110';
 const STATIC_CACHE = `${VERSION}-static`;
 const HTML_CACHE = `${VERSION}-html`;
 const WIDGET_CACHE = `${VERSION}-widgets`;

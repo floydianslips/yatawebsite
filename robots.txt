@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://YATA_DOMAIN/sitemap.xml
+Sitemap: https://youarethealgo.com/sitemap.xml

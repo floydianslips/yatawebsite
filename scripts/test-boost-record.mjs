@@ -196,7 +196,7 @@ ok('an empty Fountain note on a record with a comment is refused (the Lakesurfer
 ok('a Fountain note with a different comment is refused; other apps and messageless records are not checked', () => {
   const other = donorEvent({ content: 'Voicemails sound fun.' })
   assert.equal(donorEventProblem(parseWallRecord(record({ donor_event: other, message: 'Bullish' })), SENDER_HEX), 'comment-mismatch')
-  assert.equal(donorEventProblem(parseWallRecord(record({ donor_event: other, message: 'Bullish', app: 'YATA_DOMAIN' })), SENDER_HEX), null)
+  assert.equal(donorEventProblem(parseWallRecord(record({ donor_event: other, message: 'Bullish', app: 'youarethealgo.com' })), SENDER_HEX), null)
   const rec = record({ donor_event: other }); delete rec.message
   assert.equal(donorEventProblem(parseWallRecord(rec), SENDER_HEX), null)
 })

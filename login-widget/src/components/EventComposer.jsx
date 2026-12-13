@@ -1,5 +1,5 @@
 /**
- * EventComposer — single-shot meetup publisher for YATA_DOMAIN/newevent.
+ * EventComposer — single-shot meetup publisher for youarethealgo.com/newevent.
  *
  * Visually styled with the LB cream-card design system (defined in
  * styles.css under "/newevent cream-card design system") so the

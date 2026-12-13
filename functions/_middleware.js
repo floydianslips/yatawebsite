@@ -9,7 +9,7 @@
 // shared link the generic site preview, which defeats the whole point.
 
 const RSS_URL = "YATA_FEED_URL";
-const SITE_ORIGIN = "https://YATA_DOMAIN";
+const SITE_ORIGIN = "https://youarethealgo.com";
 const OG_IMAGE = `${SITE_ORIGIN}/assets/yata-banner.png`;
 const FETCH_TIMEOUT_MS = 10_000;
 const RESPONSE_MAX_BYTES = 5 * 1024 * 1024;

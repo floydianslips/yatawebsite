@@ -82,7 +82,7 @@ import { finalizeEvent, nip19 } from '../_shared/nostr-sign.js'
 // the widget source, so **the two must be changed together**;
 // `scripts/test-sign-boost.mjs` feeds this validator from the shipped builder
 // and asserts they agree, so a drift fails there rather than in production.
-const BOOST_BANNER_URL = 'https://YATA_DOMAIN/assets/yata-banner.png'
+const BOOST_BANNER_URL = 'https://youarethealgo.com/assets/yata-banner.png'
 const CONTENT_PREFIX = '⚡Just boosted '
 const ALLOWED_OPENINGS = [CONTENT_PREFIX, `${BOOST_BANNER_URL}\n${CONTENT_PREFIX}`]
 const MAX_CONTENT = 2000
@@ -107,7 +107,7 @@ const DONATION_BANNER_URL = 'https://i.nostr.build/QoXlTuDurz3b4EqNefAzoC.png'
 // place its figure exists — which means the line has to be matched whole and
 // the figure read back out of it, or the cap below would be guarding nothing.
 // Mirrors `donationHeadline()` in the widget source.
-const DONATION_LINE_RE = /^⚡Just donated ([0-9](?:[0-9,]{0,14})) sats to YATA 📱 via YATA_DOMAIN$/
+const DONATION_LINE_RE = /^⚡Just donated ([0-9](?:[0-9,]{0,14})) sats to YATA 📱 via youarethealgo\.com$/
 
 // The complete tag vocabulary of `buildDonationNoteTemplate`. Narrower than the
 // boost allowlist by three entries, and every omission is load-bearing:
@@ -121,7 +121,7 @@ const DONATION_ALLOWED_TAGS = new Set(['t', 'client', 'r'])
 // like CALLBACK_HOST_ALLOWLIST and SITE_SIGN_MAX_SATS before it; if the
 // collector's set ever grows, grow this one.
 const BOOST_TOPIC_TAGS = new Set(['boostagram', 'value4value', 'boost'])
-const DONATION_URL = 'https://YATA_DOMAIN/'
+const DONATION_URL = 'https://youarethealgo.com/'
 
 // The complete tag vocabulary of `buildExternalNoteTemplate` in
 // `login-widget/src/lib/externalBoostagram.js`. An allowlist, not a denylist.
@@ -190,7 +190,7 @@ const MAX_AMOUNT_MSAT = 5_000_000_000   // 5M sats, matching the modal's MAX_SAT
 
 // The attribution is OURS and is not caller-settable. A `client` tag naming
 // something else would put a false publisher on a note we signed.
-const CLIENT_TAG = 'YATA_DOMAIN'
+const CLIENT_TAG = 'youarethealgo.com'
 
 // ── The show-boost shape ─────────────────────────────────────────────────────
 //
@@ -208,13 +208,13 @@ const SHOW_NOTE_HEADLINE = '⚡ New boost on YATA!'
 // The whole line, and the figure read back out of it so text and the `amount`
 // tag can be held equal: a note whose 💰 line and tag disagree means different
 // amounts to a reader and to an indexer, the one thing a boost note cannot do.
-const SHOW_AMOUNT_LINE_RE = /^💰 ([0-9]{1,10}) sats 📱 via YATA_DOMAIN( \(([0-9]{1,10}) sats intended; ([0-9]{1,3}) legs? failed\))?$/
+const SHOW_AMOUNT_LINE_RE = /^💰 ([0-9]{1,10}) sats 📱 via youarethealgo\.com( \(([0-9]{1,10}) sats intended; ([0-9]{1,3}) legs? failed\))?$/
 // `boost_session` is the key the bots collapse a boost's receipt and its note
 // on (uuid4 from payAllLegs#newBoostSession). The others are the claim tags
 // `build_boost_claim_tags` emits plus the NIP-73 pair. No `p`, no `P`.
 const SHOW_ALLOWED_TAGS = new Set(['i', 'k', 'r', 't', 'client', 'amount', 'boost_session'])
 const SHOW_FEED_GUID = 'YATA_FEED_GUID'
-const SHOW_SITE_ORIGIN = 'https://YATA_DOMAIN'
+const SHOW_SITE_ORIGIN = 'https://youarethealgo.com'
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 function bad(message, status = 400) {

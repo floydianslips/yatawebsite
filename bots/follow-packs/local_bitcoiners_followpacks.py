@@ -52,7 +52,7 @@ RSS_FEED         = LB.feed_url  # the registry's (bots/shared/feeds.py)
 # runtime before anything publishes.
 SHOW_NPUB  = "YATA_SHOW_NPUB"
 SHOW_HEX   = "YATA_SHOW_PUBKEY_HEX"
-PACK_IMAGE = "https://YATA_DOMAIN/assets/yata-logo.png"
+PACK_IMAGE = "https://youarethealgo.com/assets/yata-logo.png"
 
 # Hosts (Reed + Rev) are NO LONGER excluded from the booster tiers — they rank
 # by what they've boosted, same as any supporter (mirrors supporters.js, which

@@ -494,7 +494,7 @@
   function appColorVar(app) {
     switch (app) {
       case 'Fountain':            return '--app-fountain';
-      case 'YATA_DOMAIN': return '--app-website';
+      case 'youarethealgo.com': return '--app-website';
       case 'PodcastGuru':         return '--app-podguru';
       case 'CurioCaster':         return '--app-curio';
       case 'Castamatic':          return '--app-castamatic';

@@ -197,7 +197,7 @@ CSV_COLUMNS = [
     "settled_at",      # ISO timestamp — Alby settledAt for boosts, Fountain lastseen for stream aggregates
     "payment_hash",    # unique boost dedup key; empty for stream-aggregate rows
     "source",          # fountain_boost | fountain_stream | keysend | website | lb_donation
-    "app",             # Fountain | PodcastGuru | Castamatic | YATA_DOMAIN | ...
+    "app",             # Fountain | PodcastGuru | Castamatic | youarethealgo.com | ...
     "kind",            # boost | stream
     "sender_npub",     # npub1... when known; empty otherwise
     "sender_name",     # display name (keysend senderName, Fountain username); empty otherwise

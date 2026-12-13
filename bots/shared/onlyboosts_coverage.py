@@ -150,7 +150,7 @@ def _get(url, timeout):
         "Accept": "application/json",
         # Identify ourselves in the API's logs — this is the show's own bot
         # calling a public endpoint, and it should be legible as that.
-        "User-Agent": "localbitcoiners-boost-publisher (+https://YATA_DOMAIN)",
+        "User-Agent": "localbitcoiners-boost-publisher (+https://youarethealgo.com)",
     })
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         return json.loads(resp.read().decode("utf-8"))

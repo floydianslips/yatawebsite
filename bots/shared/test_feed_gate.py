@@ -420,7 +420,7 @@ def test_podhome_move():
           fid("<link>https://fountain.fm/episode/HNqXnzeY6eLR0cIFPkuz</link>") == "HNqXnzeY6eLR0cIFPkuz")
     check("non-Fountain <link> (Ep. 001's nostree.me) → None",
           fid("<link>https://nostree.me/npub1cvcgs83gw6pc</link>") is None)
-    check("site <link> → None", fid("<link>https://YATA_DOMAIN/</link>") is None)
+    check("site <link> → None", fid("<link>https://youarethealgo.com/</link>") is None)
     check("no link at all → None", fid("<title>x</title>") is None)
 
 
@@ -430,26 +430,26 @@ def test_episode_page_link():
     own URL otherwise."""
     print("episode page link")
     epu = bf.episode_page_url
-    check("padded number → /ep038", epu({"episode_number": "038"}) == "https://YATA_DOMAIN/ep038")
-    check("unpadded number → /ep001", epu({"episode_number": "1"}) == "https://YATA_DOMAIN/ep001")
+    check("padded number → /ep038", epu({"episode_number": "038"}) == "https://youarethealgo.com/ep038")
+    check("unpadded number → /ep001", epu({"episode_number": "1"}) == "https://youarethealgo.com/ep001")
     check("show-level → None", epu({"episode_number": "038", "show_level": True}) is None)
     check("no number → None", epu({"episode_number": None}) is None)
     check("non-numeric → None", epu({"episode_number": "abc"}) is None)
     check("Ep. 001's Fountain title (no number) → /ep001",
           epu({"episode_number": None, "episode_id": "",
                "episode_title": "YATA • 001. Starting and Growing Meetups"})
-          == "https://YATA_DOMAIN/ep001")
+          == "https://youarethealgo.com/ep001")
     base = {"message": "", "total_sats": 111, "app_name": "Fountain", "sender_npub": None,
             "sender_name": "", "source": "fountain_boost", "guests": [],
             "episode_title": "YATA • Ep. 038", "legs_failed": 0}
     note = bf.format_note_from_info({**base, "episode_number": "038",
                                      "episode_url": "https://fountain.fm/episode/HNqXnzeY6eLR0cIFPkuz"})
     check("Fountain boost prints the site page, not Fountain",
-          "\n🔗 https://YATA_DOMAIN/ep038\n" in note and "fountain.fm/episode" not in note)
+          "\n🔗 https://youarethealgo.com/ep038\n" in note and "fountain.fm/episode" not in note)
     note = bf.format_note_from_info({**base, "episode_number": "038", "episode_url": None,
-                                     "source": "website", "app_name": "YATA_DOMAIN"})
+                                     "source": "website", "app_name": "youarethealgo.com"})
     check("website boost with no Fountain id still gets the line",
-          "\n🔗 https://YATA_DOMAIN/ep038\n" in note)
+          "\n🔗 https://youarethealgo.com/ep038\n" in note)
     show = "YATA_FOUNTAIN_URL"
     note = bf.format_note_from_info({**base, "episode_number": None, "show_level": True,
                                      "episode_title": "", "episode_url": show})

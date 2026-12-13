@@ -1,7 +1,7 @@
 # YATA — Nostr Bots
 
 Automated Nostr publishing bots that monitor Lightning payments to the Local
-Bitcoiners podcast (and YATA_DOMAIN) via [Alby Hub], then publish
+Bitcoiners podcast (and youarethealgo.com) via [Alby Hub], then publish
 formatted kind-1 notes to Nostr crediting the senders.
 
 [Alby Hub]: https://albyhub.com

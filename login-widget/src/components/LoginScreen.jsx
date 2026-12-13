@@ -504,7 +504,7 @@ export default function LoginScreen({ onLogin, embedded = false }) {
           perms: NC_PERMS,
           secret,
           name: 'YATA',
-          url: 'https://YATA_DOMAIN',
+          url: 'https://youarethealgo.com',
         })
         savePendingNip46({ clientSecret, nostrConnectUri })
       }

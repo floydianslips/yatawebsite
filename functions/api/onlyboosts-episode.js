@@ -12,7 +12,7 @@
 //
 // Fronts https://onlyboosts.social/api/v1/episodes/<guid>. Same rationale as
 // onlyboosts-boosters.js, and the same warning: OnlyBoosts' /api/v1 CORS
-// allowlist deliberately excludes YATA_DOMAIN, so the browser cannot
+// allowlist deliberately excludes youarethealgo.com, so the browser cannot
 // fetch it directly and this proxy is the only supported path.
 //
 // Only the `episode` half of the upstream body is returned. The `boosts` half is
@@ -29,7 +29,7 @@ const GUID_MAX = 400;
 const EDGE_TTL_SECONDS = 600;
 
 const ALLOWED_ORIGINS = new Set([
-  "https://YATA_DOMAIN",
+  "https://youarethealgo.com",
   "http://localhost:8765",
   "http://127.0.0.1:8765",
   "http://localhost:8788",
@@ -40,7 +40,7 @@ const ALLOWED_ORIGINS = new Set([
 
 function pickCorsOrigin(originHeader) {
   return (typeof originHeader === "string" && ALLOWED_ORIGINS.has(originHeader))
-    ? originHeader : "https://YATA_DOMAIN";
+    ? originHeader : "https://youarethealgo.com";
 }
 
 function httpUrl(u) {

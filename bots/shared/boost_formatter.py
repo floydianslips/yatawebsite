@@ -8,8 +8,8 @@ and normalize an Alby Hub transaction. It dispatches to one of five sources:
   - fountain_boost   Fountain BOLT11 boost   (description: rss::payment::boost ...)
   - fountain_stream  Fountain BOLT11 stream  (description: rss::payment::stream ...)
   - keysend          Podcast 2.0 keysend     (boostagram.action == "boost")
-  - website          YATA_DOMAIN     (description: YATAEpNNN)
-  - lb_donation      YATA_DOMAIN     (general V4V 2.0 donation, no episode tie)
+  - website          youarethealgo.com     (description: YATAEpNNN)
+  - lb_donation      youarethealgo.com     (general V4V 2.0 donation, no episode tie)
 
 Each call returns a normalized BoostInfo dict (see `classify_lb_tx` docstring
 for the full shape) so downstream bots can aggregate without re-doing source
@@ -102,7 +102,7 @@ V4V_RELAYS = [
     "wss://relay.primal.net",
 ]
 
-# YATA_DOMAIN website boosts arrive as BOLT11 with this exact LNURL
+# youarethealgo.com website boosts arrive as BOLT11 with this exact LNURL
 # comment in the description. Episode-tied boosts use `YATAEpNNN`
 # (3-digit episode number, captured); show-level boosts use the literal
 # `YATAShow`. The kind 30078 attached carries the rich metadata
@@ -1386,7 +1386,7 @@ def classify_lb_tx(tx, cache=None):
       episode_url    str | None
       episode_number str | None (zero-padded "008" or None)
       guests         list[str] (Fountain only; npubs scraped from episode page)
-      app_name       str (display label: "Fountain", "YATA_DOMAIN", or keysend app name)
+      app_name       str (display label: "Fountain", "youarethealgo.com", or keysend app name)
       boostagram     dict | None (raw keysend boostagram, only for source=keysend)
       show_level     bool (True only for show-level fountain_stream payments)
       raw_tx         dict (the original Alby Hub tx, for callers that need fields the BoostInfo doesn't expose)
@@ -1557,7 +1557,7 @@ def _resolve_website_amounts(receipt_paid, receipt_uncertain, receipt_intended,
     return total, total, 0, fallback_divisor, "sat math", 0
 
 def _classify_website(tx, ep_num_padded, payment_hash, settled_at, our_msats, cache):
-    """YATA_DOMAIN website boost. Pulls the kind 30078 by payment_hash
+    """youarethealgo.com website boost. Pulls the kind 30078 by payment_hash
     and reads sender / message / episode metadata from its tags.
 
     Two flavors, dispatched by whether `ep_num_padded` is set:
@@ -1662,7 +1662,7 @@ def _classify_website(tx, ep_num_padded, payment_hash, settled_at, our_msats, ca
             "episode_title": LB_SHOW_TITLE,
             "episode_url":   LB_SHOW_URL,
             "guests":        [],
-            "app_name":      "YATA_DOMAIN",
+            "app_name":      "youarethealgo.com",
             "boost_session": boost_session or None,
             "show_level":    True,
             "share_status":  share_status,
@@ -1729,7 +1729,7 @@ def _classify_website(tx, ep_num_padded, payment_hash, settled_at, our_msats, ca
         "episode_number": ep_num_padded,
         "item_guid":      item_guid or None,
         "guests":         guests,
-        "app_name":       "YATA_DOMAIN",
+        "app_name":       "youarethealgo.com",
         "boost_session":  boost_session or None,
         "share_status":   share_status,
         "share_note_id":  share_note_id,
@@ -2411,8 +2411,8 @@ def _classify_lb_donation(tx, payment_hash, settled_at, our_msats, cache):
     info.update({
         "sender_npub":   sender_npub,
         "message":       event.get("content", "") or "",
-        "episode_title": "YATA_DOMAIN",
-        "app_name":      "YATA_DOMAIN",
+        "episode_title": "youarethealgo.com",
+        "app_name":      "youarethealgo.com",
         "raw_tx":        tx,
     })
     return info
@@ -2507,7 +2507,7 @@ def build_boost_claim_tags(info):
         ["t", "boostagram"],
         ["t", "value4value"],
         ["amount", str(int(info.get("total_sats") or 0) * 1000)],
-        ["client", "YATA_DOMAIN"],
+        ["client", "youarethealgo.com"],
     ]
     # npub_to_hex returns None on a malformed npub (they arrive verbatim from
     # donor comments), so a typo costs the attribution tag, not the claim.
@@ -2535,10 +2535,10 @@ def _sender_display(info):
         return "Anon"
     return None
 
-LB_EPISODE_PAGE = "https://YATA_DOMAIN/ep"
+LB_EPISODE_PAGE = "https://youarethealgo.com/ep"
 
 def episode_page_url(info):
-    """The site's own page for the boost's episode, `https://YATA_DOMAIN/
+    """The site's own page for the boost's episode, `https://youarethealgo.com/
     ep` + the 3-digit number, or None for a show-level boost or an unknown
     episode. Since 2026-11-25 the 🔗 line prints this for every source, because
     the feed's item <link>s point at these pages and stop naming Fountain. The
@@ -2564,7 +2564,7 @@ def format_note_from_info(info):
     """Build the boost-publisher kind-1 note text from a BoostInfo dict.
     Matches the prior format_note layout exactly so production note format is
     unchanged for Fountain / keysend. Website boosts use the same template
-    with app_name='YATA_DOMAIN' and an explicit 'Anon' sender line
+    with app_name='youarethealgo.com' and an explicit 'Anon' sender line
     when the kind 30078 sender tag is empty."""
     sender_display = _sender_display(info)
     message        = info["message"]
@@ -2623,7 +2623,7 @@ def build_note_from_tx(tx, cache=None):
       sender_npub  (str | None)   sender's npub (None for keysend / anon / unresolved)
       episode_url  (str | None)   episode URL if identifiable
       payment_hash (str)          tx.paymentHash ('' if missing)
-      app_name     (str)          'Fountain', 'YATA_DOMAIN', or keysend app name
+      app_name     (str)          'Fountain', 'youarethealgo.com', or keysend app name
       sats         (int)          total intended sats sent (post-divisor for split-routed sources)
       info         (dict)         the full BoostInfo (callers wanting more fields)
 

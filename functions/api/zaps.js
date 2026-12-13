@@ -11,7 +11,7 @@ const RESPONSE_MAX_BYTES = 2 * 1024 * 1024; // 2 MB
 // checks let lookalike origins get reflected into Access-Control-Allow-Origin,
 // so this stays an exact Set match, not a prefix check.
 const ALLOWED_ORIGINS = new Set([
-  "https://YATA_DOMAIN",
+  "https://youarethealgo.com",
   "http://localhost:8765",
   "http://127.0.0.1:8765",
   "http://localhost:5173",
@@ -22,7 +22,7 @@ function pickCorsOrigin(originHeader) {
   if (typeof originHeader === "string" && ALLOWED_ORIGINS.has(originHeader)) {
     return originHeader;
   }
-  return "https://YATA_DOMAIN";
+  return "https://youarethealgo.com";
 }
 
 export async function onRequest(context) {

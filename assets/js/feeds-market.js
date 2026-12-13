@@ -575,7 +575,7 @@ function renderCard(item, rate, onContact, { featured = false, info = null } = {
 // feature by YATA (Reed, 2026-09-06). A house listing someone
 // ALSO paid to feature keeps the paid credit, since that is the newer fact
 // and the one the log records.
-const HOUSE_BY = { pubkey: MERCHANT_HEX, name: 'YATA', picture: 'https://YATA_DOMAIN/assets/yata-logo.png' }
+const HOUSE_BY = { pubkey: MERCHANT_HEX, name: 'YATA', picture: 'https://youarethealgo.com/assets/yata-logo.png' }
 function houseFeatureInfo(item) {
   const p = item.profile || {}
   boosterProfiles.set(MERCHANT_HEX, {

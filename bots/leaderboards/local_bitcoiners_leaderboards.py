@@ -293,7 +293,7 @@ def eps_format_note(ranked, guest_cache, default_npub):
         lines.append(f"{eps_medal(ep)} {ep_label} with {guest_str}: {eps_ranks_slash(ep)}")
 
     lines.append("")
-    lines.append("https://YATA_DOMAIN/stats")
+    lines.append("https://youarethealgo.com/stats")
     return "\n".join(lines)
 
 

@@ -36,7 +36,7 @@ const APP_NAME = 'YATA'
  * and this index both read as "what this note is about". A second one pointing
  * at a decoration would make that ambiguous.
  */
-export const BOOST_BANNER_URL = 'https://YATA_DOMAIN/assets/yata-banner.png'
+export const BOOST_BANNER_URL = 'https://youarethealgo.com/assets/yata-banner.png'
 
 /**
  * The banner a SITE DONATION note opens with.
@@ -54,7 +54,7 @@ export const BOOST_BANNER_URL = 'https://YATA_DOMAIN/assets/yata-banner.png'
 export const DONATION_BANNER_URL = 'https://i.nostr.build/QoXlTuDurz3b4EqNefAzoC.png'
 
 /** Where a donation note points. The site itself: there is no episode. */
-export const DONATION_URL = 'https://YATA_DOMAIN/'
+export const DONATION_URL = 'https://youarethealgo.com/'
 
 /**
  * A typed "From" name, as it is allowed to appear in a note the BOT signs.
@@ -161,7 +161,7 @@ export function toWeblnRecords(boostagram, recipient) {
 /**
  * Unsigned kind-1 "I boosted" note for an external episode. Uses the external
  * show's NIP-73 guid tags + the Boost Me Bitch episode URL; keeps
- * client=YATA_DOMAIN; NO `nostr:` mention (external shows have no
+ * client=youarethealgo.com; NO `nostr:` mention (external shows have no
  * Nostr identity we can vouch for). Published only when the booster is signed
  * in (user-signed), after settlement confirms — the caller enforces that.
  *
@@ -191,7 +191,7 @@ export function buildExternalNoteTemplate({
   const from = sanitizeSenderName(senderName)
   const lines = [
     BOOST_BANNER_URL,
-    `⚡Just boosted ${sats.toLocaleString()} sats 📱 via YATA_DOMAIN`,
+    `⚡Just boosted ${sats.toLocaleString()} sats 📱 via youarethealgo.com`,
   ]
   // "splits" rather than "legs": it is the word the value-block spec and the
   // podcast apps use, and this line is read by people outside this codebase.
@@ -221,7 +221,7 @@ export function buildExternalNoteTemplate({
     // these is invisible to every indexer but ours.
     ['t', 'boostagram'],
     ['t', 'value4value'],
-    ['client', 'YATA_DOMAIN'],
+    ['client', 'youarethealgo.com'],
   ]
   if (bmbUrl) tags.push(['r', bmbUrl])
   if (podcastGuid) { tags.push(['i', `podcast:guid:${podcastGuid}`]); tags.push(['k', 'podcast:guid']) }
@@ -287,7 +287,7 @@ export function buildDonationNoteTemplate({ paidSats, message, senderName }) {
     // as a podcast boost.
     ['t', 'donation'],
     ['t', 'yata'],
-    ['client', 'YATA_DOMAIN'],
+    ['client', 'youarethealgo.com'],
     ['r', DONATION_URL],
   ]
 
@@ -305,7 +305,7 @@ export function buildDonationNoteTemplate({ paidSats, message, senderName }) {
  * from this builder, so a drift fails the test rather than production.
  */
 export function donationHeadline(sats) {
-  return `⚡Just donated ${Number(sats || 0).toLocaleString('en-US')} sats to YATA 📱 via YATA_DOMAIN`
+  return `⚡Just donated ${Number(sats || 0).toLocaleString('en-US')} sats to YATA 📱 via youarethealgo.com`
 }
 
 /**

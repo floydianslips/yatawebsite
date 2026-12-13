@@ -56,12 +56,12 @@ import LoginButton from './LoginButton.jsx'
 // ⚠️ WHAT A BOOST IS "FROM" WHEN NOBODY TYPED ANYTHING. It fills the
 // boostagram's `sender_name` only — the field a podcaster's Helipad prints —
 // and never the note, whose author is already the YATA bot, where a
-// "From YATA_DOMAIN listener" line would be the account restating itself.
+// "From youarethealgo.com listener" line would be the account restating itself.
 //
 // It names the site rather than a person, so it takes nothing away from an
 // anonymous boost; what it buys is that the boost presents as one consistent
 // thing instead of blank in one aggregator and "Unknown" in the next.
-const DEFAULT_SENDER_NAME = 'YATA_DOMAIN listener'
+const DEFAULT_SENDER_NAME = 'youarethealgo.com listener'
 
 // ⚠️ THE AMOUNT SHIPS EMPTY, DELIBERATELY. It was prefilled at 1000, which is a
 // number nobody chose and which a donor in a hurry sends by accident. The

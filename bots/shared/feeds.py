@@ -116,7 +116,7 @@ LB = Feed(
         "YATA_LEGACY_FEED_URL",
         "YATA_FOUNTAIN_SHOW_ID",
         "YATA",
-        "YATA_DOMAIN",
+        "youarethealgo.com",
     ),
     website_comment_prefix="YATA",
     # Alby Hub wallets whose incoming payments are YATA's:
