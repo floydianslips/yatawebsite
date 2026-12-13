@@ -46,7 +46,7 @@ API_URL = "https://onlyboosts.social/api/v1/boosts"
 # YATA's <podcast:guid>. Same constant as boost_formatter.LB_FEED_GUID;
 # duplicated rather than imported so this module stays a standalone client of a
 # public API (it is useful from an audit script that has no formatter context).
-LB_FEED_GUID = "YATA_FEED_GUID"
+LB_FEED_GUID = "cb8c973f-ed99-4658-b0d8-51524529a31d"
 
 # The show account. Our own claimed notes are indexed under this pubkey, so they
 # have to be excluded from "did somebody ELSE publish this boost" — otherwise a

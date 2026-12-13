@@ -285,7 +285,8 @@
 // lb-v110 (2026-12-13): the domain youarethealgo.com filled in everywhere.
 // lb-v111 (2026-12-13): the boost feeds no longer read Local Bitcoiners' boost-board thread;
 //   YATA_ROOT_NEVENT is a placeholder until YATA's own root note exists ("No boosts yet").
-const VERSION = 'lb-v111';
+// lb-v112 (2026-12-13): the YATA feed (Podhome), Podcast Index id 7778954, feed guid and host names filled in.
+const VERSION = 'lb-v112';
 const STATIC_CACHE = `${VERSION}-static`;
 const HTML_CACHE = `${VERSION}-html`;
 const WIDGET_CACHE = `${VERSION}-widgets`;

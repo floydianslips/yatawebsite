@@ -209,7 +209,7 @@ def test_registry():
           bf.LB_WEBSITE_RE.match("SoloPodEp001") is None)
     ident = feeds.identify_feed
     check("an LB keysend identifies as localbitcoiners",
-          ident({"title": "YATA", "feed_id": "YATA_PODCASTINDEX_FEED_ID"}) == "localbitcoiners")
+          ident({"title": "YATA", "feed_id": "7778954"}) == "localbitcoiners")
     check("Chad and Reeds by podhome url with feedId 0",
           ident({"title": "Chad and Reeds Podcast", "feed_id": "0",
                  "feed_url": "https://serve.podhome.fm/rss/7c6f7875-2b73-491e-b32c-e2c8d6e91d53"})
@@ -256,8 +256,8 @@ LB_KEYSEND = {
     "type": "incoming", "state": "settled", "amount": 10_000_000,
     "paymentHash": "ab" * 32, "settledAt": "2026-09-11T21:00:00Z",
     "boostagram": {
-        "action": "boost", "podcast": "YATA", "feedId": "YATA_PODCASTINDEX_FEED_ID",
-        "url": "YATA_LEGACY_FEED_URL",
+        "action": "boost", "podcast": "YATA", "feedId": "7778954",
+        "url": "https://serve.podhome.fm/rss/cb8c973f-ed99-4658-b0d8-51524529a31d",
         "episode": "Reducing Friction and Increasing Velocity builds Culture | Ep. 028",
         "message": "great show", "appName": "TestApp", "senderName": "tester",
         "valueMsatTotal": 10_000_000,
@@ -399,19 +399,18 @@ def test_podhome_move():
     contentLink, else a fountain.fm/episode/ <link>, else nothing."""
     print("podhome move")
     lb = bf.LB
-    for u in ("YATA_FEED_URL",
-              "YATA_LEGACY_FEED_URL"):
+    for u in ("https://serve.podhome.fm/rss/cb8c973f-ed99-4658-b0d8-51524529a31d",):
         check(f"feed url {u} → LB",
               bf.feed_verdict({"feed_url": u, "title": "YATA"},
                               lb.identity()) == bf.FEED_MATCH)
         check(f"feed url {u} → identify_feed localbitcoiners",
               bf.identify_feed({"feed_url": u}) == "localbitcoiners")
-    for fid in ("YATA_PODCASTINDEX_FEED_ID", "YATA_PODCASTINDEX_FEED_ID_ALT"):
+    for fid in ("7778954",):
         check(f"PI feed id {fid} → LB",
               bf.feed_verdict({"feed_id": fid, "title": "YATA"},
                               lb.identity()) == bf.FEED_MATCH)
     check("primary feed_url is Podhome",
-          lb.feed_url == "YATA_FEED_URL")
+          lb.feed_url == "https://serve.podhome.fm/rss/cb8c973f-ed99-4658-b0d8-51524529a31d")
     fid = bf._item_fountain_id
     check("contentLink wins over <link>",
           fid('<link>https://fountain.fm/episode/BBB</link>'

@@ -8,7 +8,7 @@
 // from the raw HTML. Client-side rendering would have given every
 // shared link the generic site preview, which defeats the whole point.
 
-const RSS_URL = "YATA_FEED_URL";
+const RSS_URL = "https://serve.podhome.fm/rss/cb8c973f-ed99-4658-b0d8-51524529a31d";
 const SITE_ORIGIN = "https://youarethealgo.com";
 const OG_IMAGE = `${SITE_ORIGIN}/assets/yata-banner.png`;
 const FETCH_TIMEOUT_MS = 10_000;
@@ -29,18 +29,18 @@ const SUBSCRIBE_LINKS = [
   { name: "Fountain",     url: "YATA_FOUNTAIN_URL" },
   { name: "Podcast Guru", url: "YATA_PODCASTGURU_URL" },
   { name: "Podverse",     url: "YATA_PODVERSE_URL" },
-  { name: "CurioCaster",  url: "https://curiocaster.com/podcast/piYATA_PODCASTINDEX_FEED_ID" },
-  { name: "Castamatic",   url: "https://castamatic.com/guid/YATA_FEED_GUID" },
+  { name: "CurioCaster",  url: "https://curiocaster.com/podcast/pi7778954" },
+  { name: "Castamatic",   url: "https://castamatic.com/guid/cb8c973f-ed99-4658-b0d8-51524529a31d" },
 ];
 
 const HOSTS = [
   {
-    name: "YATA_HOST1_NAME",
+    name: "Permanerd",
     npub: "YATA_HOST1_NPUB",
     url: "https://primal.net/p/YATA_HOST1_NPUB",
   },
   {
-    name: "YATA_HOST2_NAME",
+    name: "Oshi",
     npub: "YATA_HOST2_NPUB",
     url: "https://primal.net/p/YATA_HOST2_NPUB",
   },
@@ -850,11 +850,11 @@ function renderEpisodePage(ep) {
 
     <div class="footer-col footer-about">
       <h3>YATA</h3>
-      <p>A value-for-value podcast where listeners, not an algorithm, decide what gets heard. Hosted by YATA_HOST1_NAME and YATA_HOST2_NAME.</p>
+      <p>A value-for-value podcast where listeners, not an algorithm, decide what gets heard. Hosted by Permanerd and Oshi.</p>
       <p>Want to come on the show or get in touch? <a href="mailto:YATA_CONTACT_EMAIL">YATA_CONTACT_EMAIL</a></p>
       <div class="footer-hosts">
-        <a class="footer-host" href="https://primal.net/p/YATA_HOST1_NPUB" target="_blank" rel="noopener">⚡ YATA_HOST1_NAME</a>
-        <a class="footer-host" href="https://primal.net/p/YATA_HOST2_NPUB" target="_blank" rel="noopener">⚡ YATA_HOST2_NAME</a>
+        <a class="footer-host" href="https://primal.net/p/YATA_HOST1_NPUB" target="_blank" rel="noopener">⚡ Permanerd</a>
+        <a class="footer-host" href="https://primal.net/p/YATA_HOST2_NPUB" target="_blank" rel="noopener">⚡ Oshi</a>
       </div>
     </div>
 
@@ -867,9 +867,9 @@ function renderEpisodePage(ep) {
         <li><a href="YATA_YOUTUBE_URL" target="_blank" rel="noopener">▶️ YouTube</a></li>
         <li><a href="YATA_PODCASTGURU_URL" target="_blank" rel="noopener">🎧 Podcast Guru</a></li>
         <li><a href="YATA_PODVERSE_URL" target="_blank" rel="noopener">🎧 Podverse</a></li>
-        <li><a href="https://curiocaster.com/podcast/piYATA_PODCASTINDEX_FEED_ID" target="_blank" rel="noopener">🎧 CurioCaster</a></li>
-        <li><a href="https://castamatic.com/guid/YATA_FEED_GUID" target="_blank" rel="noopener">🎧 Castamatic</a></li>
-        <li><a href="YATA_FEED_URL" target="_blank" rel="noopener">📡 RSS Feed</a></li>
+        <li><a href="https://curiocaster.com/podcast/pi7778954" target="_blank" rel="noopener">🎧 CurioCaster</a></li>
+        <li><a href="https://castamatic.com/guid/cb8c973f-ed99-4658-b0d8-51524529a31d" target="_blank" rel="noopener">🎧 Castamatic</a></li>
+        <li><a href="https://serve.podhome.fm/rss/cb8c973f-ed99-4658-b0d8-51524529a31d" target="_blank" rel="noopener">📡 RSS Feed</a></li>
       </ul>
     </div>
 

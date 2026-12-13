@@ -1,4 +1,4 @@
-const RSS_URL = "YATA_FEED_URL";
+const RSS_URL = "https://serve.podhome.fm/rss/cb8c973f-ed99-4658-b0d8-51524529a31d";
 
 // Bound the upstream fetch: 10s wall-clock, 5 MB body cap. Without
 // these, a slow / hostile upstream could pin the Pages Function CPU

@@ -1,7 +1,7 @@
 {
   "name": "YATA",
   "short_name": "YATA",
-  "description": "YATA (You Are the Algorithm) is a value-for-value podcast where listeners, not an algorithm, decide what gets heard. Hosted by YATA_HOST1_NAME and YATA_HOST2_NAME.",
+  "description": "YATA (You Are the Algorithm) is a value-for-value podcast where listeners, not an algorithm, decide what gets heard. Hosted by Permanerd and Oshi.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

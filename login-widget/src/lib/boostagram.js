@@ -58,7 +58,7 @@ export const SITE_URL = 'https://youarethealgo.com'
 // external-content identity tags (i/k) on the kind 1 boost share notes so
 // GUID-aware podcast clients (Fountain, Primal, BoostMeBitch) can associate
 // the note with the show / episode.
-export const FEED_GUID = 'YATA_FEED_GUID'
+export const FEED_GUID = 'cb8c973f-ed99-4658-b0d8-51524529a31d'
 
 // Validate that a lud16 looks like a valid lightning address. Tightened
 // from `[a-zA-Z0-9.-]+` for the host to a real(ish) hostname rule —
@@ -778,7 +778,7 @@ export function buildBoostReceiptTemplate({
     ['episode', String(episodeMeta?.number ?? '')],
     ['episode_title', episodeMeta?.title || ''],
     ['item_guid', episodeMeta?.guid || ''],
-    ['show', 'YATA'],
+    ['show', 'YATA - You Are The Algorithm'],
     ['amount', String(totalMsatsRequested || 0)],
     ['amount_paid', String(amountPaid)],
     ['amount_uncertain', String(amountUncertain)],

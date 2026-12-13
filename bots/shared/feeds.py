@@ -91,31 +91,24 @@ class Feed:
 
 LB = Feed(
     slug="localbitcoiners",
-    title="YATA",
-    guid="YATA_FEED_GUID",
-    feed_id="YATA_PODCASTINDEX_FEED_ID",                     # Podcast Index byfeedid
-    # PI's second entry for the show: it indexed the Podhome URL as a new feed
-    # (2026-11-25) instead of following the 301. Apps resolving the show
-    # through it send feedId YATA_PODCASTINDEX_FEED_ID_ALT, and an unlisted id votes OTHER in
-    # feed_verdict, which drops an LB boost as another show's.
-    feed_ids=frozenset({"YATA_PODCASTINDEX_FEED_ID_ALT"}),
-    # Hosted on Podhome since 2026-11-25. The Fountain-hosted URL 301s here
-    # until Reed cancels Fountain hosting (2026-12-09) and stays in feed_urls
-    # for good: apps and Podcast Index carried it in every boostagram before
-    # the move, and an unlisted URL votes OTHER in feed_verdict, which drops
-    # the boost as not ours.
-    feed_url="YATA_FEED_URL",
-    feed_urls=frozenset({"YATA_LEGACY_FEED_URL"}),
+    title="YATA - You Are The Algorithm",   # the feed's <title>, exactly
+    titles=frozenset({"yata"}),
+    guid="cb8c973f-ed99-4658-b0d8-51524529a31d",
+    feed_id="7778954",                     # Podcast Index byfeedid
+    # Add any second Podcast Index id here if one ever shows up for the feed.
+    feed_ids=frozenset(),
+    # Hosted on Podhome.
+    feed_url="https://serve.podhome.fm/rss/cb8c973f-ed99-4658-b0d8-51524529a31d",
+    feed_urls=frozenset(),
     fountain_show_id="YATA_FOUNTAIN_SHOW_ID",
     # Any of these in a boost page's HTML positively names us. Deliberately
     # excludes the feed id — a bare 7-digit number matches by coincidence in a
     # page of ids and timestamps.
     page_markers=(
-        "YATA_FEED_GUID",
-        "YATA_FEED_URL",
-        "YATA_LEGACY_FEED_URL",
+        "cb8c973f-ed99-4658-b0d8-51524529a31d",
+        "https://serve.podhome.fm/rss/cb8c973f-ed99-4658-b0d8-51524529a31d",
         "YATA_FOUNTAIN_SHOW_ID",
-        "YATA",
+        "You Are The Algorithm",
         "youarethealgo.com",
     ),
     website_comment_prefix="YATA",
@@ -170,7 +163,7 @@ FEEDS = {f.slug: f for f in (LB, CHAD_AND_REEDS, BOWL_AFTER_BOWL)}
 # Real-world finding (surveyed off the live node): keysend boostagrams carry NO
 # podcast:guid. The signals that DO appear are `feedId`, feed `url`, and the
 # `podcast` title — and none is populated by every app (LB boosts show
-# feedId=YATA_PODCASTINDEX_FEED_ID from some apps but 0 from others; url present from some, empty
+# feedId=7778954 from some apps but 0 from others; url present from some, empty
 # from others; only the title is near-universal). So identity is a multi-signal
 # bundle and the verdict treats a missing/placeholder signal as ABSENT, never as
 # a mismatch. `guid` is kept for forward-compat even though few apps send it.

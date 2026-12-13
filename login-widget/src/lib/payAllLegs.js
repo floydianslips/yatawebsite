@@ -169,7 +169,7 @@ function buildLegExtraTags({ episodeMeta, boostSession, legIndex, legCount, tota
     ['episode', String(episodeMeta?.number ?? '')],
     ['episode_title', episodeMeta?.title || ''],
     ['item_guid', episodeMeta?.guid || ''],
-    ['show', 'YATA'],
+    ['show', 'YATA - You Are The Algorithm'],
     ['boost_session', boostSession],
     ['leg', `${legIndex + 1}/${legCount}`],
     // Donor's full intended total (msats) for the WHOLE boost, stamped on
@@ -236,7 +236,7 @@ async function payNodeLegViaKeysend({ leg, update, baseResult, wallet, episodeMe
     totalMsats,
     message: (message || '').trim(),
     senderName: wireSenderName || '',
-    showTitle: 'YATA',
+    showTitle: 'YATA - You Are The Algorithm',
     episodeTitle: episodeMeta?.title || '',
     podcastGuid: FEED_GUID,
     itemGuid: episodeMeta?.guid || '',

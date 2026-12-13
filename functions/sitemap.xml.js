@@ -3,7 +3,7 @@
 // static-page URLs. Cached at the edge for 1 hour — sitemaps don't
 // need to be live the same way episode pages do.
 
-const RSS_URL = "YATA_FEED_URL";
+const RSS_URL = "https://serve.podhome.fm/rss/cb8c973f-ed99-4658-b0d8-51524529a31d";
 const SITE_ORIGIN = "https://youarethealgo.com";
 const FETCH_TIMEOUT_MS = 10_000;
 const RESPONSE_MAX_BYTES = 5 * 1024 * 1024;

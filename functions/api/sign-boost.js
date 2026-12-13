@@ -213,7 +213,7 @@ const SHOW_AMOUNT_LINE_RE = /^💰 ([0-9]{1,10}) sats 📱 via youarethealgo\.co
 // on (uuid4 from payAllLegs#newBoostSession). The others are the claim tags
 // `build_boost_claim_tags` emits plus the NIP-73 pair. No `p`, no `P`.
 const SHOW_ALLOWED_TAGS = new Set(['i', 'k', 'r', 't', 'client', 'amount', 'boost_session'])
-const SHOW_FEED_GUID = 'YATA_FEED_GUID'
+const SHOW_FEED_GUID = 'cb8c973f-ed99-4658-b0d8-51524529a31d'
 const SHOW_SITE_ORIGIN = 'https://youarethealgo.com'
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 

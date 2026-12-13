@@ -95,9 +95,9 @@ This is the boost from 2026-09-03 rewritten as a keysend leg to Reed:
   "app_name": "bullishBoosts",
   "app_version": "1.0.0",
   "podcast": "YATA",
-  "feedID": "YATA_PODCASTINDEX_FEED_ID",
-  "guid": "YATA_FEED_GUID",
-  "url": "YATA_FEED_URL",
+  "feedID": "7778954",
+  "guid": "cb8c973f-ed99-4658-b0d8-51524529a31d",
+  "url": "https://serve.podhome.fm/rss/cb8c973f-ed99-4658-b0d8-51524529a31d",
   "episode": "Quiet on Quantum Loud on Privacy w/Satsie and Armin: Boston, MA | Ep. 027",
   "episode_guid": "12649a7e-ad7e-4db6-a384-56900442ab6c",
   "itemID": "59848974289",
@@ -118,7 +118,7 @@ Which fields each reader actually uses:
 |---|---|---|
 | `action` | `boost` or `stream` | must be `boost` |
 | `podcast` | displayed | feed gate: must be exactly `YATA` if present |
-| `feedID` / `feedId` / `feed_id` | | feed gate: `YATA_PODCASTINDEX_FEED_ID` if present |
+| `feedID` / `feedId` / `feed_id` | | feed gate: `7778954` if present |
 | `url` | | feed gate: the Fountain feed URL if present |
 | `guid` / `feedGuid` / `podcastGuid` | | feed gate: `56fbb1aa-…` if present |
 | `episode` | displayed | episode title; placeholder values (`0`, `undefined`, …) are treated as absent |
@@ -241,9 +241,9 @@ Use these exact values wherever a field asks for them.
 | | |
 |---|---|
 | Podcast title | `YATA` |
-| Podcast guid | `YATA_FEED_GUID` |
-| Podcast Index feed id | `YATA_PODCASTINDEX_FEED_ID` |
-| Feed URL | `YATA_FEED_URL` |
+| Podcast guid | `cb8c973f-ed99-4658-b0d8-51524529a31d` |
+| Podcast Index feed id | `7778954` |
+| Feed URL | `https://serve.podhome.fm/rss/cb8c973f-ed99-4658-b0d8-51524529a31d` |
 | Episode guid | the `<guid>` of the RSS item, e.g. `12649a7e-ad7e-4db6-a384-56900442ab6c` for Ep. 027 |
 
 The value block is lightning-address only:

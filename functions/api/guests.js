@@ -8,7 +8,7 @@
 // "Show Guests" section without pulling and parsing the whole feed in
 // the browser. Same-origin, so no CORS headers are needed. Edge-cached.
 
-const RSS_URL = "YATA_FEED_URL";
+const RSS_URL = "https://serve.podhome.fm/rss/cb8c973f-ed99-4658-b0d8-51524529a31d";
 const FETCH_TIMEOUT_MS = 10_000;
 const RESPONSE_MAX_BYTES = 5 * 1024 * 1024; // RSS feeds are <500KB in practice
 // Same validation _middleware.js uses — bech32 npub, exactly 58 data chars.
