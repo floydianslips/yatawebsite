@@ -105,7 +105,7 @@ This is the boost from 2026-09-03 rewritten as a keysend leg to Reed:
   "sender_name": "The Bullish ₿itcoiner",
   "sender_id": "a10260a2aa2f092d85e2c0b82e95eac5f8c60ea19c68e4898719b58ccaa23e3e",
   "senderPubkey": "a10260a2aa2f092d85e2c0b82e95eac5f8c60ea19c68e4898719b58ccaa23e3e",
-  "name": "YATA_HOST1_LN_ADDRESS",
+  "name": "yatapermanerd@getalby.com",
   "value_msat": 37000,
   "value_msat_total": 111000,
   "ts": 1788410272
@@ -166,7 +166,7 @@ rss::payment::boost https://castamatic.com/boost/AD7A6B29-F07E-4709-85DC-452D65E
 - The URL must be `https://` and contain no whitespace. Helipad reads up to
   the first whitespace. The LB bots strip a trailing `?payment=<id>` from the
   URL (Fountain's shape) and treat everything after the URL as the message.
-- Watch `commentAllowed` on the LNURL-pay response. YATA_HOST1_LN_ADDRESS allows
+- Watch `commentAllowed` on the LNURL-pay response. yatapermanerd@getalby.com allows
   255 characters; the URL plus message must fit, so use short ids (Fountain
   uses a 20-character id, Tardbox a 26-character ULID).
 - The LNURL service must put the comment into the invoice description so it
@@ -197,7 +197,7 @@ record, decoded:
   "item_title": "003. Dimly LIT",
   "message": "Split test",
   "sender_name": "ChadF",
-  "recipient_address": "YATA_HOST1_LN_ADDRESS",
+  "recipient_address": "yatapermanerd@getalby.com",
   "recipient_name": "Reed",
   "split": 33,
   "value_msat": 3000,
@@ -250,14 +250,14 @@ The value block is lightning-address only:
 
 ```xml
 <podcast:value type="lightning" method="lnaddress">
-  <podcast:valueRecipient name="YATA_HOST1_LN_ADDRESS" split="33" type="lnaddress" address="YATA_HOST1_LN_ADDRESS"/>
-  <podcast:valueRecipient name="YATA_HOST2_LN_ADDRESS" split="33" type="lnaddress" address="YATA_HOST2_LN_ADDRESS"/>
-  <podcast:valueRecipient name="YATA_V4V_LN_ADDRESS" split="34" type="lnaddress" address="YATA_V4V_LN_ADDRESS"/>
+  <podcast:valueRecipient name="yatapermanerd@getalby.com" split="33" type="lnaddress" address="yatapermanerd@getalby.com"/>
+  <podcast:valueRecipient name="yatapermanerd@getalby.com" split="33" type="lnaddress" address="yatapermanerd@getalby.com"/>
+  <podcast:valueRecipient name="yatapermanerd@getalby.com" split="34" type="lnaddress" address="yatapermanerd@getalby.com"/>
 </podcast:value>
 ```
 
 Episodes override this with guest splits; always read the item-level block
-when there is one. Of the hosts, only `YATA_HOST1_LN_ADDRESS` exposes the keysend
+when there is one. Of the hosts, only `yatapermanerd@getalby.com` exposes the keysend
 well-known endpoint today, so a spec-following client ends up sending Path A
 to Reed and Path B to the others. That is fine: each recipient's tooling only
 ever sees its own leg.

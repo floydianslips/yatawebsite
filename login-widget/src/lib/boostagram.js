@@ -35,7 +35,7 @@ import { withTimeout } from './utils.js'
 // Hardcoded lightning address for the show. No runtime kind-0 lookup —
 // boosts always go to one place, and a network round-trip on modal-open
 // just adds latency + a failure surface.
-export const RECIPIENT_LUD16 = 'YATA_SHOW_LN_ADDRESS'
+export const RECIPIENT_LUD16 = 'yatapermanerd@getalby.com'
 
 // Recipient npub for the optional kind 1 share-to-feed note. Decoded once
 // at module load; the hex pubkey populates the kind 1 `p` tag and the

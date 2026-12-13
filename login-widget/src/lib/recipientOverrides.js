@@ -99,13 +99,8 @@ export function getRecipientOverrides(episodeNumber) {
  * miss the metadata publish.
  */
 export const META_PUBLISH_ALLOWLIST = new Set([
-  'YATA_SHOW_LN_ADDRESS',
-  // Reed's host leg. Both addresses are allowlisted so the show's boost
-  // splits can point at either one — they're never both live in a single
-  // episode's splits; the second is a hot standby if the primary's LNURL
-  // host is down, so the kind 30078 publish keeps working after a swap.
-  'YATA_HOST1_LN_ADDRESS',
-  'YATA_HOST1_ALT_LN_ADDRESS',
+  // YATA's one Lightning address (the show and host leg).
+  'yatapermanerd@getalby.com',
 ])
 
 export function shouldPublishMetadata(address) {

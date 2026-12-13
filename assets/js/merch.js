@@ -71,7 +71,7 @@ const DEFAULT_DM_RELAYS = [
 // Lightning address that merch payments are sent to. Hardcoded on purpose
 // so all merch revenue lands in one wallet regardless of the merchant's
 // kind-0 lud16 (which is used for boosts/zaps, not store orders).
-const MERCH_PAYMENT_LUD16 = 'YATA_SHOW_LN_ADDRESS'
+const MERCH_PAYMENT_LUD16 = 'yatapermanerd@getalby.com'
 
 const ORDERS_KEY = 'lb_merch_orders'   // localStorage: sent orders (for a future "My Orders")
 const CART_KEY   = 'lb_merch_cart'     // sessionStorage: { [coord]: qty }

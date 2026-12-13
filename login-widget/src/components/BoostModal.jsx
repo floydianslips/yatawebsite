@@ -41,15 +41,16 @@ import { describeFeature, isLightningAddress } from '../lib/featureSplit.js'
 import MultiLegBoostForm from './MultiLegBoostForm.jsx'
 import ConfirmLeaveOverlay from './ConfirmLeaveOverlay.jsx'
 
+// YATA has one Lightning address (Josh, 2026-12-13), so both legs pay it and
+// applyRecipientOverrides merges them into a single 100% leg on a plain show
+// boost. The 34% leg stays a separate entry so a Feature boost can hand it to
+// the maker. It is picked by its `reassignable` flag, NOT by address: with one
+// address an address match would hand the maker every leg.
 const SHOW_RECIPIENTS_RAW = [
-  { name: 'Reed',     address: 'YATA_HOST1_LN_ADDRESS',      splitWeight: 33, type: 'lnaddress' },
-  { name: 'RevHodl',  address: 'YATA_HOST2_LN_ADDRESS', splitWeight: 33, type: 'lnaddress' },
-  { name: 'LB V4V',   address: 'YATA_V4V_LN_ADDRESS',    splitWeight: 34, type: 'lnaddress' },
+  { name: 'Permanerd', address: 'yatapermanerd@getalby.com', splitWeight: 66, type: 'lnaddress' },
+  { name: 'YATA V4V',  address: 'yatapermanerd@getalby.com', splitWeight: 34, type: 'lnaddress', reassignable: true },
 ]
-// The leg a feature takes over. Named rather than indexed so a future
-// reorder of the list above can't silently redirect a host's sats.
-const REASSIGNABLE_ADDRESS = 'YATA_V4V_LN_ADDRESS'
-const REASSIGNABLE_WEIGHT = SHOW_RECIPIENTS_RAW.find((r) => r.address === REASSIGNABLE_ADDRESS).splitWeight
+const REASSIGNABLE_WEIGHT = SHOW_RECIPIENTS_RAW.find((r) => r.reassignable).splitWeight
 
 function buildSplits(recipients) {
   // `null` episode number: a show boost belongs to no episode, so only the
@@ -97,7 +98,7 @@ function splitsForFeature(feature, selfPubkey) {
     }))
     const out = []
     for (const r of SHOW_RECIPIENTS_RAW) {
-      if (r.address === REASSIGNABLE_ADDRESS) out.push(...legs)
+      if (r.reassignable) out.push(...legs)
       else out.push(r)
     }
     return buildSplits(out)
@@ -106,7 +107,7 @@ function splitsForFeature(feature, selfPubkey) {
   const address = feature.address?.trim?.() || ''
   if (!isLightningAddress(address)) return SHOW_SPLITS
   return buildSplits(SHOW_RECIPIENTS_RAW.map((r) => (
-    r.address === REASSIGNABLE_ADDRESS
+    r.reassignable
       ? { ...r, name: feature.name || address, address: address.toLowerCase() }
       : r
   )))

@@ -210,7 +210,7 @@
 // featured-shared.js) changed too: they are stale-while-revalidate, and an
 // old copy against the new page would still exclude featured items from All.
 // lb-v82: the show's V4V wallet moved from YATA_LEGACY_V4V_LN_ADDRESS to
-// YATA_V4V_LN_ADDRESS, and the site no longer reroutes Fountain's 2% boostbot
+// yatapermanerd@getalby.com, and the site no longer reroutes Fountain's 2% boostbot
 // leg to the show's own wallet (Reed, 2026-09-11: let the feed speak for
 // itself). The show boost is now the channel block as published, 33/33/32/2,
 // and the Feature leg is 32%. Payment routing lives in the widget bundle and
@@ -286,7 +286,9 @@
 // lb-v111 (2026-12-13): the boost feeds no longer read Local Bitcoiners' boost-board thread;
 //   YATA_ROOT_NEVENT is a placeholder until YATA's own root note exists ("No boosts yet").
 // lb-v112 (2026-12-13): the YATA feed (Podhome), Podcast Index id 7778954, feed guid and host names filled in.
-const VERSION = 'lb-v112';
+// lb-v113 (2026-12-13): YATA's one Lightning address (yatapermanerd@getalby.com) for the show split,
+//   donations, merch and the footer zap; the Feature leg is picked by flag, not address.
+const VERSION = 'lb-v113';
 const STATIC_CACHE = `${VERSION}-static`;
 const HTML_CACHE = `${VERSION}-html`;
 const WIDGET_CACHE = `${VERSION}-widgets`;

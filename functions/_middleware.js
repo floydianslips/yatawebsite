@@ -886,7 +886,7 @@ function renderEpisodePage(ep) {
     <div class="footer-col">
       <h3>Support the Show</h3>
       <ul>
-        <li><a href="lightning:YATA_V4V_LN_ADDRESS">⚡ Zap: YATA_V4V_LN_ADDRESS</a></li>
+        <li><a href="lightning:yatapermanerd@getalby.com">⚡ Zap: yatapermanerd@getalby.com</a></li>
         <li>
           🔗 Silent Payment
           <a class="muted-link" href="https://docs.cakewallet.com/cryptos/bitcoin/#silent-payments" target="_blank" rel="noopener">(what's this?)</a>
