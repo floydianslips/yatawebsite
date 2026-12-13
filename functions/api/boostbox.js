@@ -80,7 +80,7 @@ const RATE_WINDOW_SECS = 60;
 // Our own attribution. Not caller-settable: it is what a podcaster reads as
 // the sending app, and it must mean this site rather than whatever a caller
 // typed. Matches APP_NAME in login-widget/src/lib/externalBoostagram.js.
-const APP_NAME = 'Local Bitcoiners';
+const APP_NAME = 'YATA';
 
 // The complete set of fields forwarded upstream, with the shape each must have.
 // `action` is pinned rather than accepted: this endpoint serves boosts, and

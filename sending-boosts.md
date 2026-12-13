@@ -1,13 +1,13 @@
-# Sending boosts that Helipad and the Local Bitcoiners bots recognize
+# Sending boosts that Helipad and the YATA bots recognize
 
 A guide for app developers who want a boost to a Podcasting 2.0 value block to
 show up on the podcaster's side as a *boost tied to the show and episode*, not
 as an anonymous Lightning payment.
 
 Everything here is verified against the Helipad source (`src/boost.rs`,
-`src/metadata.rs`, `src/lnaddress.rs`, `src/lightning.rs`), the Local Bitcoiners
+`src/metadata.rs`, `src/lnaddress.rs`, `src/lightning.rs`), the YATA
 bots in `bots/shared/boost_formatter.py`, and live payments observed on the
-Local Bitcoiners node.
+YATA node.
 
 ## TL;DR
 
@@ -53,7 +53,7 @@ Helipad, on every settled invoice on the podcaster's LND node
 4. Otherwise, if there is a memo, record a generic "Lightning Invoice" boost
    with the memo as the message. Not tied to any show.
 
-The Local Bitcoiners bots (`classify_lb_tx`) follow the same idea from the Alby
+The YATA bots (`classify_lb_tx`) follow the same idea from the Alby
 Hub transaction list: TLV boostagram with `action == "boost"`, or a
 `rss::payment::boost` description whose URL host they know how to read. The
 node is a shared split recipient for several shows, so a boost also has to
@@ -94,7 +94,7 @@ This is the boost from 2026-09-03 rewritten as a keysend leg to Reed:
   "action": "boost",
   "app_name": "bullishBoosts",
   "app_version": "1.0.0",
-  "podcast": "Local Bitcoiners",
+  "podcast": "YATA",
   "feedID": "YATA_PODCASTINDEX_FEED_ID",
   "guid": "YATA_FEED_GUID",
   "url": "YATA_FEED_URL",
@@ -117,7 +117,7 @@ Which fields each reader actually uses:
 | Field | Helipad | LB bots |
 |---|---|---|
 | `action` | `boost` or `stream` | must be `boost` |
-| `podcast` | displayed | feed gate: must be exactly `Local Bitcoiners` if present |
+| `podcast` | displayed | feed gate: must be exactly `YATA` if present |
 | `feedID` / `feedId` / `feed_id` | | feed gate: `YATA_PODCASTINDEX_FEED_ID` if present |
 | `url` | | feed gate: the Fountain feed URL if present |
 | `guid` / `feedGuid` / `podcastGuid` | | feed gate: `56fbb1aa-…` if present |
@@ -224,7 +224,7 @@ therefore needs every podcaster to add that domain, or a Helipad pull request
 adding it to the built-in list. Until then the boost shows up as a generic
 "Lightning Invoice" with the raw comment as its message.
 
-The Local Bitcoiners bots are stricter: they read metadata only from
+The YATA bots are stricter: they read metadata only from
 `fountain.fm` (episode page plus the Fountain comments API), `castamatic.com`
 (the JSON at the URL) and `tardbox.com/boost/` (the HTML boost page). Any
 other host runs the Fountain code path and produces a sparse boost with no
@@ -234,13 +234,13 @@ Tardbox is BoostMeBitch's boost-page service. Whether it accepts records from
 other apps is a question for its maintainer, not something this document can
 promise.
 
-## Feed identity for Local Bitcoiners
+## Feed identity for YATA
 
 Use these exact values wherever a field asks for them.
 
 | | |
 |---|---|
-| Podcast title | `Local Bitcoiners` |
+| Podcast title | `YATA` |
 | Podcast guid | `YATA_FEED_GUID` |
 | Podcast Index feed id | `YATA_PODCASTINDEX_FEED_ID` |
 | Feed URL | `YATA_FEED_URL` |
@@ -265,7 +265,7 @@ ever sees its own leg.
 ## Testing
 
 Send a small boost (a few sats per leg) with a distinctive message. On the
-Local Bitcoiners side, Reed can confirm within minutes whether Helipad shows
+YATA side, Reed can confirm within minutes whether Helipad shows
 it as a boost with podcast and episode filled in, and whether the bots'
 dry-run classifier picks it up. A boost that arrives as "Lightning Invoice"
 in Helipad, or that the bots log as unclassified, is on one of the

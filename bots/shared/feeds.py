@@ -4,7 +4,7 @@ wallets feed which show's pipeline.
 The node is a SHARED Lightning value-split recipient. Reed guests on other
 shows, Chad and Reeds Podcast splits to the same address, and dozens of other
 feeds keysend here through apps and playlists. A payment landing on this hub is
-therefore never presumptively Local Bitcoiners: it has to positively identify a
+therefore never presumptively YATA: it has to positively identify a
 feed, and only a feed these bots publish for gets a row or a note.
 
 Until 2026-09 that identity lived in five places (an identity bundle, a page-
@@ -91,7 +91,7 @@ class Feed:
 
 LB = Feed(
     slug="localbitcoiners",
-    title="Local Bitcoiners",
+    title="YATA",
     guid="YATA_FEED_GUID",
     feed_id="YATA_PODCASTINDEX_FEED_ID",                     # Podcast Index byfeedid
     # PI's second entry for the show: it indexed the Podhome URL as a new feed
@@ -115,11 +115,11 @@ LB = Feed(
         "YATA_FEED_URL",
         "YATA_LEGACY_FEED_URL",
         "YATA_FOUNTAIN_SHOW_ID",
-        "Local Bitcoiners",
-        "localbitcoiners.com",
+        "YATA",
+        "YATA_DOMAIN",
     ),
-    website_comment_prefix="LocalBitcoiners",
-    # Alby Hub wallets whose incoming payments are Local Bitcoiners':
+    website_comment_prefix="YATA",
+    # Alby Hub wallets whose incoming payments are YATA's:
     #   4     the Alby account behind YATA_HOST1_LN_ADDRESS — every boost shape
     #         since 2026-04-20 (the live host leg of the value split)
     #   28    YATA_SHOW_LN_ADDRESS, the era-2 address (Feb–Apr 2026);

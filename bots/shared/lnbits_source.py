@@ -5,10 +5,10 @@ Why this exists
 When Reed's value-block LN address moved from ``YATA_HOST1_LN_ADDRESS`` to
 ``YATA_HOST1_ALT_LN_ADDRESS`` (self-hosted lnbits on a Start9), the identifying
 LNURL *comment* on address/invoice boosts stopped reaching the node-level
-transaction. getalby reflected the payer comment (``LocalBitcoinersEpNNN`` for
+transaction. getalby reflected the payer comment (``YATAEpNNN`` for
 the website, ``rss::payment::boost …`` for Fountain) as the invoice
 description, which is exactly what ``classify_lb_tx`` keys on. lnbits instead
-stamps its own static pay-link memo ("reeds local bitcoiners address") on the
+stamps its own static pay-link memo ("reeds yata address") on the
 node record and keeps the real comment only in its own database — verified: the
 Alby Hub tx carries the comment nowhere.
 

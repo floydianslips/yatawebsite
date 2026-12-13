@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Local Bitcoiners leaderboards — driven by data/sats.csv.
+"""YATA leaderboards — driven by data/sats.csv.
 
 Runs the three leaderboard publishes in series. The canonical data source
 is data/sats.csv (produced by bots/sats-log/), so any manual edits to that
@@ -77,7 +77,7 @@ def is_show_level(row):
 
 
 def normalize_title(title):
-    return re.sub(r'^Local Bitcoiners\s*[•·]\s*', '', title or '').strip()
+    return re.sub(r'^YATA\s*[•·]\s*', '', title or '').strip()
 
 
 def title_without_number(title):
@@ -279,7 +279,7 @@ def eps_ranks_slash(ep):
 
 def eps_format_note(ranked, guest_cache, default_npub):
     lines = [
-        "⚡ Local Bitcoiners Top Episode Leaderboard!",
+        "⚡ YATA Top Episode Leaderboard!",
         "",
         "Overall Rank: rank in sats / boosts / supporters",
         "",
@@ -459,7 +459,7 @@ def bl_format_note(boosters):
     tier_medal = {c: (medals[i] if i < len(medals) else "▪️")
                   for i, c in enumerate(distinct_counts)}
 
-    lines = ["⚡ Local Bitcoiners Boost Leaders", ""]
+    lines = ["⚡ YATA Boost Leaders", ""]
     lines.append("Listeners who have boosted the most episodes, all-time:")
     lines.append("")
 
@@ -470,7 +470,7 @@ def bl_format_note(boosters):
         lines.append(f"{medal} {display} - {count} episode{'s' if count != 1 else ''}")
 
     lines.append("")
-    lines.append("#LocalBitcoiners #V4V #valuechain")
+    lines.append("#YATA #V4V #valuechain")
     lines.append("")
     lines.append("🎧 YATA_FOUNTAIN_URL")
     return "\n".join(lines)
@@ -590,7 +590,7 @@ def tb_format_sender_display(b):
 
 def tb_episode_label(b):
     if b.get('show_level'):
-        return "Local Bitcoiners (show)"
+        return "YATA (show)"
     num = b.get('episode_num') or get_episode_number(b.get('episode_title') or '')
     if num:
         return f"Ep. {num}"
@@ -599,7 +599,7 @@ def tb_episode_label(b):
 
 def tb_format_note(ranked):
     medals = ["🥇", "🥈", "🥉"]
-    lines  = [f"⚡ Local Bitcoiners Top Boosts — Last {TB_WINDOW_DAYS} Days", ""]
+    lines  = [f"⚡ YATA Top Boosts — Last {TB_WINDOW_DAYS} Days", ""]
     lines.append(f"The biggest single boosts sent to the show in the past {TB_WINDOW_DAYS} days:")
     lines.append("")
 
@@ -611,7 +611,7 @@ def tb_format_note(ranked):
         lines.append(f"{medal} {sender} - {sats} sats on {label}")
 
     lines.append("")
-    lines.append("#LocalBitcoiners #V4V #valuechain")
+    lines.append("#YATA #V4V #valuechain")
     lines.append("")
     lines.append("🎧 YATA_FOUNTAIN_URL")
     return "\n".join(lines)
@@ -736,7 +736,7 @@ def run_topboosts(rows, nsec):
 # ===========================================================================
 
 def main():
-    print(f"Local Bitcoiners leaderboards — sats.csv driven")
+    print(f"YATA leaderboards — sats.csv driven")
     print(f"DRY_RUN = {DRY_RUN}\n")
 
     config = load_config(CREDENTIALS_FILE)

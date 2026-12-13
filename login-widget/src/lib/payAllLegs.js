@@ -7,7 +7,7 @@
  *   2. For each leg in order:
  *      a. Resolve the recipient's lud16 → LNURL endpoint (.well-known/lnurlp)
  *         (or skip if the modal pre-fetched the invoice during presign).
- *      b. Request a bolt11 invoice with comment = LocalBitcoinersEpNNN
+ *      b. Request a bolt11 invoice with comment = YATAEpNNN
  *         (skipped for pre-fetched legs).
  *      c. Extract payment_hash from the bolt11.
  *      d. Maybe publish a kind 30078 metadata event:
@@ -169,7 +169,7 @@ function buildLegExtraTags({ episodeMeta, boostSession, legIndex, legCount, tota
     ['episode', String(episodeMeta?.number ?? '')],
     ['episode_title', episodeMeta?.title || ''],
     ['item_guid', episodeMeta?.guid || ''],
-    ['show', 'Local Bitcoiners'],
+    ['show', 'YATA'],
     ['boost_session', boostSession],
     ['leg', `${legIndex + 1}/${legCount}`],
     // Donor's full intended total (msats) for the WHOLE boost, stamped on
@@ -236,7 +236,7 @@ async function payNodeLegViaKeysend({ leg, update, baseResult, wallet, episodeMe
     totalMsats,
     message: (message || '').trim(),
     senderName: wireSenderName || '',
-    showTitle: 'Local Bitcoiners',
+    showTitle: 'YATA',
     episodeTitle: episodeMeta?.title || '',
     podcastGuid: FEED_GUID,
     itemGuid: episodeMeta?.guid || '',
@@ -439,7 +439,7 @@ async function runLeg({
       // commentAllowed=0 means comments are not supported; we skip rather
       // than send a comment the endpoint will refuse on. The bot can still
       // pick this boost up via the kind 30078 lookup keyed on payment_hash;
-      // it just won't have the LocalBitcoinersEp prefix as a fast filter.
+      // it just won't have the YATAEp prefix as a fast filter.
       const allowed = meta.commentAllowed || 0
       const sendComment = allowed > 0 ? comment.slice(0, allowed) : ''
 

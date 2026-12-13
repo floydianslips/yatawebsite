@@ -61,7 +61,7 @@ const SHOW_PUBKEY = (() => {
 // own note). The show's cards keep the logo when its picture fails.
 const DEFAULT_AVATAR = '/assets/avatar-default.svg'
 function avatarFallback(pubkey) {
-  return String(pubkey || '').toLowerCase() === SHOW_PUBKEY ? '/assets/LocalBitcoiners.png' : DEFAULT_AVATAR
+  return String(pubkey || '').toLowerCase() === SHOW_PUBKEY ? '/assets/yata-logo.png' : DEFAULT_AVATAR
 }
 
 const PRIMAL_WS_URL = 'wss://cache1.primal.net/v1'

@@ -42,7 +42,7 @@ BOOTSTRAP_RELAYS = [
 # outside: an extra member costs one socket, an omission costs reach nobody can
 # observe. So this list is deliberately generous — EXCEPT that everything here
 # must be able to store what we send it. Re-derived 2026-08-12; the first four
-# are exactly what localbitcoiners.com reads (399/399 known boosts from relays
+# are exactly what YATA_DOMAIN reads (399/399 known boosts from relays
 # alone), so they are the audience this list has to reach:
 #   relay.fountain.fm 92% of the megathread · relay.ditto.pub 88% ·
 #   nos.lol 50% · nostr.mom 38%
@@ -500,7 +500,7 @@ def publish_to_nostr(note_text, nsec, reply_to_event_id=None, relays=None, extra
     When `relays` is None, the publish target is resolved per NIP-65: the author's
     kind 10002 outbox is fetched. For kind 1 that outbox is UNIONED with
     NOSTR_RELAYS (order: outbox first, then the extras) — the show's 10002 write
-    set reaches only one of the four relays localbitcoiners.com reads notes back
+    set reaches only one of the four relays YATA_DOMAIN reads notes back
     from, so outbox-only publishing left the site depending on propagation. For
     replaceable / non-kind-1 events the outbox is used alone, and a missing 10002
     refuses to publish rather than scatter copies across a hardcoded set their

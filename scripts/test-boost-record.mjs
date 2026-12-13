@@ -43,8 +43,8 @@ const NOTE_NEVENT = 'nevent1qqsrg23qx5kjhw3zgs4fmtg9dx3szr6z7tmvjf4svrvsr08nlv7w
 const showEvent = (over = {}) => ({
   id: 'a'.repeat(64), kind: 1, pubkey: SHOW_HEX, created_at: 1792143900, sig: 'x',
   tags: [['e', ROOT, '', 'root']],
-  content: '⚡ New boost on Local Bitcoiners!\n💰 100 sats 📱 via Fountain\n👤 nostr:' + SENDER_NPUB
-    + '\n💬 Toxic Maximalism has its place.\n🎙️ Local Bitcoiners • The Death Throes w/Johnny | Ep. 032\n🔗 https://fountain.fm/episode/VR6Q',
+  content: '⚡ New boost on YATA!\n💰 100 sats 📱 via Fountain\n👤 nostr:' + SENDER_NPUB
+    + '\n💬 Toxic Maximalism has its place.\n🎙️ YATA • The Death Throes w/Johnny | Ep. 032\n🔗 https://fountain.fm/episode/VR6Q',
   ...over,
 })
 const donorEvent = (over = {}) => ({
@@ -121,7 +121,7 @@ ok('episode: a record without episode_num never matches, whatever the text says'
 ok('episode: the 🎙️ regex only for events without a record', () => {
   assert.equal(episodeNumMatches(showEvent(), null, 32), true)
   assert.equal(episodeNumMatches(showEvent(), null, 3), false)
-  assert.equal(episodeNumMatches(showEvent({ content: '🎙️ Local Bitcoiners • 001. Starting' }), null, 1), true)
+  assert.equal(episodeNumMatches(showEvent({ content: '🎙️ YATA • 001. Starting' }), null, 1), true)
   assert.equal(episodeNumMatches(showEvent({ content: '• 1. not the show' }), null, 1), false)
   assert.equal(episodeNumMatches(showEvent(), null, 0), false)
 })
@@ -196,7 +196,7 @@ ok('an empty Fountain note on a record with a comment is refused (the Lakesurfer
 ok('a Fountain note with a different comment is refused; other apps and messageless records are not checked', () => {
   const other = donorEvent({ content: 'Voicemails sound fun.' })
   assert.equal(donorEventProblem(parseWallRecord(record({ donor_event: other, message: 'Bullish' })), SENDER_HEX), 'comment-mismatch')
-  assert.equal(donorEventProblem(parseWallRecord(record({ donor_event: other, message: 'Bullish', app: 'localbitcoiners.com' })), SENDER_HEX), null)
+  assert.equal(donorEventProblem(parseWallRecord(record({ donor_event: other, message: 'Bullish', app: 'YATA_DOMAIN' })), SENDER_HEX), null)
   const rec = record({ donor_event: other }); delete rec.message
   assert.equal(donorEventProblem(parseWallRecord(rec), SENDER_HEX), null)
 })

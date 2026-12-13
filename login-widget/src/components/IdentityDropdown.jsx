@@ -116,7 +116,7 @@ export default function IdentityDropdown({
               boost left no public record, which is the one claim about their
               own data they must not be misled on. */}
           <p className="text-[11px] text-[var(--muted,#6b5a3e)] leading-snug mt-0.5">
-            Boosts you send carry no account. Local Bitcoiners posts them for
+            Boosts you send carry no account. YATA posts them for
             you, unless you choose not to share one.
           </p>
         </div>

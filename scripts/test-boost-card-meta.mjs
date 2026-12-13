@@ -27,17 +27,17 @@ const record = (over = {}) => ({
   event: { id: 'a'.repeat(64), kind: 1, pubkey: 'b'.repeat(64), created_at: 1, tags: [], content: '' },
   payment_hash: 'ph1', sats: 2100, sender_npub: null,
   episode_id: 'JXHZ', episode_num: '034',
-  episode_title: 'Local Bitcoiners • VanCity Inflation Mints Meetups w/Kurtis and Fustler: Vancouver, BC | Ep. 034',
+  episode_title: 'YATA • VanCity Inflation Mints Meetups w/Kurtis and Fustler: Vancouver, BC | Ep. 034',
   show_level: false, app: 'Fountain', source: 'fountain_boost', settled_at: '2026-10-29T13:20:02Z',
   ...over,
 })
 
 console.log('episodeDisplayTitle')
 ok('cuts the show-name prefix and keeps the rest verbatim', () => {
-  assert.equal(episodeDisplayTitle('Local Bitcoiners • Making Meetups Fun & Sustainable: Bitcoin Bay | Ep. 008'),
+  assert.equal(episodeDisplayTitle('YATA • Making Meetups Fun & Sustainable: Bitcoin Bay | Ep. 008'),
     'Making Meetups Fun & Sustainable: Bitcoin Bay | Ep. 008')
-  assert.equal(episodeDisplayTitle('Local Bitcoiners • 001. The First One'), '001. The First One')
-  assert.equal(episodeDisplayTitle('local bitcoiners - Lowercase Dash'), 'Lowercase Dash')
+  assert.equal(episodeDisplayTitle('YATA • 001. The First One'), '001. The First One')
+  assert.equal(episodeDisplayTitle('yata - Lowercase Dash'), 'Lowercase Dash')
 })
 ok('a title without the prefix is untouched; a non-string is empty', () => {
   assert.equal(episodeDisplayTitle('Some Other Title'), 'Some Other Title')
@@ -45,7 +45,7 @@ ok('a title without the prefix is untouched; a non-string is empty', () => {
   assert.equal(episodeDisplayTitle(undefined), '')
 })
 ok('the bare show name (what show-level records carry) is empty', () => {
-  assert.equal(episodeDisplayTitle('Local Bitcoiners'), '')
+  assert.equal(episodeDisplayTitle('YATA'), '')
 })
 
 console.log('episodeHrefOf')
@@ -77,10 +77,10 @@ ok('a number without a title falls back to "Ep. N"', () => {
   assert.deepEqual(metaRowOf(parseWallRecord(rec)).episode, { label: 'Ep. 34', href: '/ep034', num: 34 })
 })
 ok('a title that is only the show name falls back to "Ep. N" too', () => {
-  assert.equal(metaRowOf(parseWallRecord(record({ episode_title: 'Local Bitcoiners' }))).episode.label, 'Ep. 34')
+  assert.equal(metaRowOf(parseWallRecord(record({ episode_title: 'YATA' }))).episode.label, 'Ep. 34')
 })
 ok('a show-level boost says so and names no episode', () => {
-  const rec = record({ show_level: true, episode_title: 'Local Bitcoiners' }); delete rec.episode_num
+  const rec = record({ show_level: true, episode_title: 'YATA' }); delete rec.episode_num
   const row = metaRowOf(parseWallRecord(rec))
   assert.equal(row.episode, null); assert.equal(row.showBoost, true); assert.equal(row.sats, '2,100 sats')
 })

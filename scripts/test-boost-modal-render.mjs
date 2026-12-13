@@ -417,7 +417,7 @@ console.log('\nThe themed classes emit real CSS:')
   ok('the boost modal carries no dark-theme classes')
 }
 
-// ⚠️ ON LOCAL BITCOINERS THE NAV BUTTON IS "Boost the Show" AND IT OPENS
+// ⚠️ ON YATA THE NAV BUTTON IS "Boost the Show" AND IT OPENS
 // `openShowBoost` → `MultiLegBoostForm`, the LB money path (kind-30078
 // receipts, boost_session, the bots' claim contract). OnlyBoosts pointed its
 // nav at `openSiteDonation` because its tip is a one-leg ExternalBoostModal;

@@ -1,6 +1,6 @@
 # bot-alert
 
-Opens a GitHub issue in `ReedBTC/localbitcoiners` when an LB bot unit fails.
+Opens a GitHub issue in `floydianslips/yatawebsite` when an LB bot unit fails.
 
 Not a timer. It's wired to other units via systemd `OnFailure=`, so systemd runs
 it the moment a bot exits non-zero, passing the failed unit name as `%i`.

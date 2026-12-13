@@ -2,7 +2,7 @@
 
 *Investigation date: 2026-07-24. Author: Claude Code (for Reed).*
 
-Goal: figure out **which relays podcast-boost notes (Local Bitcoiners bot, Boost
+Goal: figure out **which relays podcast-boost notes (YATA bot, Boost
 Me Bitch, Fountain, and other NIP-73 clients) are actually published to**, so the
 community-feed collector reads from the right set.
 

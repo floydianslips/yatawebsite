@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Local Bitcoiners — sats log.
+"""YATA — sats log.
 
 Builds the canonical raw log at ``data/sats.csv`` from two data sources:
 
@@ -112,7 +112,7 @@ ZAPPED_NOTES_CACHE = REPO_ROOT / "data" / "zapped-notes-cache.json"
 MEETUPS_CSV      = REPO_ROOT / "data" / "meetups.csv"
 MEETUPS_JSON     = REPO_ROOT / "data" / "meetups.json"
 
-# Local Bitcoiners Nostr identity — used to query zap receipts addressed to us.
+# YATA Nostr identity — used to query zap receipts addressed to us.
 LB_NPUB = "YATA_SHOW_NPUB"
 LB_HEX  = npub_to_hex(LB_NPUB)
 # npub_to_hex returns None rather than raising, so a typo here would silently
@@ -170,7 +170,7 @@ VPS_KEY_FILE = Path.home() / ".ssh" / "relay_mynostr_ed25519"
 # Fountain Firestore (anonymous read access).
 #
 # Provenance of the api key, since it looks alarming in a public repo: it is
-# *Fountain's own* public Firebase web-app key, not a Local Bitcoiners
+# *Fountain's own* public Firebase web-app key, not a YATA
 # credential. The identical string is served to every visitor in fountain.fm's
 # client bundle, and Firebase web keys identify a project rather than authorize
 # access to it — Firestore security rules do the authorizing, which is what
@@ -197,7 +197,7 @@ CSV_COLUMNS = [
     "settled_at",      # ISO timestamp — Alby settledAt for boosts, Fountain lastseen for stream aggregates
     "payment_hash",    # unique boost dedup key; empty for stream-aggregate rows
     "source",          # fountain_boost | fountain_stream | keysend | website | lb_donation
-    "app",             # Fountain | PodcastGuru | Castamatic | localbitcoiners.com | ...
+    "app",             # Fountain | PodcastGuru | Castamatic | YATA_DOMAIN | ...
     "kind",            # boost | stream
     "sender_npub",     # npub1... when known; empty otherwise
     "sender_name",     # display name (keysend senderName, Fountain username); empty otherwise
@@ -423,7 +423,7 @@ def apply_manual_overrides(row):
 # Fallback for the classifier's Ep. NNN detection. The shared
 # `_extract_episode_number` only catches "001." at the very start of the
 # title or "Ep. NNN" anywhere. Fountain prefixes Ep. 001's title with
-# "Local Bitcoiners • 001. ..." so neither pattern hits, and every Ep. 001
+# "YATA • 001. ..." so neither pattern hits, and every Ep. 001
 # row comes back with a blank episode_num. Real fix belongs in
 # boost_formatter.py; this is the local workaround.
 _EP_NUM_FALLBACK_RE = re.compile(r'(?<!\d)(\d{1,3})\.\s+[A-Z]')
@@ -1451,7 +1451,7 @@ def resolve_stream_episode(rec, rss_index, ep_num_to_meta):
     show_level), or None when the stream is not ours.
 
     - Streams on another feed are DROPPED (None) — they are that show's sats,
-      not a Local Bitcoiners show-level row. Until 2026-09-12 they were booked
+      not a YATA show-level row. Until 2026-09-12 they were booked
       show-level here, which put Chad and Reeds streamers on the LB supporters
       wall. One exception stays: streams inside the Ep 009 livestream window,
       which Bowl After Bowl hosted for us → Ep 009.

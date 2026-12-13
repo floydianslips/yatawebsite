@@ -353,7 +353,7 @@ function BoostApp() {
   // the static placeholder — so `nav-widget-boot.js`'s click handler governs
   // only the first press, before this exists.
   //
-  // `openShowBoost` → `MultiLegBoostForm` is the Local Bitcoiners money path
+  // `openShowBoost` → `MultiLegBoostForm` is the YATA money path
   // (kind-30078 receipts, boost_session, the bots' claim contract). Since
   // phase 2 of the OnlyBoosts port it carries no login gate and no wallet
   // gate of its own: the wallet is asked for behind the form's Boost button
@@ -1040,7 +1040,7 @@ const api = {
     // payment, and a payment does not need a Nostr identity: the
     // boostagram's sender fields are optional, and the note is decided
     // inside the modal. A signed-out booster types a name or leaves it
-    // blank, and Local Bitcoiners signs the note for them (Phase 2 /
+    // blank, and YATA signs the note for them (Phase 2 /
     // `/api/sign-boost`), so the boost reaches this index either way.
     //
     // The identity gates below are therefore conditional on there BEING
@@ -1086,7 +1086,7 @@ const api = {
   },
 
   /**
-   * A donation to Local Bitcoiners itself, behind the nav's Donate button.
+   * A donation to YATA itself, behind the nav's Donate button.
    *
    * ⚠️ IT IS THE BOOST FLOW WITH ONE LEG, NOT A SECOND FLOW. Everything a
    * donor gets on a podcast boost they get here: the wallet gate behind the
@@ -1106,7 +1106,7 @@ const api = {
    *
    * ⚠️ THE SPLIT IS BUILT HERE AND NEVER FETCHED. A podcast boost resolves its
    * value block from the show's own RSS through `/api/value`; this one is
-   * Local Bitcoiners paying Local Bitcoiners, so there is no third party's block to read
+   * YATA paying YATA, so there is no third party's block to read
    * and nothing that could reroute it. One leg, 100%, to the address the site
    * publishes.
    */
@@ -1120,7 +1120,7 @@ const api = {
       donation: true,
       recipientsBundle: {
         recipients: [{
-          name: 'Local Bitcoiners',
+          name: 'YATA',
           type: 'lnaddress',
           address: RECIPIENT_LUD16,
           splitWeight: 100,

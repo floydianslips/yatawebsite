@@ -2,8 +2,8 @@
 
 Ported from `ReedBTC/mynostr`'s `scripts/bug-watcher`. Polls
 `wss://YATA_RELAY_HOST` every 10 minutes for kind-1 events tagged
-`["t", "localbitcoiners-alpha"]` and opens one GitHub issue per new
-report in **`ReedBTC/localbitcoiners`** (labels `bug` + `from-relay`).
+`["t", "yata-alpha"]` and opens one GitHub issue per new
+report in **`floydianslips/yatawebsite`** (labels `bug` + `from-relay`).
 
 > **Credit:** the architecture (in-app modal → dedicated tag-gated relay
 > → poller → GitHub issues, no backend) is inspired by
@@ -13,26 +13,26 @@ report in **`ReedBTC/localbitcoiners`** (labels `bug` + `from-relay`).
 
 - **Website side** (already shipped): the "Report a bug" item in the
   More ▾ dropdown opens a modal that signs a kind-1 note tagged
-  `['t','localbitcoiners-alpha']` + `['client','localbitcoiners']` and
+  `['t','yata-alpha']` + `['client','yata']` and
   publishes it **only** to `wss://YATA_RELAY_HOST`. See
   `login-widget/src/lib/bugReport.js`.
 - **Relay** (PREREQUISITE): `relay.mynostr.app`'s strfry write-policy
-  must whitelist the literal tag `localbitcoiners-alpha` (Reed: this was
+  must whitelist the literal tag `yata-alpha` (Reed: this was
   the whitelist you set up — confirm it accepts that exact string).
 - **This watcher** (server side): turns those relay events into issues.
 
 ## Config
 
 All site-specific values are in the `CONFIG` object at the top of
-`watcher.js`: `relay`, `tag` (`localbitcoiners-alpha`), `repo`
-(`ReedBTC/localbitcoiners`), `labels`. Nothing else needs editing.
+`watcher.js`: `relay`, `tag` (`yata-alpha`), `repo`
+(`floydianslips/yatawebsite`), `labels`. Nothing else needs editing.
 
 ## Requirements
 
 - `node` (any recent LTS) with **`nostr-tools`** resolvable from this
   folder (the only npm dep). e.g. `npm i nostr-tools` in the repo root,
   or point `NODE_PATH` at an existing install.
-- The `gh` CLI authenticated with write access to `ReedBTC/localbitcoiners`.
+- The `gh` CLI authenticated with write access to `floydianslips/yatawebsite`.
 
 ## Install (Ubuntu, user-mode systemd)
 

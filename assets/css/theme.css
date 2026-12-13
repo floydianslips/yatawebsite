@@ -1,4 +1,4 @@
-/* Local Bitcoiners — design tokens read by the login/boost widget.
+/* YATA — design tokens read by the login/boost widget.
  *
  * The widget mounts into this document through a portal and reads these
  * directly (Tailwind runs there with preflight off), so the modals wear the

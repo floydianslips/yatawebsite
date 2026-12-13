@@ -70,7 +70,7 @@ export async function onRequest(context) {
 
   try {
     const resp = await fetch(BOOST_WALL_URL, {
-      headers: { "User-Agent": "LocalBitcoiners-BoostWall-Proxy/1.0" },
+      headers: { "User-Agent": "YATA-BoostWall-Proxy/1.0" },
       cf: { cacheTtl: 300, cacheEverything: true },
       signal: ctrl.signal,
     });

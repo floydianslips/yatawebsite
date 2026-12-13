@@ -102,7 +102,7 @@ export async function onRequest(context) {
   const timer = setTimeout(() => ctrl.abort(), FETCH_TIMEOUT_MS);
   try {
     const resp = await fetch(feedUrl, {
-      headers: { "User-Agent": "LocalBitcoiners-Feed/1.0" },
+      headers: { "User-Agent": "YATA-Feed/1.0" },
       cf: { cacheTtl: 300, cacheEverything: true },
       signal: ctrl.signal,
     });

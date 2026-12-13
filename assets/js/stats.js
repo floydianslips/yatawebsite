@@ -219,8 +219,8 @@
   var VIEW_OPTIONS = [['splits', 'Sat Splits'], ['apps', 'By App']];
   var HOST_NET_TIP = 'Total less production costs';
   var SPLIT_TILES = [
-    { k: 'rev',      label: 'Rev (Net)',     c: '--bucket-rev',  tip: HOST_NET_TIP },
-    { k: 'reed',     label: 'Reed (Net)',    c: '--bucket-reed', tip: HOST_NET_TIP },
+    { k: 'rev',      label: 'YATA_HOST2_NAME (Net)',     c: '--bucket-rev',  tip: HOST_NET_TIP },
+    { k: 'reed',     label: 'YATA_HOST1_NAME (Net)',    c: '--bucket-reed', tip: HOST_NET_TIP },
     { k: 'guests',   label: 'Guests',        c: '--bucket-guests' },
     { k: 'aquafox',  label: 'V4V Budget',    c: '--bucket-adbudget' },
     { k: 'fountain', label: 'Fountain',      c: '--bucket-fountain' },
@@ -494,7 +494,7 @@
   function appColorVar(app) {
     switch (app) {
       case 'Fountain':            return '--app-fountain';
-      case 'localbitcoiners.com': return '--app-website';
+      case 'YATA_DOMAIN': return '--app-website';
       case 'PodcastGuru':         return '--app-podguru';
       case 'CurioCaster':         return '--app-curio';
       case 'Castamatic':          return '--app-castamatic';

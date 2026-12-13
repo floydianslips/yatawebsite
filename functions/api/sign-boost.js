@@ -6,7 +6,7 @@
  * key to sign one with. This endpoint signs a boost note for them and the
  * browser publishes it.
  *
- * ⚠️ THE KEY IS THE LOCAL BITCOINERS SHOW KEY, NOT A SEPARATE BOT NPUB. Reed's
+ * ⚠️ THE KEY IS THE YATA SHOW KEY, NOT A SEPARATE BOT NPUB. Reed's
  * call, 2026-08-23, departing from OnlyBoosts' D1: the show npub already
  * publishes every boost note through the bots on the VPS, OnlyBoosts already
  * classifies it as a publisher, and a second npub would split the show's
@@ -82,7 +82,7 @@ import { finalizeEvent, nip19 } from '../_shared/nostr-sign.js'
 // the widget source, so **the two must be changed together**;
 // `scripts/test-sign-boost.mjs` feeds this validator from the shipped builder
 // and asserts they agree, so a drift fails there rather than in production.
-const BOOST_BANNER_URL = 'https://YATA_DOMAIN/assets/LocalBitcoiners_banner.png'
+const BOOST_BANNER_URL = 'https://YATA_DOMAIN/assets/yata-banner.png'
 const CONTENT_PREFIX = '⚡Just boosted '
 const ALLOWED_OPENINGS = [CONTENT_PREFIX, `${BOOST_BANNER_URL}\n${CONTENT_PREFIX}`]
 const MAX_CONTENT = 2000
@@ -90,7 +90,7 @@ const MAX_CONTENT = 2000
 // ── The donation shape ───────────────────────────────────────────────────────
 //
 // ⚠️ A DONATION IS A SECOND TEMPLATE FAMILY, NOT A LOOSENING OF THE FIRST. Sats
-// to Local Bitcoiners itself are not a podcast boost, so that note deliberately
+// to YATA itself are not a podcast boost, so that note deliberately
 // carries no NIP-73 `i`/`k` tags, no boost topic tags and no `amount` tag —
 // which is exactly the set `validateBoostTemplate` REQUIRES. The two validators
 // therefore accept disjoint shapes and neither can be reached by relaxing the
@@ -107,7 +107,7 @@ const DONATION_BANNER_URL = 'https://i.nostr.build/QoXlTuDurz3b4EqNefAzoC.png'
 // place its figure exists — which means the line has to be matched whole and
 // the figure read back out of it, or the cap below would be guarding nothing.
 // Mirrors `donationHeadline()` in the widget source.
-const DONATION_LINE_RE = /^⚡Just donated ([0-9](?:[0-9,]{0,14})) sats to Local Bitcoiners 📱 via localbitcoiners\.com$/
+const DONATION_LINE_RE = /^⚡Just donated ([0-9](?:[0-9,]{0,14})) sats to YATA 📱 via YATA_DOMAIN$/
 
 // The complete tag vocabulary of `buildDonationNoteTemplate`. Narrower than the
 // boost allowlist by three entries, and every omission is load-bearing:
@@ -190,11 +190,11 @@ const MAX_AMOUNT_MSAT = 5_000_000_000   // 5M sats, matching the modal's MAX_SAT
 
 // The attribution is OURS and is not caller-settable. A `client` tag naming
 // something else would put a false publisher on a note we signed.
-const CLIENT_TAG = 'localbitcoiners.com'
+const CLIENT_TAG = 'YATA_DOMAIN'
 
 // ── The show-boost shape ─────────────────────────────────────────────────────
 //
-// A THIRD FAMILY, for boosts to Local Bitcoiners itself (the show and its
+// A THIRD FAMILY, for boosts to YATA itself (the show and its
 // episodes) from a booster with no npub on the boost: signed out, or signed in
 // and pressed Anon. ⚠️ IT IS THE BOTS' STANDALONE NOTE, LINE FOR LINE
 // (`bots/shared/boost_formatter.py#format_note_from_info`), because the show
@@ -204,11 +204,11 @@ const CLIENT_TAG = 'localbitcoiners.com'
 // ⚠️ RESTATED FROM `buildShowSiteNoteTemplate` IN
 // `login-widget/src/lib/boostagram.js`; `scripts/test-sign-boost.mjs` feeds
 // this validator from that builder, so a drift fails there.
-const SHOW_NOTE_HEADLINE = '⚡ New boost on Local Bitcoiners!'
+const SHOW_NOTE_HEADLINE = '⚡ New boost on YATA!'
 // The whole line, and the figure read back out of it so text and the `amount`
 // tag can be held equal: a note whose 💰 line and tag disagree means different
 // amounts to a reader and to an indexer, the one thing a boost note cannot do.
-const SHOW_AMOUNT_LINE_RE = /^💰 ([0-9]{1,10}) sats 📱 via localbitcoiners\.com( \(([0-9]{1,10}) sats intended; ([0-9]{1,3}) legs? failed\))?$/
+const SHOW_AMOUNT_LINE_RE = /^💰 ([0-9]{1,10}) sats 📱 via YATA_DOMAIN( \(([0-9]{1,10}) sats intended; ([0-9]{1,3}) legs? failed\))?$/
 // `boost_session` is the key the bots collapse a boost's receipt and its note
 // on (uuid4 from payAllLegs#newBoostSession). The others are the claim tags
 // `build_boost_claim_tags` emits plus the NIP-73 pair. No `p`, no `P`.
@@ -317,7 +317,7 @@ export function validateBoostTemplate(body) {
 }
 
 /**
- * A SITE DONATION note: sats to Local Bitcoiners itself, no podcast behind them.
+ * A SITE DONATION note: sats to YATA itself, no podcast behind them.
  *
  * ⚠️ THIS IS NOT `validateBoostTemplate` WITH THE REQUIREMENTS REMOVED. The two
  * families accept disjoint shapes: a boost MUST carry `t=boostagram`,
@@ -386,7 +386,7 @@ export function validateDonationTemplate(body) {
 }
 
 /**
- * A SHOW BOOST note: sats to Local Bitcoiners' own value block, signed by the
+ * A SHOW BOOST note: sats to YATA's own value block, signed by the
  * show key for a booster who has no npub on the boost.
  *
  * ⚠️ STRICTER THAN THE EXTERNAL FAMILY ON EVERY AXIS IT SHARES, because this

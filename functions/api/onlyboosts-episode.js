@@ -12,7 +12,7 @@
 //
 // Fronts https://onlyboosts.social/api/v1/episodes/<guid>. Same rationale as
 // onlyboosts-boosters.js, and the same warning: OnlyBoosts' /api/v1 CORS
-// allowlist deliberately excludes localbitcoiners.com, so the browser cannot
+// allowlist deliberately excludes YATA_DOMAIN, so the browser cannot
 // fetch it directly and this proxy is the only supported path.
 //
 // Only the `episode` half of the upstream body is returned. The `boosts` half is
@@ -121,7 +121,7 @@ export async function onRequest(context) {
   const timer = setTimeout(() => ctrl.abort(), FETCH_TIMEOUT_MS);
   try {
     const resp = await fetch(UPSTREAM_BASE + encodeURIComponent(guid), {
-      headers: { Accept: "application/json", "User-Agent": "LocalBitcoiners-Featured/1.0" },
+      headers: { Accept: "application/json", "User-Agent": "YATA-Featured/1.0" },
       cf: { cacheTtl: EDGE_TTL_SECONDS, cacheEverything: true },
       signal: ctrl.signal,
     });

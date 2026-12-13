@@ -74,7 +74,7 @@
   function renderIdentitySignIn() {
     if (!identitySlot) return;
     identitySlot.innerHTML =
-      '<button type="button" class="lb-identity-placeholder" aria-label="Log in to Local Bitcoiners"><img src="/assets/favicon.png" alt="" aria-hidden="true" width="18" height="18">Log in</button>';
+      '<button type="button" class="lb-identity-placeholder" aria-label="Log in to YATA"><img src="/assets/yata-favicon.png" alt="" aria-hidden="true" width="18" height="18">Log in</button>';
     var btn = identitySlot.querySelector('button');
     btn.addEventListener('click', function () {
       btn.disabled = true;

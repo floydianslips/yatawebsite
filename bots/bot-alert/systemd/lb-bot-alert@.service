@@ -1,5 +1,5 @@
 [Unit]
-Description=Local Bitcoiners — open a GitHub issue when %i fails
+Description=YATA — open a GitHub issue when %i fails
 Documentation=file:///home/reed/localbitcoiners/bots/bot-alert/README.md
 After=network-online.target
 Wants=network-online.target

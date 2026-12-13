@@ -14,14 +14,14 @@
  * is no longer what the renderer reads.
  *
  * ⚠️ The episode title in the record is the feed's own, which on this show is
- * `Local Bitcoiners • <name> | Ep. NNN` (episode 1: `Local Bitcoiners • 001.
+ * `YATA • <name> | Ep. NNN` (episode 1: `YATA • 001.
  * <name>`). The show name is the page's subject on every surface these cards
  * render on, so it is cut from the front; the rest is the episode's name as
  * published, number and all, the way OnlyBoosts leaves a publisher's title
  * to speak for itself.
  */
 
-const SHOW_PREFIX_RE = /^\s*Local Bitcoiners\s*(?:(?:[•·|:\-–—]\s*)+|$)/i
+const SHOW_PREFIX_RE = /^\s*YATA\s*(?:(?:[•·|:\-–—]\s*)+|$)/i
 
 /** The episode title as the card prints it: the show-name prefix cut, else verbatim. */
 export function episodeDisplayTitle(title) {

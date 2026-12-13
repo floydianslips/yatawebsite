@@ -39,7 +39,7 @@ website link's `?p=` MUST be the same pubkey.
     ["d", "<slug>"],                       // stable per pack — see table
     ["title", "<title>"],
     ["description", "<optional>"],
-    ["image", "https://YATA_DOMAIN/assets/LocalBitcoiners.png"],  // optional
+    ["image", "https://YATA_DOMAIN/assets/yata-logo.png"],  // optional
     ["p", "<member hex pubkey>"],          // one per member
     ["p", "<member hex pubkey>"],
     ...
@@ -57,8 +57,8 @@ website link's `?p=` MUST be the same pubkey.
 
 | d slug (`d` tag)        | title                                          | members |
 |-------------------------|------------------------------------------------|---------|
-| `lb-supporters-guests`  | Local Bitcoiners — Show Guests                  | co-hosts + guest npubs |
-| `lb-supporters-all`     | Local Bitcoiners — All Supporters               | union of every category below |
+| `lb-supporters-guests`  | YATA — Show Guests                  | co-hosts + guest npubs |
+| `lb-supporters-all`     | YATA — All Supporters               | union of every category below |
 
 ### Retired 2026-08 — computed, not published
 
@@ -70,11 +70,11 @@ which gates `/feeds` and `community-status.js`.
 
 | d slug (`d` tag)        | title                                          | members |
 |-------------------------|------------------------------------------------|---------|
-| `lb-supporters-coders`  | Local Bitcoiners — Coding Contributors          | coder npubs (hardcoded) |
-| `lb-supporters-100k`    | Local Bitcoiners — 100k+ Boosters & Streamers   | tier ≥ 100,000 |
-| `lb-supporters-69k`     | Local Bitcoiners — 69k+ Boosters & Streamers    | tier 69,000–99,999 |
-| `lb-supporters-21k`     | Local Bitcoiners — 21k+ Boosters & Streamers    | tier 21,000–68,999 |
-| `lb-supporters-other`   | Local Bitcoiners — All Other Boosters & Streamers | tier 100–20,999 (grandfathered: members published under the old 1-sat floor are never removed) |
+| `lb-supporters-coders`  | YATA — Coding Contributors          | coder npubs (hardcoded) |
+| `lb-supporters-100k`    | YATA — 100k+ Boosters & Streamers   | tier ≥ 100,000 |
+| `lb-supporters-69k`     | YATA — 69k+ Boosters & Streamers    | tier 69,000–99,999 |
+| `lb-supporters-21k`     | YATA — 21k+ Boosters & Streamers    | tier 21,000–68,999 |
+| `lb-supporters-other`   | YATA — All Other Boosters & Streamers | tier 100–20,999 (grandfathered: members published under the old 1-sat floor are never removed) |
 
 Their last-published kind-39089 events still stand on the relays; nothing
 rewrites or deletes them.

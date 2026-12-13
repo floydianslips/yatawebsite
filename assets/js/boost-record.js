@@ -91,12 +91,12 @@ export function boostTimeOf(showEvent, meta) {
 
 // Boost-bot notes carry the episode in the 🎙️ line, copied verbatim from the
 // Fountain title. Most episodes read `… | Ep. NNN`; episode 1 is the lone
-// exception (`Local Bitcoiners • 001. …`), caught by the second alternative,
+// exception (`YATA • 001. …`), caught by the second alternative,
 // anchored to the show-name prefix so a stray bullet list in a message body
 // does not match.
 export function episodePattern(epNum) {
   return new RegExp(
-    `\\bEp\\.?\\s*0*${epNum}\\b|Local Bitcoiners\\s*•\\s*0*${epNum}\\.`,
+    `\\bEp\\.?\\s*0*${epNum}\\b|YATA\\s*•\\s*0*${epNum}\\.`,
     'i',
   )
 }

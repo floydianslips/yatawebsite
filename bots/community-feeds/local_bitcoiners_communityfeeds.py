@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Local Bitcoiners — community feeds collector.
+"""YATA — community feeds collector.
 
 Read-only research/data bot — never signs or publishes anything to Nostr.
 Scans Nostr for addressable content authored by everyone in the LB community

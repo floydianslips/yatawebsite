@@ -1,5 +1,5 @@
 /**
- * Donation Boostagram — Local Bitcoiners variant.
+ * Donation Boostagram — YATA variant.
  *
  * Same V4V 2.0 flow as mynostr's boostagram.js, with the kind-0 lud16
  * lookup replaced by a hardcoded address. There's only ever one recipient
@@ -54,7 +54,7 @@ export const RECIPIENT_PUBKEY_HEX = (() => {
 // on the live site, not localhost / preview env.
 export const SITE_URL = 'https://YATA_DOMAIN'
 
-// RSS <podcast:guid> for the Local Bitcoiners feed. Used for NIP-73
+// RSS <podcast:guid> for the YATA feed. Used for NIP-73
 // external-content identity tags (i/k) on the kind 1 boost share notes so
 // GUID-aware podcast clients (Fountain, Primal, BoostMeBitch) can associate
 // the note with the show / episode.
@@ -548,8 +548,8 @@ export function buildDonationBoostagramTemplate({
     : ''
   const baseTags = [
     ['d', paymentHash],
-    ['app', 'localbitcoiners.com', '1.0.0'],
-    ['client', 'localbitcoiners.com'],
+    ['app', 'YATA_DOMAIN', '1.0.0'],
+    ['client', 'YATA_DOMAIN'],
     ['type', 'donation_boostagram'],
     ['sender', donorNpub],
     ['recipient', recipientLud16],
@@ -765,8 +765,8 @@ export function buildBoostReceiptTemplate({
 
   const tags = [
     ['d', boostSession],
-    ['app', 'localbitcoiners.com', '1.0.0'],
-    ['client', 'localbitcoiners.com'],
+    ['app', 'YATA_DOMAIN', '1.0.0'],
+    ['client', 'YATA_DOMAIN'],
     ['type', 'boost_receipt'],
     ['boost_session', boostSession],
     ['sender', donorNpub || ''],
@@ -778,7 +778,7 @@ export function buildBoostReceiptTemplate({
     ['episode', String(episodeMeta?.number ?? '')],
     ['episode_title', episodeMeta?.title || ''],
     ['item_guid', episodeMeta?.guid || ''],
-    ['show', 'Local Bitcoiners'],
+    ['show', 'YATA'],
     ['amount', String(totalMsatsRequested || 0)],
     ['amount_paid', String(amountPaid)],
     ['amount_uncertain', String(amountUncertain)],
@@ -881,7 +881,7 @@ const MAX_FOUNTAIN_URL_LEN = 256
  * headline, the 💰 line and the tag allowlist; `scripts/test-sign-boost.mjs`
  * feeds it from this builder so a drift fails there.
  */
-export const SHOW_NOTE_HEADLINE = '⚡ New boost on Local Bitcoiners!'
+export const SHOW_NOTE_HEADLINE = '⚡ New boost on YATA!'
 export const SHOW_NOTE_MAX_MESSAGE = 1500
 
 // Web views for the addressable events a Feature boost carries, so clients
@@ -951,7 +951,7 @@ export function buildShowSiteNoteTemplate({
   // this note must be indistinguishable from one the bot would have written.
   // The parenthetical is the bots' own partial-website-boost annotation,
   // rendered exactly (boost_formatter.py#format_note_from_info).
-  let amountLine = `💰 ${sats} sats 📱 via localbitcoiners.com`
+  let amountLine = `💰 ${sats} sats 📱 via YATA_DOMAIN`
   if (failed > 0) {
     amountLine += ` (${intended} sats intended; ${failed} ${failed === 1 ? 'leg' : 'legs'} failed)`
   }
@@ -967,16 +967,16 @@ export function buildShowSiteNoteTemplate({
   if (title) lines.push(`🎙️ ${title}`)
   lines.push(`🔗 ${episodeUrl}`)
   lines.push('')
-  lines.push('#LocalBitcoiners')
+  lines.push('#YATA')
 
   const tags = [
-    ['t', 'localbitcoiners'],
+    ['t', 'yata'],
     ['t', 'boost'],
     ['t', 'podcast'],
     ['t', 'boostagram'],
     ['t', 'value4value'],
     ['r', episodeUrl],
-    ['client', 'localbitcoiners.com'],
+    ['client', 'YATA_DOMAIN'],
     ['amount', String(sats * 1000)],
     ['i', `podcast:guid:${FEED_GUID}`],
     ['k', 'podcast:guid'],
@@ -1046,7 +1046,7 @@ export function buildEpisodeBoostShareTemplate({
   const content = lines.join('\n')
 
   const tags = [
-    ['t', 'localbitcoiners'],
+    ['t', 'yata'],
     ['t', 'boost'],
     ['t', 'podcast'],
     // Topic tags NIP-73 boost consumers (OnlyBoosts, the community-feed
@@ -1054,7 +1054,7 @@ export function buildEpisodeBoostShareTemplate({
     ['t', 'boostagram'],
     ['t', 'value4value'],
     ['r', pageUrl],
-    ['client', 'localbitcoiners.com'],
+    ['client', 'YATA_DOMAIN'],
   ]
   if (RECIPIENT_PUBKEY_HEX) tags.push(['p', RECIPIENT_PUBKEY_HEX])
   if (fountainUrl) tags.push(['r', fountainUrl])
@@ -1208,12 +1208,12 @@ export async function publishBoostShareNote({
   const content = lines.join('\n')
 
   const tags = [
-    ['t', 'localbitcoiners'],
+    ['t', 'yata'],
     ['t', 'boost'],
     ['t', 'boostagram'],
     ['t', 'value4value'],
     ['r', pageUrl],
-    ['client', 'localbitcoiners.com'],
+    ['client', 'YATA_DOMAIN'],
   ]
   if (RECIPIENT_PUBKEY_HEX) tags.push(['p', RECIPIENT_PUBKEY_HEX])
   // Machine-readable boost amount in millisats (NIP-57 convention).

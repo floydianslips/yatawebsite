@@ -17,17 +17,17 @@
 /**
  * Format the episode tag we send in the LNURL comment. Bots can
  * match on a fixed regex:
- *   /^LocalBitcoiners(Show|Ep\d{3})$/
+ *   /^YATA(Show|Ep\d{3})$/
  *
  * Examples:
- *   8       -> "LocalBitcoinersEp008"
- *   42      -> "LocalBitcoinersEp042"
- *   null    -> "LocalBitcoinersShow"   (show-level boost from the
+ *   8       -> "YATAEp008"
+ *   42      -> "YATAEp042"
+ *   null    -> "YATAShow"   (show-level boost from the
  *              site's "Boost the Show" button; no episode context)
  */
 export function formatEpisodeComment(episodeNumber) {
-  if (episodeNumber == null) return 'LocalBitcoinersShow'
+  if (episodeNumber == null) return 'YATAShow'
   const n = parseInt(episodeNumber, 10)
-  if (!Number.isFinite(n) || n <= 0) return 'LocalBitcoinersShow'
-  return `LocalBitcoinersEp${String(n).padStart(3, '0')}`
+  if (!Number.isFinite(n) || n <= 0) return 'YATAShow'
+  return `YATAEp${String(n).padStart(3, '0')}`
 }

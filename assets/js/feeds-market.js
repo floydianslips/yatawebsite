@@ -1,11 +1,11 @@
 /* Community marketplace feed — the Marketplace tab on the homepage.
  *
  * Surfaces NIP-99 (kind 30402) listings from the show's supporter follow
- * packs PLUS the Local Bitcoiners house merchant:
+ * packs PLUS the YATA house merchant:
  *
  *   • The house store (MERCHANT_HEX) has no section of its own any more
  *     (Reed, 2026-09-06). Its listings are STANDING FEATURES: every one sits
- *     in the gold Featured box, credited "Featured by Local Bitcoiners" and
+ *     in the gold Featured box, credited "Featured by YATA" and
  *     aged from when it was listed, for as long as it is listed (see
  *     houseFeatureInfo and `permanent` in featured-shared.js's isFeatureLive).
  *     This was the whole of the retired /merch page, folded in here (lb-v48)
@@ -330,7 +330,7 @@ function classify(product, profile) {
 // ── Card rendering ───────────────────────────────────────────────────
 function sellerName(item) {
   if (item.profile && item.profile.name) return item.profile.name
-  return item.isHouse ? 'Local Bitcoiners' : 'Nostr seller'
+  return item.isHouse ? 'YATA' : 'Nostr seller'
 }
 
 // Seller identity chip: pfp + display name of whoever published the listing.
@@ -572,10 +572,10 @@ function renderCard(item, rate, onContact, { featured = false, info = null } = {
 // The gold box, same chrome as Featured Articles. Two kinds of entry: a
 // listing someone paid to feature (state.featured, from the boosted-item log
 // and the optimistic store), and every house listing, which is a standing
-// feature by Local Bitcoiners (Reed, 2026-09-06). A house listing someone
+// feature by YATA (Reed, 2026-09-06). A house listing someone
 // ALSO paid to feature keeps the paid credit, since that is the newer fact
 // and the one the log records.
-const HOUSE_BY = { pubkey: MERCHANT_HEX, name: 'Local Bitcoiners', picture: 'https://YATA_DOMAIN/assets/LocalBitcoiners.png' }
+const HOUSE_BY = { pubkey: MERCHANT_HEX, name: 'YATA', picture: 'https://YATA_DOMAIN/assets/yata-logo.png' }
 function houseFeatureInfo(item) {
   const p = item.profile || {}
   boosterProfiles.set(MERCHANT_HEX, {
@@ -1054,7 +1054,7 @@ export async function renderMarket({ panel, list, relays, members } = {}) {
     // from this browser recently, so a fresh boost stays lit across a reload
     // until the authoritative log catches up.
     featured: readConfirmedFeaturedListings(),
-    // The house store's listings, standing features by Local Bitcoiners.
+    // The house store's listings, standing features by YATA.
     house,
     featuredLoading: true,
     featShown: FEATURED_INITIAL,

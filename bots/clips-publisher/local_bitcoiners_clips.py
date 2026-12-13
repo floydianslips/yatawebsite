@@ -36,9 +36,9 @@ def fetch_clips():
 
 def format_note(clip):
     return (
-        f"📎 Clip from Ep. {clip['episode']} of Local Bitcoiners\n\n"
+        f"📎 Clip from Ep. {clip['episode']} of YATA\n\n"
         f"\"{clip['clip_title']}\"\n\n"
-        f"#LocalBitcoiners\n\n"
+        f"#YATA\n\n"
         f"{clip['event_id']}"
     )
 

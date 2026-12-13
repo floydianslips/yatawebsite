@@ -173,7 +173,7 @@ def main():
     # Address boosts (website legs + Fountain) received at YATA_HOST1_ALT_LN_ADDRESS
     # carry their identifying comment only in lnbits, not on the node-level tx.
     # Patch the description back from lnbits before classifying, so build_note_from_tx
-    # sees "LocalBitcoinersEpNNN" / "rss::payment::boost …" instead of the pay-link
+    # sees "YATAEpNNN" / "rss::payment::boost …" instead of the pay-link
     # memo. Fails safe: unreachable lnbits → {} → no enrichment, never a crash.
     lnbits_comments = lnbits_source.build_comment_map(config)
     lnbits_source.enrich_txs(transactions, lnbits_comments)

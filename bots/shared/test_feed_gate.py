@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Offline regression test for the feed gate — the check that keeps another
-show's boost off the Local Bitcoiners profile.
+show's boost off the YATA profile.
 
 The node is a shared Lightning value-split recipient, so every incoming-payment
 path has to positively identify our feed. That has failed three times, each
@@ -99,7 +99,7 @@ def test_unknown_host_feed():
         # A hypothetical new app paging a genuine LB boost: the show name is
         # on the page, so the boost is ours.
         "https://newapp.example/boost/1":
-            '<title>NewApp | Boost</title><h1>Local Bitcoiners</h1>',
+            '<title>NewApp | Boost</title><h1>YATA</h1>',
         # Identity by feed guid rather than by name.
         "https://newapp.example/boost/2":
             f'<meta name="podcast-guid" content="{bf.LB_FEED_GUID}">',
@@ -117,7 +117,7 @@ def test_unknown_host_feed():
         f = bf._unknown_host_feed
         check("page for another show -> other",
               f("https://truefans.fm/chad-and-reeds-podcast/6aa20397", cache) == "other")
-        check("page naming Local Bitcoiners -> lb",
+        check("page naming YATA -> lb",
               f("https://newapp.example/boost/1", cache) == "lb")
         check("page carrying the LB feed guid -> lb",
               f("https://newapp.example/boost/2", cache) == "lb")
@@ -201,15 +201,15 @@ def test_registry():
           bf.LB_FEED_GUID == lb.guid and bf.LB_FEED_ID == lb.feed_id
           and bf.LB_SHOW_ID == lb.fountain_show_id and bf.RSS_FEED == lb.feed_url
           and bf.LB_SHOW_TITLE == lb.title and bf.LB_PAGE_MARKERS == lb.page_markers)
-    m = bf.LB_WEBSITE_RE.match("LocalBitcoinersEp028")
+    m = bf.LB_WEBSITE_RE.match("YATAEp028")
     check("the website comment regex still captures the episode number",
           m is not None and m.group(1) == "028"
-          and bf.LB_WEBSITE_RE.match("LocalBitcoinersShow") is not None)
+          and bf.LB_WEBSITE_RE.match("YATAShow") is not None)
     check("another site's comment prefix is not ours",
           bf.LB_WEBSITE_RE.match("SoloPodEp001") is None)
     ident = feeds.identify_feed
     check("an LB keysend identifies as localbitcoiners",
-          ident({"title": "Local Bitcoiners", "feed_id": "YATA_PODCASTINDEX_FEED_ID"}) == "localbitcoiners")
+          ident({"title": "YATA", "feed_id": "YATA_PODCASTINDEX_FEED_ID"}) == "localbitcoiners")
     check("Chad and Reeds by podhome url with feedId 0",
           ident({"title": "Chad and Reeds Podcast", "feed_id": "0",
                  "feed_url": "https://serve.podhome.fm/rss/7c6f7875-2b73-491e-b32c-e2c8d6e91d53"})
@@ -228,7 +228,7 @@ def test_registry():
     check("mixed signals are nobody's (LB guid, Chad and Reeds title)",
           ident({"guid": lb.guid, "title": "Chad and Reeds Podcast"}) is None)
     ours = [f for f in feeds.FEEDS.values() if f.ours]
-    check("Local Bitcoiners is the only show these bots publish for",
+    check("YATA is the only show these bots publish for",
           [f.slug for f in ours] == ["localbitcoiners"])
     check("no two of our shows share an ingest wallet",
           sum(len(f.ingest_app_ids) for f in ours)
@@ -256,7 +256,7 @@ LB_KEYSEND = {
     "type": "incoming", "state": "settled", "amount": 10_000_000,
     "paymentHash": "ab" * 32, "settledAt": "2026-09-11T21:00:00Z",
     "boostagram": {
-        "action": "boost", "podcast": "Local Bitcoiners", "feedId": "YATA_PODCASTINDEX_FEED_ID",
+        "action": "boost", "podcast": "YATA", "feedId": "YATA_PODCASTINDEX_FEED_ID",
         "url": "YATA_LEGACY_FEED_URL",
         "episode": "Reducing Friction and Increasing Velocity builds Culture | Ep. 028",
         "message": "great show", "appName": "TestApp", "senderName": "tester",
@@ -294,7 +294,7 @@ def test_wallet_gate():
         # The live 2026-09-14 test boost: the website's second leg, 32 sats
         # into the sub-wallet with the LNURL comment and nothing else.
         bf.classify_lb_tx({"type": "incoming", "state": "settled", "appId": 57,
-                           "description": "LocalBitcoinersEp028", "amount": 32000,
+                           "description": "YATAEp028", "amount": 32000,
                            "paymentHash": "ef" * 32, "settledAt": "2026-09-14T12:12:48Z"}, cache)
         rec = cache["unrouted"][-1]
         check("a website leg in the sub-wallet is logged as OUR show's second leg",
@@ -371,7 +371,7 @@ def test_boost_session():
         }
         cache["kind_30078_by_d"]["sess-1"] = []
         tx = {"type": "incoming", "state": "settled", "appId": 4, "amount": 330000,
-              "description": "LocalBitcoinersEp028", "paymentHash": ph,
+              "description": "YATAEp028", "paymentHash": ph,
               "settledAt": "2026-09-11T21:00:00Z"}
         info = bf.classify_lb_tx(tx, cache)
         check("a website leg is classified and carries its boost_session",
@@ -402,13 +402,13 @@ def test_podhome_move():
     for u in ("YATA_FEED_URL",
               "YATA_LEGACY_FEED_URL"):
         check(f"feed url {u} → LB",
-              bf.feed_verdict({"feed_url": u, "title": "Local Bitcoiners"},
+              bf.feed_verdict({"feed_url": u, "title": "YATA"},
                               lb.identity()) == bf.FEED_MATCH)
         check(f"feed url {u} → identify_feed localbitcoiners",
               bf.identify_feed({"feed_url": u}) == "localbitcoiners")
     for fid in ("YATA_PODCASTINDEX_FEED_ID", "YATA_PODCASTINDEX_FEED_ID_ALT"):
         check(f"PI feed id {fid} → LB",
-              bf.feed_verdict({"feed_id": fid, "title": "Local Bitcoiners"},
+              bf.feed_verdict({"feed_id": fid, "title": "YATA"},
                               lb.identity()) == bf.FEED_MATCH)
     check("primary feed_url is Podhome",
           lb.feed_url == "YATA_FEED_URL")
@@ -437,17 +437,17 @@ def test_episode_page_link():
     check("non-numeric → None", epu({"episode_number": "abc"}) is None)
     check("Ep. 001's Fountain title (no number) → /ep001",
           epu({"episode_number": None, "episode_id": "",
-               "episode_title": "Local Bitcoiners • 001. Starting and Growing Meetups"})
+               "episode_title": "YATA • 001. Starting and Growing Meetups"})
           == "https://YATA_DOMAIN/ep001")
     base = {"message": "", "total_sats": 111, "app_name": "Fountain", "sender_npub": None,
             "sender_name": "", "source": "fountain_boost", "guests": [],
-            "episode_title": "Local Bitcoiners • Ep. 038", "legs_failed": 0}
+            "episode_title": "YATA • Ep. 038", "legs_failed": 0}
     note = bf.format_note_from_info({**base, "episode_number": "038",
                                      "episode_url": "https://fountain.fm/episode/HNqXnzeY6eLR0cIFPkuz"})
     check("Fountain boost prints the site page, not Fountain",
           "\n🔗 https://YATA_DOMAIN/ep038\n" in note and "fountain.fm/episode" not in note)
     note = bf.format_note_from_info({**base, "episode_number": "038", "episode_url": None,
-                                     "source": "website", "app_name": "localbitcoiners.com"})
+                                     "source": "website", "app_name": "YATA_DOMAIN"})
     check("website boost with no Fountain id still gets the line",
           "\n🔗 https://YATA_DOMAIN/ep038\n" in note)
     show = "YATA_FOUNTAIN_URL"

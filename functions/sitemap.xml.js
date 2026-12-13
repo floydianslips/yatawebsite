@@ -49,7 +49,7 @@ async function fetchRss() {
   const timer = setTimeout(() => ctrl.abort(), FETCH_TIMEOUT_MS);
   try {
     const resp = await fetch(RSS_URL, {
-      headers: { "User-Agent": "LocalBitcoiners-Sitemap/1.0" },
+      headers: { "User-Agent": "YATA-Sitemap/1.0" },
       cf: { cacheTtl: 3600, cacheEverything: true },
       signal: ctrl.signal,
     });

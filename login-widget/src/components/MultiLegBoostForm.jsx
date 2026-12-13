@@ -61,7 +61,7 @@ export default function MultiLegBoostForm({
   defaultMessage = '',
   // Who the free-text message is addressed to. The default names the show
   // because the episode flow is this form's usual host; the site-tip wrapper
-  // overrides it, where there is no show and the note goes to Local Bitcoiners.
+  // overrides it, where there is no show and the note goes to YATA.
   messagePlaceholder = 'Leave a note for the show + guests',
   onCancelled,
   // Phase 2 of the OnlyBoosts port: there is no login gate in front of this

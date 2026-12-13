@@ -46,7 +46,7 @@ export async function onRequest(context) {
 
   try {
     const resp = await fetch(RSS_URL, {
-      headers: { "User-Agent": "LocalBitcoiners-RSS/1.0" },
+      headers: { "User-Agent": "YATA-RSS/1.0" },
       cf: { cacheTtl: 300, cacheEverything: true },
       signal: ctrl.signal,
     });

@@ -116,7 +116,7 @@ function splitsForFeature(feature, selfPubkey) {
 // instead of falling through to the "Episode" defensive default. The
 // other episode fields stay empty — payAllLegs's tag builder writes
 // them through as empty strings, which is exactly the show-level
-// signal the bot needs (paired with the "LocalBitcoinersShow" LNURL
+// signal the bot needs (paired with the "YATAShow" LNURL
 // comment from formatEpisodeComment(null)).
 const SHOW_EPISODE_META = { number: null, title: '', guid: '', kind: 'show' }
 const SHOW_PRESETS = [420, 2100, 3333, 6969]

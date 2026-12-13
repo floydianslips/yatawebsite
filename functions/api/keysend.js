@@ -108,7 +108,7 @@ async function getJson(target) {
   const timer = setTimeout(() => ctrl.abort(), FETCH_TIMEOUT_MS);
   try {
     const resp = await fetch(target, {
-      headers: { "User-Agent": "LocalBitcoiners-Keysend-Lookup/1.0", Accept: "application/json" },
+      headers: { "User-Agent": "YATA-Keysend-Lookup/1.0", Accept: "application/json" },
       redirect: "follow",
       signal: ctrl.signal,
     });

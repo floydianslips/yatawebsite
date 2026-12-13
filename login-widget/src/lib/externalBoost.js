@@ -233,7 +233,7 @@ export { isCleanDecline as _isCleanDeclineForTests }
  * the recipient; the payment is the point.**
  *
  * ⚠️ IT IS SKIPPED ON A SITE DONATION. The descriptor exists so a PODCASTER can
- * resolve who boosted them; on a donation Local Bitcoiners is the recipient, so the
+ * resolve who boosted them; on a donation YATA is the recipient, so the
  * record would be metadata about ourselves.
  *
  * ⚠️ AND IT GOES THROUGH OUR OWN EDGE, NOT STRAIGHT TO TARDBOX. Not for CORS —

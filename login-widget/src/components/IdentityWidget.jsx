@@ -85,7 +85,7 @@ export default function IdentityWidget({
     // two different things the second one is a stranger asking for an account
     // at the moment they are about to spend money. `LoginButton` owns both
     // skins; the word is "Log in" and the mark is the site's own favicon,
-    // because this is logging into Local Bitcoiners as far as the reader is
+    // because this is logging into YATA as far as the reader is
     // concerned. What it opens is unchanged.
     return <LoginButton variant="nav" onClick={onSignInClick} />
   }

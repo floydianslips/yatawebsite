@@ -21,15 +21,15 @@
  * conflating them is what this file used to do. **Anonymous** is about WHOSE
  * name is on the boost: not your Nostr account, and optionally a name you type
  * instead. **Private** is about whether a note exists at all. So an anonymous
- * boost is still published, by Local Bitcoiners, with no npub attached — which is the
+ * boost is still published, by YATA, with no npub attached — which is the
  * whole point, because it means an anonymous booster still counts in the feeds
  * and the totals.
  *
  * The outcomes, all falling out of two controls:
  *
  *   as yourself, note on    the donor's own npub signs it, on their press
- *   anon + name, note on    Local Bitcoiners signs it, the name is a line of prose
- *   anon, no name, note on  Local Bitcoiners signs it with no name at all
+ *   anon + name, note on    YATA signs it, the name is a line of prose
+ *   anon, no name, note on  YATA signs it with no name at all
  *   note off                nothing is published from any key
  *
  * Signed out there is no "as yourself", so the first row simply does not
@@ -55,13 +55,13 @@ import LoginButton from './LoginButton.jsx'
 
 // ⚠️ WHAT A BOOST IS "FROM" WHEN NOBODY TYPED ANYTHING. It fills the
 // boostagram's `sender_name` only — the field a podcaster's Helipad prints —
-// and never the note, whose author is already the Local Bitcoiners bot, where a
-// "From localbitcoiners.com listener" line would be the account restating itself.
+// and never the note, whose author is already the YATA bot, where a
+// "From YATA_DOMAIN listener" line would be the account restating itself.
 //
 // It names the site rather than a person, so it takes nothing away from an
 // anonymous boost; what it buys is that the boost presents as one consistent
 // thing instead of blank in one aggregator and "Unknown" in the next.
-const DEFAULT_SENDER_NAME = 'localbitcoiners.com listener'
+const DEFAULT_SENDER_NAME = 'YATA_DOMAIN listener'
 
 // ⚠️ THE AMOUNT SHIPS EMPTY, DELIBERATELY. It was prefilled at 1000, which is a
 // number nobody chose and which a donor in a hurry sends by accident. The
@@ -332,7 +332,7 @@ export default function ExternalBoostModal({ user, onClose, onRequestSignIn, onR
    * the header of its `use-share-picker.ts`).
    *
    * ⚠️ ANONYMOUS DOES NOT MEAN UNPUBLISHED, and it does not mean nameless
-   * either. Pressing Anon detaches the Nostr account; Local Bitcoiners still posts
+   * either. Pressing Anon detaches the Nostr account; YATA still posts
    * the note, so the boost still counts, and the boostagram still carries a
    * name. What suppresses the note is the private checkbox, and only that.
    *
@@ -356,7 +356,7 @@ export default function ExternalBoostModal({ user, onClose, onRequestSignIn, onR
    * surface below reads this rather than re-deriving it:
    *
    *   'donor'  the donor's own npub signs it, on their press
-   *   'bot'    Local Bitcoiners signs it through /api/sign-boost, published per D14
+   *   'bot'    YATA signs it through /api/sign-boost, published per D14
    *   'none'   nothing is published, from any key
    *
    * ⚠️ THE INTENT IS DECLARED IN THE FORM; THE FIGURES ARE NOT. That is the
@@ -583,7 +583,7 @@ export default function ExternalBoostModal({ user, onClose, onRequestSignIn, onR
    *
    * ⚠️ A DONATION IS NOT A BOOST WITH THE SHOW LEFT BLANK. It carries no NIP-73
    * tags, no boost topic tags and no `amount` tag, because this site's own
-   * collector would otherwise index sats paid to Local Bitcoiners as a podcast boost
+   * collector would otherwise index sats paid to YATA as a podcast boost
    * to no show. `buildDonationNoteTemplate` carries the full argument, and
    * `functions/api/sign-boost.js` validates the two families as disjoint
    * shapes, so passing the wrong one here fails at the oracle rather than
@@ -636,8 +636,8 @@ export default function ExternalBoostModal({ user, onClose, onRequestSignIn, onR
         //
         // ⚠️ THE DEFAULT GOES IN TOO, so every bot-signed note carries the same
         // line whether or not anybody typed. Without it an anonymous note is
-        // just the bot's own voice, which reads as Local Bitcoiners boosting rather
-        // than Local Bitcoiners publishing for somebody — a different claim, and the
+        // just the bot's own voice, which reads as YATA boosting rather
+        // than YATA publishing for somebody — a different claim, and the
         // wrong one. It also keeps the note and the boostagram saying the same
         // string, which is the thing a podcaster can cross-check.
         senderName: noteRoute === 'bot' ? (typedName || DEFAULT_SENDER_NAME) : '',
@@ -870,7 +870,7 @@ export default function ExternalBoostModal({ user, onClose, onRequestSignIn, onR
         },
         // ⚠️ A DONATION SKIPS THE BOOSTBOX DESCRIPTOR. That descriptor exists so
         // a PODCASTER's Helipad can resolve who boosted them and for what; on a
-        // donation the recipient is Local Bitcoiners, so there is no third party to
+        // donation the recipient is YATA, so there is no third party to
         // inform and the record would be metadata about ourselves, spending the
         // rate budget to say nothing.
         donation,
@@ -969,10 +969,10 @@ export default function ExternalBoostModal({ user, onClose, onRequestSignIn, onR
   // differs beyond these strings is a sign the subjects have really diverged.
   const copy = donation
     ? {
-        header: '⚡ Donate to Local Bitcoiners',
-        subject: 'Local Bitcoiners',
+        header: '⚡ Donate to YATA',
+        subject: 'YATA',
         subjectNote: 'Every sat goes to the site. There are no other splits.',
-        noteHint: 'Posts a note saying you donated to Local Bitcoiners. It carries no podcast tags, so it does not appear in the boost feeds.',
+        noteHint: 'Posts a note saying you donated to YATA. It carries no podcast tags, so it does not appear in the boost feeds.',
       }
     : {
         header: '⚡ Boost episode',
@@ -1024,7 +1024,7 @@ export default function ExternalBoostModal({ user, onClose, onRequestSignIn, onR
 
             {!hasValue && (
               <div className="space-y-3 text-center py-2">
-                <p className="text-sm text-[var(--muted,#6b5a3e)]">{donation ? "Local Bitcoiners' own Lightning address isn't configured, so there's nothing to donate to." : "This episode doesn't have a Podcasting 2.0 value block, so there's no split to boost to."}</p>
+                <p className="text-sm text-[var(--muted,#6b5a3e)]">{donation ? "YATA's own Lightning address isn't configured, so there's nothing to donate to." : "This episode doesn't have a Podcasting 2.0 value block, so there's no split to boost to."}</p>
                 <button onClick={requestClose} className="px-4 py-2 rounded-lg bg-[var(--modal-inset,#f1e8d2)] hover:bg-[var(--border,#d4c4a0)] text-sm text-[var(--ink,#2d2010)] transition-colors">Close</button>
               </div>
             )}
@@ -1283,14 +1283,14 @@ export default function ExternalBoostModal({ user, onClose, onRequestSignIn, onR
                     {shareState === 'shared' ? (
                       <p className="text-xs text-[var(--ok,#2f7a3a)] leading-snug">
                         {noteRoute === 'bot'
-                          ? `\u2713 Posted to Nostr by Local Bitcoiners${paidCount < activeCount ? ` (${fmtSats(paidSats)} sats, ${paidCount} of ${activeCount} splits)` : ''}.`
+                          ? `\u2713 Posted to Nostr by YATA${paidCount < activeCount ? ` (${fmtSats(paidSats)} sats, ${paidCount} of ${activeCount} splits)` : ''}.`
                           : `\u2713 Posted to your feed${paidCount < activeCount ? ` (${fmtSats(paidSats)} sats, ${paidCount} of ${activeCount} splits)` : ''}.`}
                         {noteRoute === 'bot' && (
                           <span className="block text-[10px] text-[var(--muted,#6b5a3e)] mt-1">
                             Your boost is on Nostr, where OnlyBoosts and this site's feeds can find it.
                             {signedIn
-                              ? ' It went out under the Local Bitcoiners show account, so your own account is not on it.'
-                              : ' It went out under the Local Bitcoiners show account, since this browser has none of its own.'}
+                              ? ' It went out under the YATA show account, so your own account is not on it.'
+                              : ' It went out under the YATA show account, since this browser has none of its own.'}
                           </span>
                         )}
                       </p>
@@ -1322,9 +1322,9 @@ export default function ExternalBoostModal({ user, onClose, onRequestSignIn, onR
                                 selling them a place in an index they will then
                                 go and fail to find themselves in. */}
                             {donation
-                              ? `${copy.noteHint}${noteRoute === 'bot' ? ` It posts under the Local Bitcoiners account${signedIn ? ', not yours' : ''}.` : ''}`
+                              ? `${copy.noteHint}${noteRoute === 'bot' ? ` It posts under the YATA account${signedIn ? ', not yours' : ''}.` : ''}`
                               : noteRoute === 'bot'
-                                ? `Boost indexes like OnlyBoosts count boosts they can find on Nostr, so this is what puts yours in the feeds and the totals. It posts under the Local Bitcoiners show account${signedIn ? ', not yours' : ''}.`
+                                ? `Boost indexes like OnlyBoosts count boosts they can find on Nostr, so this is what puts yours in the feeds and the totals. It posts under the YATA show account${signedIn ? ', not yours' : ''}.`
                                 : 'Posts a note from your own account, tagged to this episode. Boost indexes like OnlyBoosts count boosts they can find on Nostr, so this is what puts yours in the feeds and the totals.'}
                           </span>
                         </p>

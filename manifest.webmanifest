@@ -1,7 +1,7 @@
 {
-  "name": "Local Bitcoiners",
-  "short_name": "Local Bitcoiners",
-  "description": "Local Bitcoiners is a Bitcoin podcast about Bitcoin meetup culture. Hosts Reed and Rev Hodl talk with meetup organizers about finding, building, and growing grassroots Bitcoin communities.",
+  "name": "YATA",
+  "short_name": "YATA",
+  "description": "YATA (You Are the Algorithm) is a value-for-value podcast where listeners, not an algorithm, decide what gets heard. Hosted by YATA_HOST1_NAME and YATA_HOST2_NAME.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
@@ -12,14 +12,14 @@
   "categories": ["news", "entertainment", "education"],
   "icons": [
     {
-      "src": "/assets/LocalBitcoiners.png",
-      "sizes": "1024x1024",
+      "src": "/assets/yata-logo.png",
+      "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/assets/LocalBitcoiners.png",
-      "sizes": "1024x1024",
+      "src": "/assets/yata-logo.png",
+      "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
     }

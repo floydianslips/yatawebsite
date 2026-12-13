@@ -7,7 +7,7 @@
 //
 // ⚠️ THE PROXY IS THE ONLY SUPPORTED PATH, not a convenience.
 // OnlyBoosts' /api/v1 CORS allowlist is shared by every endpoint on that side
-// and deliberately does NOT include localbitcoiners.com — widening it for this
+// and deliberately does NOT include YATA_DOMAIN — widening it for this
 // one route would widen the whole surface. A server-side fetch is not subject
 // to CORS, which is why this works. A browser fetch straight to onlyboosts.social
 // WILL be blocked. Do not "simplify" this away.
@@ -71,7 +71,7 @@ export async function onRequest(context) {
   try {
     const resp = await fetch(UPSTREAM_URL, {
       headers: {
-        "User-Agent": "LocalBitcoiners-OnlyBoosts-Proxy/1.0",
+        "User-Agent": "YATA-OnlyBoosts-Proxy/1.0",
         Accept: "application/json",
       },
       cf: { cacheTtl: EDGE_TTL_SECONDS, cacheEverything: true },

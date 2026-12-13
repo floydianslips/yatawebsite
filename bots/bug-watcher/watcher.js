@@ -30,8 +30,8 @@ const CONFIG = {
   // Shared bug relay (same one mynostr uses); LB reports are isolated by
   // the `tag` below, which the relay's strfry write-policy must whitelist.
   relay:  'wss://YATA_RELAY_HOST',
-  tag:    'localbitcoiners-alpha',  // strict — events without this exact tag are ignored
-  repo:   'ReedBTC/localbitcoiners',
+  tag:    'yata-alpha',  // strict — events without this exact tag are ignored
+  repo:   'floydianslips/yatawebsite',
   // No in-app Known Issues viewer on LB (yet), so just label + route.
   labels: ['bug', 'from-relay'],
   // First run: pull events from this many days back to seed the

@@ -5,7 +5,7 @@
  * (kind 30078 metadata for the LB bot, LB-branded kind-1 share). This file has
  * nothing to do with LB stats/bots: external boosts publish no 30078, and the
  * kind-1 note carries the *external* show's guid tags — none of the
- * LocalBitcoinersEp / site-feed markers the site pipeline filters on.
+ * YATAEp / site-feed markers the site pipeline filters on.
  *
  * Wire format mirrors Boost Me Bitch / the Podcasting 2.0 boostagram spec so
  * the podcasters' tooling (Helipad, etc.) parses our boosts like any other.
@@ -16,7 +16,7 @@ export const MAX_MESSAGE_CHARS = 200  // match Boost Me Bitch's message cap
 // Rides in the TLV record, so it is what the recipient's Helipad (or any other
 // boostagram reader) shows as the sending app. Left as LB's on fork; every
 // boost sent before this was mislabelled to the podcaster.
-const APP_NAME = 'Local Bitcoiners'
+const APP_NAME = 'YATA'
 
 /**
  * The banner every boost note opens with.
@@ -36,14 +36,14 @@ const APP_NAME = 'Local Bitcoiners'
  * and this index both read as "what this note is about". A second one pointing
  * at a decoration would make that ambiguous.
  */
-export const BOOST_BANNER_URL = 'https://YATA_DOMAIN/assets/LocalBitcoiners_banner.png'
+export const BOOST_BANNER_URL = 'https://YATA_DOMAIN/assets/yata-banner.png'
 
 /**
  * The banner a SITE DONATION note opens with.
  *
  * ⚠️ A DONATION IS NOT A BOOST, AND THE TWO NOTES ARE DELIBERATELY DIFFERENT
  * OBJECTS. A boost pays a third party's value block and belongs in this index;
- * a donation pays Local Bitcoiners and must not. Giving them one banner would make
+ * a donation pays YATA and must not. Giving them one banner would make
  * the one visible difference between them the wording of a single line.
  *
  * ⚠️ THE SIGNING ORACLE PINS THIS STRING TOO, exactly as it pins the boost
@@ -161,14 +161,14 @@ export function toWeblnRecords(boostagram, recipient) {
 /**
  * Unsigned kind-1 "I boosted" note for an external episode. Uses the external
  * show's NIP-73 guid tags + the Boost Me Bitch episode URL; keeps
- * client=localbitcoiners.com; NO `nostr:` mention (external shows have no
+ * client=YATA_DOMAIN; NO `nostr:` mention (external shows have no
  * Nostr identity we can vouch for). Published only when the booster is signed
  * in (user-signed), after settlement confirms — the caller enforces that.
  *
  * ⚠️ `paidSats` IS WHAT ACTUALLY SETTLED, NOT WHAT THE DONOR TYPED. A boost
  * distributes across a show's value block and any leg of it can fail, so the
  * two numbers differ on every partial. Reporting the intended amount credits
- * the donor with sats no recipient received, and because Local Bitcoiners indexes
+ * the donor with sats no recipient received, and because YATA indexes
  * its own notes, that number then becomes a row in this site's own dataset —
  * the `amount` tag below is exactly what the collector reads. The caller
  * recomputes this from live leg state at the moment of sharing, so a leg that
@@ -191,7 +191,7 @@ export function buildExternalNoteTemplate({
   const from = sanitizeSenderName(senderName)
   const lines = [
     BOOST_BANNER_URL,
-    `⚡Just boosted ${sats.toLocaleString()} sats 📱 via localbitcoiners.com`,
+    `⚡Just boosted ${sats.toLocaleString()} sats 📱 via YATA_DOMAIN`,
   ]
   // "splits" rather than "legs": it is the word the value-block spec and the
   // podcast apps use, and this line is read by people outside this codebase.
@@ -221,7 +221,7 @@ export function buildExternalNoteTemplate({
     // these is invisible to every indexer but ours.
     ['t', 'boostagram'],
     ['t', 'value4value'],
-    ['client', 'localbitcoiners.com'],
+    ['client', 'YATA_DOMAIN'],
   ]
   if (bmbUrl) tags.push(['r', bmbUrl])
   if (podcastGuid) { tags.push(['i', `podcast:guid:${podcastGuid}`]); tags.push(['k', 'podcast:guid']) }
@@ -232,7 +232,7 @@ export function buildExternalNoteTemplate({
 }
 
 /**
- * The Nostr note for a SITE DONATION: sats to Local Bitcoiners itself, one leg at
+ * The Nostr note for a SITE DONATION: sats to YATA itself, one leg at
  * 100% to `RECIPIENT_LUD16`, no podcast and no episode behind it.
  *
  * It is the boost note's twin by design — same banner-then-⚡-line shape, same
@@ -254,7 +254,7 @@ export function buildExternalNoteTemplate({
  *     widened that filter — a boost to no show, in an index whose whole subject
  *     is podcast boosts.
  *
- * This follows the decision `FEED_GUID = null` already records: Local Bitcoiners is a
+ * This follows the decision `FEED_GUID = null` already records: YATA is a
  * client, not a podcast, so it has nothing to claim a boost against. The sats
  * figure lives in the note's own text, where a reader can see it and no indexer
  * will mistake it for a boostagram.
@@ -286,8 +286,8 @@ export function buildDonationNoteTemplate({ paidSats, message, senderName }) {
     // here to "make it findable"; that is the one change that files a donation
     // as a podcast boost.
     ['t', 'donation'],
-    ['t', 'localbitcoiners'],
-    ['client', 'localbitcoiners.com'],
+    ['t', 'yata'],
+    ['client', 'YATA_DOMAIN'],
     ['r', DONATION_URL],
   ]
 
@@ -305,7 +305,7 @@ export function buildDonationNoteTemplate({ paidSats, message, senderName }) {
  * from this builder, so a drift fails the test rather than production.
  */
 export function donationHeadline(sats) {
-  return `⚡Just donated ${Number(sats || 0).toLocaleString('en-US')} sats to Local Bitcoiners 📱 via localbitcoiners.com`
+  return `⚡Just donated ${Number(sats || 0).toLocaleString('en-US')} sats to YATA 📱 via YATA_DOMAIN`
 }
 
 /**

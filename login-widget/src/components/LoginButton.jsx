@@ -32,7 +32,7 @@
  * to be a `menuitem` like every other row of that menu.
  */
 
-const MARK = '/assets/favicon.png'
+const MARK = '/assets/yata-favicon.png'
 
 export default function LoginButton({ variant = 'nav', onClick, className = '', role }) {
   if (variant === 'checkout') {
@@ -42,7 +42,7 @@ export default function LoginButton({ variant = 'nav', onClick, className = '', 
         role={role}
         onClick={onClick}
         className={`inline-flex items-center justify-center gap-2 py-2.5 px-3.5 rounded-lg border-2 border-[var(--brand,#f7931a)] bg-[var(--modal-field,#fffdf7)] text-[var(--brand-dd,#a85500)] text-sm font-semibold whitespace-nowrap hover:bg-[var(--brand-tint,rgba(247,147,26,0.14))] focus:outline-none focus:ring-2 focus:ring-[var(--brand-ring,rgba(247,147,26,0.35))] transition-colors ${className}`}
-        aria-label="Log in to Local Bitcoiners"
+        aria-label="Log in to YATA"
       >
         {/* Decorative: the label already says what the button does, so the mark
             is not given alt text a screen reader would read as a second word. */}
@@ -58,7 +58,7 @@ export default function LoginButton({ variant = 'nav', onClick, className = '', 
       onClick={onClick}
       className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-sm font-medium border border-white/20 bg-white/[0.08] hover:bg-white/[0.16] hover:border-white/[0.34] transition-colors ${className}`}
       style={{ color: '#f5eedc' }}
-      aria-label="Log in to Local Bitcoiners"
+      aria-label="Log in to YATA"
     >
       <img src={MARK} alt="" aria-hidden="true" width="18" height="18" className="w-[18px] h-[18px] rounded-full shrink-0" />
       <span>Log in</span>

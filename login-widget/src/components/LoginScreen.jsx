@@ -503,7 +503,7 @@ export default function LoginScreen({ onLogin, embedded = false }) {
           relays,
           perms: NC_PERMS,
           secret,
-          name: 'Local Bitcoiners',
+          name: 'YATA',
           url: 'https://YATA_DOMAIN',
         })
         savePendingNip46({ clientSecret, nostrConnectUri })
@@ -1054,13 +1054,13 @@ export default function LoginScreen({ onLogin, embedded = false }) {
 
         {/* Logo */}
         <div className="text-center">
-          <img src="/assets/LocalBitcoiners.png" alt="Local Bitcoiners" className="h-14 w-14 mx-auto rounded-full" />
+          <img src="/assets/yata-logo.png" alt="YATA" className="h-14 w-14 mx-auto rounded-full" />
           {/* The reader pressed a button reading "Log in", so this says the
               same thing. The methods below still name themselves honestly —
               extension, key, Nostr Connect — because those ARE what they are;
               the vocabulary rule is about the way in, not about hiding the
               mechanism from someone already looking at it. */}
-          <h2 className="mt-3 text-lg font-semibold text-[var(--ink,#2d2010)] font-[family-name:var(--font-display,'Playfair_Display',Georgia,serif)]">Log in to Local Bitcoiners</h2>
+          <h2 className="mt-3 text-lg font-semibold text-[var(--ink,#2d2010)] font-[family-name:var(--font-display,'Playfair_Display',Georgia,serif)]">Log in to YATA</h2>
         </div>
 
         {isMobile ? (

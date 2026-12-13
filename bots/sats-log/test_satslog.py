@@ -69,7 +69,7 @@ def test_stream_gate():
 
     ep_meta = {"028": ("fid028", "Ep. 028 title")}
     cr  = _rec("Chad and Reeds Podcast", "a" * 64, ep_title="006. something")
-    lb  = _rec("Local Bitcoiners", "b" * 64, ep_title="Velocity | Ep. 028")
+    lb  = _rec("YATA", "b" * 64, ep_title="Velocity | Ep. 028")
     bab = _rec("Bowl After Bowl", "c" * 64, settled_at="2026-05-02T01:00:00Z")
     bab["_tx"] = _tx("c" * 64, settled="2026-05-02T01:00:00Z")
     absent = _rec("", "d" * 64)

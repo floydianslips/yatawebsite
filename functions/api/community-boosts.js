@@ -46,7 +46,7 @@ export async function onRequest(context) {
 
   try {
     const resp = await fetch(COMMUNITY_BOOSTS_URL, {
-      headers: { "User-Agent": "LocalBitcoiners-CommunityBoosts-Proxy/1.0" },
+      headers: { "User-Agent": "YATA-CommunityBoosts-Proxy/1.0" },
       cf: { cacheTtl: 300, cacheEverything: true },
       signal: ctrl.signal,
     });

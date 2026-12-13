@@ -1,4 +1,4 @@
-// Local Bitcoiners service worker
+// YATA service worker
 // - HTML: network-first (always try fresh, fall back to cache offline)
 // - RSS (/api/rss): stale-while-revalidate (returning visitors see cached
 //   episodes instantly; fresh feed loads in background for next visit)
@@ -18,7 +18,7 @@
 // getEventHash exports, and a returning visitor's cached bundle predates
 // them, which would fail the ES module link on first merch.html load.
 // v14: hero/OG banner swapped from LocalBitcoiners_banner_YT.jpg to
-// LocalBitcoiners_banner.png. Bump evicts the precached old .jpg.
+// yata-banner.png. Bump evicts the precached old .jpg.
 // v15: homepage hub + unified Explore nav/footer. Bump evicts stale
 // stale-while-revalidate copies of /assets/css/nav.css and the homepage
 // JS (home-leaderboards.js etc.) so returning visitors get the new nav
@@ -280,7 +280,8 @@
 // episode cards, the /ep### page and its link previews, and the Top
 // Episodes tiles, which drop the place caption over it. The inline scripts,
 // home-rails.js and episode.css are cached.
-const VERSION = 'lb-v107';
+// lb-v108 (2026-12-13): YATA rebrand: copy, titles, the mushroom logo, favicon and banner.
+const VERSION = 'lb-v108';
 const STATIC_CACHE = `${VERSION}-static`;
 const HTML_CACHE = `${VERSION}-html`;
 const WIDGET_CACHE = `${VERSION}-widgets`;
@@ -301,10 +302,10 @@ const PRECACHE_URLS = [
   '/index.html',
   '/boosts.html',
   '/manifest.webmanifest',
-  '/assets/LocalBitcoiners.png',
-  '/assets/favicon.png',
+  '/assets/yata-logo.png',
+  '/assets/yata-favicon.png',
   '/assets/avatar-default.svg',
-  '/assets/LocalBitcoiners_banner.png',
+  '/assets/yata-banner.png',
   '/assets/css/nav.css',
   '/assets/css/theme.css',
   '/assets/css/footer.css',

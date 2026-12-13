@@ -223,7 +223,7 @@ check("return shape unchanged without match_out", d == "hold")
 print("rule 6: a keysend with no npub pairs on sats + app + episode")
 REED = "32092ec1a258c9f2c11a9a5bb53b127ca20941f1803dd7f6715050ff8e9fd13a"
 EP33 = "The Succession of Bitcoin Culture | Ep. 033"
-BMB_NOTE = ("⚡ Boost ⚡\n\n#40hpw\n\nReed boosted 100 sats → Local Bitcoiners\n📻 " + EP33)
+BMB_NOTE = ("⚡ Boost ⚡\n\n#40hpw\n\nReed boosted 100 sats → YATA\n📻 " + EP33)
 
 
 def krec(id_, pk=REED, ts=T0 + 8, sats=100, msg=BMB_NOTE, app="boostmebuddy", title=EP33):
@@ -266,7 +266,7 @@ check("a payment with an npub is rules 2–5's, not rule 6's", m is None or how 
 m, how, why = dn.index_match([krec("k"), krec("j", pk=BOB, ts=T0 + 30)], kinfo(), T0, set())
 check("two passing notes are ambiguous and go to review",
       m is None and how == dn.APP_TIER and why.startswith("ambiguous"))
-m, how, why = dn.index_match([krec("k", msg="ChadF and 33 others boosted 100 sats → Local Bitcoiners\n📻 " + EP33)],
+m, how, why = dn.index_match([krec("k", msg="ChadF and 33 others boosted 100 sats → YATA\n📻 " + EP33)],
                              kinfo(msg=""), T0, set())
 check("a payment with no message pairs on sats + app + episode alone", m and how == dn.APP_TIER)
 consumed = {"k"}
@@ -276,7 +276,7 @@ check("a consumed note is not reused", m is None)
 print("rule 6: mentions")
 NOTE = ("⚡ Boost ⚡\n\nYou already know nostr:npub1z9hy7a0n8zxnhgrcew2nnkr4sx6sum07exve99pqq30leujye3usgd858n "
         "from nostr:npub1kqrddzzl6xng2wn0n0eyyjnf6smwmtp8m5atetzjw7vqyngwrphs4ye5xu tune in to learn more "
-        "about his Bitcoin meetup!\n\nReed boosted 100 sats → Local Bitcoiners")
+        "about his Bitcoin meetup!\n\nReed boosted 100 sats → YATA")
 LEDGER = "You already know @Business Cat from @Rock Paper Bitcoin tune in to learn more about his Bitcoin meetup!"
 check("@Name in the ledger matches a nostr: mention in the note", dn.message_in_note(LEDGER, NOTE))
 check("…but not when the words around it differ",

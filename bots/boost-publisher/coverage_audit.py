@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Is every Local Bitcoiners boost represented on Nostr exactly once?
+"""Is every YATA boost represented on Nostr exactly once?
 
 Read-only. Signs nothing, publishes nothing, pays nothing — it compares three
 views of the same boosts and reports where they disagree:
@@ -63,9 +63,9 @@ SATS_CSV = _BOTS_ROOT.parent / "data/sats.csv"
 # stable title means a still-unfixed finding doesn't file a new issue nightly.
 # Close it and the next audit re-files with current numbers.
 REPO_INDEX = "ReedBTC/onlyboosts"
-REPO_BOTS = "ReedBTC/localbitcoiners"
-ISSUE_TITLE_GAP = "[coverage] Local Bitcoiners boost notes on Nostr that OnlyBoosts hasn't indexed"
-ISSUE_TITLE_DOUBLE = "[coverage] A Local Bitcoiners boost is represented twice on OnlyBoosts"
+REPO_BOTS = "floydianslips/yatawebsite"
+ISSUE_TITLE_GAP = "[coverage] YATA boost notes on Nostr that OnlyBoosts hasn't indexed"
+ISSUE_TITLE_DOUBLE = "[coverage] A YATA boost is represented twice on OnlyBoosts"
 MARKER = "<!-- lb-coverage-audit -->"
 
 BOOST_TOPIC_TAGS = {"boost", "boostagram", "value4value"}
@@ -238,7 +238,7 @@ def _run(cmd):
 
 def file_issue(repo, title, report, dry=False):
     body = (f"{MARKER}\nOpened automatically by `bots/boost-publisher/coverage_audit.py`\n"
-            f"on the Local Bitcoiners bot box. Close it once the finding is resolved —\n"
+            f"on the YATA bot box. Close it once the finding is resolved —\n"
             f"a still-open issue with this title suppresses the next report.\n\n"
             f"Full audit output, including findings that belong to the other repo:\n\n"
             f"```\n{report}\n```\n")

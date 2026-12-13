@@ -112,7 +112,7 @@ await ok('⚠️ a 📱 in the name cannot forge the attribution line', () => {
   assert.equal(t.content.split('\n').filter((l) => l.includes('📱')).length, 1)
   // Line TWO since the banner landed; `_VIA_RE.search` still finds it first
   // because nothing above it carries the emoji.
-  assert.match(t.content.split('\n')[1], /📱 via localbitcoiners\.com$/)
+  assert.match(t.content.split('\n')[1], /📱 via YATA_DOMAIN$/)
 })
 await ok('the name is capped, and the cap is applied in the builder', () => {
   const long = 'x'.repeat(200)
@@ -489,13 +489,13 @@ await ok('the shipped show template validates, and the dispatcher routes it', ()
 await ok('it is the bots\' standalone note, line for line', () => {
   const lines = showTemplate().content.split('\n')
   assert.equal(lines[0], SHOW_NOTE_HEADLINE)
-  assert.equal(lines[1], '💰 3333 sats 📱 via localbitcoiners.com')
+  assert.equal(lines[1], '💰 3333 sats 📱 via YATA_DOMAIN')
   assert.equal(lines[2], '👤 Smoke Tester')
   assert.equal(lines[3], '💬 great episode')
   assert.equal(lines[4], '🎙️ Ep. 024 | Something')
   assert.equal(lines[5], '🔗 https://YATA_DOMAIN/ep024')
   assert.equal(lines[6], '')
-  assert.equal(lines[7], '#LocalBitcoiners')
+  assert.equal(lines[7], '#YATA')
 })
 await ok('a blank name is "A Local Bitcoiner", and a show boost links the site', () => {
   const t = showTemplate({ senderName: '', episode: { number: null, title: '', guid: '' } })
@@ -532,7 +532,7 @@ await ok('the typed name is bounded and cannot break the line structure', () => 
 })
 await ok('a partial boost carries the bots\' parenthetical, and the oracle holds it consistent', () => {
   const t = showTemplate({ paidSats: 299, intendedSats: 433, legsFailed: 1 })
-  assert.equal(t.content.split('\n')[1], '💰 299 sats 📱 via localbitcoiners.com (433 sats intended; 1 leg failed)')
+  assert.equal(t.content.split('\n')[1], '💰 299 sats 📱 via YATA_DOMAIN (433 sats intended; 1 leg failed)')
   validateShowBoostTemplate(t)
   const two = showTemplate({ paidSats: 299, intendedSats: 433, legsFailed: 2 })
   assert.equal(two.content.split('\n')[1].endsWith('2 legs failed)'), true)

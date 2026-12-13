@@ -52,7 +52,7 @@ async function piHeaders(key, secret) {
   const nowSec = Math.floor(Date.now() / 1000);
   const auth = await sha1Hex(String(key) + String(secret) + String(nowSec));
   return {
-    "User-Agent": "LocalBitcoiners-Featured/1.0",
+    "User-Agent": "YATA-Featured/1.0",
     "X-Auth-Key": key,
     "X-Auth-Date": String(nowSec),
     Authorization: auth,

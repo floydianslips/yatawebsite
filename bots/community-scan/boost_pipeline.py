@@ -207,7 +207,7 @@ def pi_headers(key, secret):
         "X-Auth-Date": epoch,
         "X-Auth-Key":  key,
         "Authorization": auth,
-        "User-Agent":  "LocalBitcoiners-CommunityScan/1.0",
+        "User-Agent":  "YATA-CommunityScan/1.0",
     }
 
 

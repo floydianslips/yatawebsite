@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Local Bitcoiners — community podcast-boosts collector.
+"""YATA — community podcast-boosts collector.
 
 Read-only research/data bot — never signs or publishes anything to Nostr.
 Scans the wider Nostr network for kind:1 podcast-boost notes authored by
@@ -307,7 +307,7 @@ def pi_headers(key, secret):
         "X-Auth-Date": epoch,
         "X-Auth-Key":  key,
         "Authorization": auth,
-        "User-Agent":  "LocalBitcoiners-CommunityBoosts/1.0",
+        "User-Agent":  "YATA-CommunityBoosts/1.0",
     }
 
 

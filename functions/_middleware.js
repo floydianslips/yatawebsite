@@ -10,7 +10,7 @@
 
 const RSS_URL = "YATA_FEED_URL";
 const SITE_ORIGIN = "https://YATA_DOMAIN";
-const OG_IMAGE = `${SITE_ORIGIN}/assets/LocalBitcoiners_banner.png`;
+const OG_IMAGE = `${SITE_ORIGIN}/assets/yata-banner.png`;
 const FETCH_TIMEOUT_MS = 10_000;
 const RESPONSE_MAX_BYTES = 5 * 1024 * 1024;
 
@@ -27,20 +27,20 @@ const EP_PATH_RE = /^\/ep(\d{1,4})\/?$/;
 // the SUBSCRIBE_LINKS array on the homepage card; keep in sync.
 const SUBSCRIBE_LINKS = [
   { name: "Fountain",     url: "YATA_FOUNTAIN_URL" },
-  { name: "Podcast Guru", url: "https://app.podcastguru.io/podcast/local-bitcoiners-1874589042" },
-  { name: "Podverse",     url: "https://podverse.fm/podcast/eKqrkoAVH" },
+  { name: "Podcast Guru", url: "YATA_PODCASTGURU_URL" },
+  { name: "Podverse",     url: "YATA_PODVERSE_URL" },
   { name: "CurioCaster",  url: "https://curiocaster.com/podcast/piYATA_PODCASTINDEX_FEED_ID" },
   { name: "Castamatic",   url: "https://castamatic.com/guid/YATA_FEED_GUID" },
 ];
 
 const HOSTS = [
   {
-    name: "Reed",
+    name: "YATA_HOST1_NAME",
     npub: "YATA_HOST1_NPUB",
     url: "https://primal.net/p/YATA_HOST1_NPUB",
   },
   {
-    name: "Rev Hodl",
+    name: "YATA_HOST2_NAME",
     npub: "YATA_HOST2_NPUB",
     url: "https://primal.net/p/YATA_HOST2_NPUB",
   },
@@ -106,7 +106,7 @@ export async function onRequest(context) {
 }
 
 // Whether the repo ships a hand-posted transcript for this episode
-// (/transcripts/localbitcoiners-ep###.txt). Episodes 1 to 20 have one, most
+// (/transcripts/yata-ep###.txt). Episodes 1 to 20 have one, most
 // with speaker labels from the Riverside export; from ep021 on there is
 // none and the Download Transcript button links the feed's
 // <podcast:transcript> SRT instead (transcripts decision, 2026-10-25). The
@@ -128,7 +128,7 @@ async function hasLocalTranscript(context, epNum) {
 }
 
 function localTranscriptPath(epNum) {
-  return `/transcripts/localbitcoiners-ep${pad(epNum)}.txt`;
+  return `/transcripts/yata-ep${pad(epNum)}.txt`;
 }
 
 // ── RSS fetch (size-bounded, timeout-bounded — mirrors /api/rss.js) ──
@@ -137,7 +137,7 @@ async function fetchRss() {
   const timer = setTimeout(() => ctrl.abort(), FETCH_TIMEOUT_MS);
   try {
     const resp = await fetch(RSS_URL, {
-      headers: { "User-Agent": "LocalBitcoiners-EpPages/1.0" },
+      headers: { "User-Agent": "YATA-EpPages/1.0" },
       cf: { cacheTtl: 600, cacheEverything: true },
       signal: ctrl.signal,
     });
@@ -189,7 +189,7 @@ async function fetchChapters(chaptersUrl) {
   const timer = setTimeout(() => ctrl.abort(), FETCH_TIMEOUT_MS);
   try {
     const resp = await fetch(chaptersUrl, {
-      headers: { "User-Agent": "LocalBitcoiners-EpPages/1.0" },
+      headers: { "User-Agent": "YATA-EpPages/1.0" },
       cf: { cacheTtl: 600, cacheEverything: true },
       signal: ctrl.signal,
     });
@@ -559,9 +559,9 @@ function renderEpisodePage(ep) {
     : ep.transcriptUrl
       ? `<button type="button" class="btn btn-outline" data-lb-download-file data-file-url="${htmlEscape(ep.transcriptUrl)}" data-file-name="${htmlEscape(`local-bitcoiners-ep${epPad}.srt`)}">↓ Download Transcript</button>`
       : "";
-  const ogTitle = `Ep. ${ep.number} — ${ep.title} | Local Bitcoiners`;
+  const ogTitle = `Ep. ${ep.number} — ${ep.title} | YATA`;
   const ogDesc = truncate(ep.description, 200) ||
-    `Local Bitcoiners episode ${ep.number}.`;
+    `YATA episode ${ep.number}.`;
   const dateStr = fmtDate(ep.pubDate);
   const isoPubDate = toIsoDate(ep.pubDate);
 
@@ -640,14 +640,14 @@ function renderEpisodePage(ep) {
   <title>${htmlEscape(ogTitle)}</title>
   <meta name="description" content="${htmlEscape(ogDesc)}" />
   <link rel="canonical" href="${pageUrl}" />
-  <link rel="icon" type="image/png" href="/assets/favicon.png" />
-  <link rel="alternate" type="application/rss+xml" title="Local Bitcoiners" href="${RSS_URL}" />
+  <link rel="icon" type="image/png" href="/assets/yata-favicon.png" />
+  <link rel="alternate" type="application/rss+xml" title="YATA" href="${RSS_URL}" />
 
   <meta property="og:type" content="article" />
   <meta property="og:url" content="${pageUrl}" />
   <meta property="og:title" content="${htmlEscape(ogTitle)}" />
   <meta property="og:description" content="${htmlEscape(ogDesc)}" />
-  <meta property="og:site_name" content="Local Bitcoiners" />
+  <meta property="og:site_name" content="YATA" />
   <meta property="og:image" content="${htmlEscape(ep.artUrl || OG_IMAGE)}" />
   ${ep.enclosureUrl ? `<meta property="og:audio" content="${htmlEscape(ep.enclosureUrl)}" />` : ""}
   <meta name="twitter:card" content="${ep.artUrl ? "summary" : "summary_large_image"}" />
@@ -668,7 +668,7 @@ function renderEpisodePage(ep) {
     ...(ep.enclosureUrl ? { "associatedMedia": { "@type": "MediaObject", "contentUrl": ep.enclosureUrl } } : {}),
     "partOfSeries": {
       "@type": "PodcastSeries",
-      "name": "Local Bitcoiners",
+      "name": "YATA",
       "url": SITE_ORIGIN,
     },
   })}
@@ -697,10 +697,10 @@ function renderEpisodePage(ep) {
      Styles live in /assets/css/nav.css; behavior in /assets/js/nav.js. -->
 <header id="top-nav">
   <div class="nav-inner">
-    <a class="nav-logo" href="/" aria-label="Local Bitcoiners home">
-      <img src="/assets/LocalBitcoiners.png" alt="Local Bitcoiners logo" />
+    <a class="nav-logo" href="/" aria-label="YATA home">
+      <img src="/assets/yata-logo.png" alt="YATA logo" />
     </a>
-    <a class="nav-site-name" href="/">Local Bitcoiners</a>
+    <a class="nav-site-name" href="/">YATA</a>
     <nav aria-label="Main navigation">
       <!-- Single "Explore" menu = the whole site map. Grouped dropdown on
            desktop, full-screen overlay on mobile. -->
@@ -733,7 +733,6 @@ function renderEpisodePage(ep) {
             </div>
             <div class="nav-explore-group">
               <h4>More</h4>
-              <a href="https://github.com/Reeds-Agent-Team/Bitcoin-Meetups" target="_blank" rel="noopener"><span aria-hidden="true">📖</span> Resources</a>
               <a href="/#site-footer"><span aria-hidden="true">✉️</span> Contact</a>
               <a href="#" data-lb-bug-trigger><span aria-hidden="true">🐞</span> Report a bug</a>
             </div>
@@ -850,12 +849,12 @@ function renderEpisodePage(ep) {
   <div class="footer-top">
 
     <div class="footer-col footer-about">
-      <h3>Local Bitcoiners</h3>
-      <p>A Bitcoin podcast about meetup culture. Hosts Reed and Rev Hodl sit down with organizers from across the country on how they find, build, and grow local Bitcoin communities — not price charts, real-world grassroots adoption.</p>
-      <p>Run a meetup and want to come on, or curious about Grassroots Bitcoin and the quarterly organizer calls? <a href="mailto:YATA_CONTACT_EMAIL">YATA_CONTACT_EMAIL</a></p>
+      <h3>YATA</h3>
+      <p>A value-for-value podcast where listeners, not an algorithm, decide what gets heard. Hosted by YATA_HOST1_NAME and YATA_HOST2_NAME.</p>
+      <p>Want to come on the show or get in touch? <a href="mailto:YATA_CONTACT_EMAIL">YATA_CONTACT_EMAIL</a></p>
       <div class="footer-hosts">
-        <a class="footer-host" href="https://primal.net/p/YATA_HOST1_NPUB" target="_blank" rel="noopener">⚡ Reed</a>
-        <a class="footer-host" href="https://primal.net/p/YATA_HOST2_NPUB" target="_blank" rel="noopener">⚡ Rev Hodl</a>
+        <a class="footer-host" href="https://primal.net/p/YATA_HOST1_NPUB" target="_blank" rel="noopener">⚡ YATA_HOST1_NAME</a>
+        <a class="footer-host" href="https://primal.net/p/YATA_HOST2_NPUB" target="_blank" rel="noopener">⚡ YATA_HOST2_NAME</a>
       </div>
     </div>
 
@@ -865,9 +864,9 @@ function renderEpisodePage(ep) {
         <li><a href="YATA_FOUNTAIN_URL" target="_blank" rel="noopener">🎙 Fountain</a></li>
         <li><a href="YATA_APPLE_URL" target="_blank" rel="noopener">🍎 Apple Podcasts</a></li>
         <li><a href="YATA_SPOTIFY_URL" target="_blank" rel="noopener">🎵 Spotify</a></li>
-        <li><a href="https://www.youtube.com/@LocalBitcoiners" target="_blank" rel="noopener">▶️ YouTube</a></li>
-        <li><a href="https://app.podcastguru.io/podcast/local-bitcoiners-1874589042" target="_blank" rel="noopener">🎧 Podcast Guru</a></li>
-        <li><a href="https://podverse.fm/podcast/eKqrkoAVH" target="_blank" rel="noopener">🎧 Podverse</a></li>
+        <li><a href="YATA_YOUTUBE_URL" target="_blank" rel="noopener">▶️ YouTube</a></li>
+        <li><a href="YATA_PODCASTGURU_URL" target="_blank" rel="noopener">🎧 Podcast Guru</a></li>
+        <li><a href="YATA_PODVERSE_URL" target="_blank" rel="noopener">🎧 Podverse</a></li>
         <li><a href="https://curiocaster.com/podcast/piYATA_PODCASTINDEX_FEED_ID" target="_blank" rel="noopener">🎧 CurioCaster</a></li>
         <li><a href="https://castamatic.com/guid/YATA_FEED_GUID" target="_blank" rel="noopener">🎧 Castamatic</a></li>
         <li><a href="YATA_FEED_URL" target="_blank" rel="noopener">📡 RSS Feed</a></li>
@@ -878,10 +877,9 @@ function renderEpisodePage(ep) {
       <h3>Connect</h3>
       <ul>
         <li><a href="mailto:YATA_CONTACT_EMAIL">✉️ Email</a></li>
-        <li><a href="https://x.com/LocalBitcoiners" target="_blank" rel="noopener">🐦 Twitter / X</a></li>
+        <li><a href="YATA_X_URL" target="_blank" rel="noopener">🐦 Twitter / X</a></li>
         <li><a href="https://primal.net/p/YATA_SHOW_NPUB" target="_blank" rel="noopener">🟣 Show on Nostr</a></li>
-        <li><a href="https://github.com/Reeds-Agent-Team/Bitcoin-Meetups" target="_blank" rel="noopener">📖 Meetup Resources</a></li>
-        <li><a href="https://github.com/ReedBTC/localbitcoiners" target="_blank" rel="noopener">💻 Site Source</a></li>
+        <li><a href="https://github.com/floydianslips/yatawebsite" target="_blank" rel="noopener">💻 Site Source</a></li>
       </ul>
     </div>
 
@@ -904,7 +902,7 @@ function renderEpisodePage(ep) {
 
   </div>
   <div class="footer-bottom">
-    <p>© 2026 Local Bitcoiners Podcast &nbsp;·&nbsp; <a href="mailto:YATA_CONTACT_EMAIL">YATA_CONTACT_EMAIL</a></p>
+    <p>© 2026 YATA - You Are the Algorithm &nbsp;·&nbsp; <a href="mailto:YATA_CONTACT_EMAIL">YATA_CONTACT_EMAIL</a></p>
   </div>
 </footer>
 <!-- FOOTER:END -->
@@ -921,7 +919,7 @@ function renderEpisodePage(ep) {
   if (hasSession) {
     slot.innerHTML = '<div class="lb-identity-restoring" aria-label="Loading account"></div>';
   } else {
-    slot.innerHTML = '<button type="button" class="lb-identity-placeholder" aria-label="Log in to Local Bitcoiners"><img src="/assets/favicon.png" alt="" aria-hidden="true" width="18" height="18">Log in</button>';
+    slot.innerHTML = '<button type="button" class="lb-identity-placeholder" aria-label="Log in to YATA"><img src="/assets/yata-favicon.png" alt="" aria-hidden="true" width="18" height="18">Log in</button>';
     var btn = slot.querySelector('button');
     btn.addEventListener('click', function () {
       if (window.LBLogin && typeof window.LBLogin.requestLogin === 'function') {
@@ -1063,19 +1061,19 @@ function renderNotFound(epNum) {
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Episode not found — Local Bitcoiners</title>
+  <title>Episode not found — YATA</title>
   <meta name="description" content="No such episode yet — head back to the show." />
   <meta name="robots" content="noindex" />
-  <link rel="icon" type="image/png" href="/assets/favicon.png" />
+  <link rel="icon" type="image/png" href="/assets/yata-favicon.png" />
   <link rel="stylesheet" href="/assets/css/episode.css" />
 </head>
 <body>
 <header id="top-nav">
   <div class="nav-inner">
-    <a class="nav-logo" href="/" aria-label="Local Bitcoiners home">
-      <img src="/assets/LocalBitcoiners.png" alt="Local Bitcoiners logo" />
+    <a class="nav-logo" href="/" aria-label="YATA home">
+      <img src="/assets/yata-logo.png" alt="YATA logo" />
     </a>
-    <a class="nav-site-name" href="/">Local Bitcoiners</a>
+    <a class="nav-site-name" href="/">YATA</a>
   </div>
 </header>
 <main class="ep-main">

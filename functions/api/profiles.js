@@ -74,7 +74,7 @@ export async function onRequest(context) {
 
   try {
     const resp = await fetch(PROFILES_URL, {
-      headers: { "User-Agent": "LocalBitcoiners-Profiles-Proxy/1.0" },
+      headers: { "User-Agent": "YATA-Profiles-Proxy/1.0" },
       cf: { cacheTtl: 300, cacheEverything: true },
       signal: ctrl.signal,
     });

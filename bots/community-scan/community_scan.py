@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Local Bitcoiners — unified community scan (quick / deep tiers).
+"""YATA — unified community scan (quick / deep tiers).
 
 Read-only research/data bot — never signs or publishes to Nostr. One scan
 routine, two tiers, driven by `--tier`:

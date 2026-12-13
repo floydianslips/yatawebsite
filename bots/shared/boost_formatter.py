@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Boost-note formatting + Local Bitcoiners transaction classification.
+"""Boost-note formatting + YATA transaction classification.
 
 `classify_lb_tx(tx, cache)` is the single entry point all four LB bots
 (boost-publisher, top-boosts, boost-leaders, episodesats) use to recognize
@@ -8,8 +8,8 @@ and normalize an Alby Hub transaction. It dispatches to one of five sources:
   - fountain_boost   Fountain BOLT11 boost   (description: rss::payment::boost ...)
   - fountain_stream  Fountain BOLT11 stream  (description: rss::payment::stream ...)
   - keysend          Podcast 2.0 keysend     (boostagram.action == "boost")
-  - website          localbitcoiners.com     (description: LocalBitcoinersEpNNN)
-  - lb_donation      localbitcoiners.com     (general V4V 2.0 donation, no episode tie)
+  - website          YATA_DOMAIN     (description: YATAEpNNN)
+  - lb_donation      YATA_DOMAIN     (general V4V 2.0 donation, no episode tie)
 
 Each call returns a normalized BoostInfo dict (see `classify_lb_tx` docstring
 for the full shape) so downstream bots can aggregate without re-doing source
@@ -51,7 +51,7 @@ DONATION_EVENTS_FILE = _BOTS_ROOT / "localbitcoiners-publisher/donation_events.j
 # Alby Hub appIds that route to the LB donations lightning address
 # (YATA_SHOW_LN_ADDRESS — appId 28). Any settled tx on these apps
 # with `descriptionHash` set, that doesn't match an earlier classifier
-# source (LocalBitcoinersEpNNN, rss::payment::*, keysend), is treated as a
+# source (YATAEpNNN, rss::payment::*, keysend), is treated as a
 # candidate lb_donation and confirmed via kind 30078 lookup. Deployment-
 # specific — change here if the LB Alby Hub gets a new wallet connection.
 LB_DONATION_APP_IDS = {28}
@@ -102,10 +102,10 @@ V4V_RELAYS = [
     "wss://relay.primal.net",
 ]
 
-# Localbitcoiners.com website boosts arrive as BOLT11 with this exact LNURL
-# comment in the description. Episode-tied boosts use `LocalBitcoinersEpNNN`
+# YATA_DOMAIN website boosts arrive as BOLT11 with this exact LNURL
+# comment in the description. Episode-tied boosts use `YATAEpNNN`
 # (3-digit episode number, captured); show-level boosts use the literal
-# `LocalBitcoinersShow`. The kind 30078 attached carries the rich metadata
+# `YATAShow`. The kind 30078 attached carries the rich metadata
 # (sender, message, item_guid for episodes; show name for show-level). See
 # `_classify_website` for the lookup flow.
 LB_WEBSITE_RE = LB.website_comment_re
@@ -127,13 +127,13 @@ LB_SHOW_ID    = LB.fountain_show_id
 LB_SHOW_TITLE = LB.title
 LB_SHOW_URL   = f"https://fountain.fm/show/{LB_SHOW_ID}"
 
-# RSS <podcast:guid> for the Local Bitcoiners feed. Used for NIP-73
+# RSS <podcast:guid> for the YATA feed. Used for NIP-73
 # external-content identity tags (i/k) on the published boost note so
 # GUID-aware podcast clients (Fountain, Primal, BoostMeBitch) can associate
 # the note with the show / episode. See build_podcast_guid_tags.
 LB_FEED_GUID  = LB.guid
 
-# Podcast Index feed id for the Local Bitcoiners feed (byfeedid=YATA_PODCASTINDEX_FEED_ID).
+# Podcast Index feed id for the YATA feed (byfeedid=YATA_PODCASTINDEX_FEED_ID).
 # The most spoof-resistant of the feed-identity signals a boostagram carries.
 # Confirmed against the PI API alongside LB_FEED_GUID / RSS_FEED. See
 # LB_FEED_IDENTITY and feed_verdict for how these gate incoming boosts.
@@ -356,7 +356,7 @@ def resolve_divisor(settled_at, cache, item_guid=None, episode_number=None,
 # Feed-identity gating
 # ─────────────────────────────────────────────────────────────────────────────
 # The node is a SHARED Lightning value-split recipient, so a boost landing here
-# is NOT automatically Local Bitcoiners — it has to positively identify our
+# is NOT automatically YATA — it has to positively identify our
 # feed. The decision function (`feed_verdict`), the show's identity (`LB`) and
 # the wallet allowlist (`is_ingest_tx`) all live in shared/feeds.py; see its
 # docstring for the signal semantics. What stays here is the LB-specialised
@@ -364,7 +364,7 @@ def resolve_divisor(settled_at, cache, item_guid=None, episode_number=None,
 LB_FEED_IDENTITY = LB.identity()
 
 def lb_feed_verdict(meta):
-    """feed_verdict specialized to the Local Bitcoiners feed."""
+    """feed_verdict specialized to the YATA feed."""
     return feed_verdict(meta, LB_FEED_IDENTITY)
 
 def _keysend_feed_meta(boostagram):
@@ -1222,7 +1222,7 @@ def _fountain_episode_feed(episode_url, cache):
 # (inline in _classify_fountain_boost), castamatic.com and tardbox.com (both
 # dispatched out of it). Every other host falls through to the generic Fountain
 # flow — which ran NO feed gate at all until 2026-09-10, when two Chad and Reeds
-# Podcast boosts paged at truefans.fm were published as Local Bitcoiners.
+# Podcast boosts paged at truefans.fm were published as YATA.
 #
 # The node is a shared value-split recipient, so an unknown host is NOT
 # presumptively ours — that presumption is what makes fountain.fm's gate keep an
@@ -1262,7 +1262,7 @@ def _unknown_host_feed(episode_url, cache):
     """Positively classify a boost page on an unrecognized host by reading it.
 
     Returns:
-      'lb'      — the page carries a Local Bitcoiners marker
+      'lb'      — the page carries a YATA marker
       'other'   — the page loaded and names us nowhere (positively not LB)
       'unknown' — the page couldn't be fetched (caller must NOT reject)
 
@@ -1349,13 +1349,13 @@ def record_unrouted(cache, tx, path, reason, feed_meta=None, feed=None):
 
 def classify_lb_tx(tx, cache=None):
     """Examine an Alby Hub transaction and return a normalized BoostInfo dict
-    if it's a Local Bitcoiners boost or stream payment, or None otherwise.
+    if it's a YATA boost or stream payment, or None otherwise.
 
     Source dispatch (mutually exclusive — order matters because the website
     regex is exact-match and won't collide with rss::payment:: descriptions,
     and keysend is the last fallback):
 
-      1. description matches `^LocalBitcoinersEp(\\d{3})$` → website
+      1. description matches `^YATAEp(\\d{3})$` → website
       2. description starts with "rss::payment::boost"   → fountain_boost
       3. description starts with "rss::payment::stream"  → fountain_stream
       4. boostagram.action == "boost"                    → keysend
@@ -1386,7 +1386,7 @@ def classify_lb_tx(tx, cache=None):
       episode_url    str | None
       episode_number str | None (zero-padded "008" or None)
       guests         list[str] (Fountain only; npubs scraped from episode page)
-      app_name       str (display label: "Fountain", "localbitcoiners.com", or keysend app name)
+      app_name       str (display label: "Fountain", "YATA_DOMAIN", or keysend app name)
       boostagram     dict | None (raw keysend boostagram, only for source=keysend)
       show_level     bool (True only for show-level fountain_stream payments)
       raw_tx         dict (the original Alby Hub tx, for callers that need fields the BoostInfo doesn't expose)
@@ -1435,7 +1435,7 @@ def classify_lb_tx(tx, cache=None):
         return _classify_keysend(tx, boostagram, payment_hash, settled_at, our_msats, cache)
 
     # General LB donations: V4V 2.0 boosts to YATA_SHOW_LN_ADDRESS that
-    # don't carry an episode tag (LocalBitcoinersEp NNN). Confirmed by the
+    # don't carry an episode tag (YATAEp NNN). Confirmed by the
     # presence of a kind 30078 keyed on paymentHash. Vanilla LN-address tips
     # without a kind 30078 fall through to None just like any other unmatched
     # tx. Last-resort dispatch — earlier branches handle episode-tied boosts.
@@ -1557,7 +1557,7 @@ def _resolve_website_amounts(receipt_paid, receipt_uncertain, receipt_intended,
     return total, total, 0, fallback_divisor, "sat math", 0
 
 def _classify_website(tx, ep_num_padded, payment_hash, settled_at, our_msats, cache):
-    """Localbitcoiners.com website boost. Pulls the kind 30078 by payment_hash
+    """YATA_DOMAIN website boost. Pulls the kind 30078 by payment_hash
     and reads sender / message / episode metadata from its tags.
 
     Two flavors, dispatched by whether `ep_num_padded` is set:
@@ -1662,7 +1662,7 @@ def _classify_website(tx, ep_num_padded, payment_hash, settled_at, our_msats, ca
             "episode_title": LB_SHOW_TITLE,
             "episode_url":   LB_SHOW_URL,
             "guests":        [],
-            "app_name":      "localbitcoiners.com",
+            "app_name":      "YATA_DOMAIN",
             "boost_session": boost_session or None,
             "show_level":    True,
             "share_status":  share_status,
@@ -1729,7 +1729,7 @@ def _classify_website(tx, ep_num_padded, payment_hash, settled_at, our_msats, ca
         "episode_number": ep_num_padded,
         "item_guid":      item_guid or None,
         "guests":         guests,
-        "app_name":       "localbitcoiners.com",
+        "app_name":       "YATA_DOMAIN",
         "boost_session":  boost_session or None,
         "share_status":   share_status,
         "share_note_id":  share_note_id,
@@ -1788,9 +1788,9 @@ def _classify_fountain_boost(tx, desc, payment_hash, settled_at, our_msats, cach
             feed = _unknown_host_feed(episode_url, cache)
             if feed == "other":
                 print(f"  [skip] BOLT11 boost {payment_hash[:12]}… page at {host} "
-                      f"names no Local Bitcoiners feed — not ours")
+                      f"names no YATA feed — not ours")
                 record_unrouted(cache, tx, "bolt11",
-                                f"boost page at {host} names no Local Bitcoiners marker")
+                                f"boost page at {host} names no YATA marker")
                 return None
             if feed == "unknown":
                 feed_unverified = True
@@ -1808,7 +1808,7 @@ def _classify_fountain_boost(tx, desc, payment_hash, settled_at, our_msats, cach
                 sid = episode_url.rstrip("/").split("/show/")[-1].split("/")[0]
                 if sid and sid != LB_SHOW_ID:
                     print(f"  [skip] Fountain show boost {payment_hash[:12]}… "
-                          f"not Local Bitcoiners (show={sid!r})")
+                          f"not YATA (show={sid!r})")
                     record_unrouted(cache, tx, "bolt11", f"Fountain show {sid} is not ours",
                                     feed_meta={"fountain_show_id": sid})
                     return None
@@ -1824,7 +1824,7 @@ def _classify_fountain_boost(tx, desc, payment_hash, settled_at, our_msats, cach
                     feed = _fountain_episode_feed(episode_url, cache)
                     if feed == "other":
                         print(f"  [skip] Fountain boost {payment_hash[:12]}… episode "
-                              f"{episode_id!r} belongs to another show — not Local Bitcoiners")
+                              f"{episode_id!r} belongs to another show — not YATA")
                         record_unrouted(cache, tx, "bolt11",
                                         f"Fountain episode {episode_id} belongs to another show",
                                         feed_meta={"fountain_show_id":
@@ -1968,7 +1968,7 @@ def _classify_castamatic_boost(tx, parsed, payment_hash, settled_at, our_msats, 
     }
     _cm_verdict = lb_feed_verdict(_cm_meta)
     if _cm_verdict == FEED_OTHER:
-        print(f"  [skip] Castamatic boost {payment_hash[:12]}… not Local Bitcoiners "
+        print(f"  [skip] Castamatic boost {payment_hash[:12]}… not YATA "
               f"(feed=other, title={_cm_meta.get('title')!r})")
         record_unrouted(cache, tx, "castamatic", "feed names another show", feed_meta=_cm_meta)
         return None
@@ -2114,7 +2114,7 @@ def _classify_tardbox_boost(tx, parsed, payment_hash, settled_at, our_msats, cac
     }
     _tb_verdict = lb_feed_verdict(_tb_meta)
     if _tb_verdict == FEED_OTHER:
-        print(f"  [skip] Tardbox/BMB boost {payment_hash[:12]}… not Local Bitcoiners "
+        print(f"  [skip] Tardbox/BMB boost {payment_hash[:12]}… not YATA "
               f"(feed=other, title={_tb_meta.get('title')!r})")
         record_unrouted(cache, tx, "tardbox", "feed names another show", feed_meta=_tb_meta)
         return None
@@ -2234,7 +2234,7 @@ def _classify_fountain_stream(tx, desc, payment_hash, settled_at, our_msats, cac
         sid = show_match.group(1).split("/")[0]
         if sid and sid != LB_SHOW_ID:
             print(f"  [skip] Fountain show stream {payment_hash[:12]}… "
-                  f"not Local Bitcoiners (show={sid!r})")
+                  f"not YATA (show={sid!r})")
             record_unrouted(cache, tx, "bolt11_stream", f"Fountain show {sid} is not ours",
                             feed_meta={"fountain_show_id": sid})
             return None
@@ -2245,7 +2245,7 @@ def _classify_fountain_stream(tx, desc, payment_hash, settled_at, our_msats, cac
             feed = _fountain_episode_feed(episode_url, cache)
             if feed == "other":
                 print(f"  [skip] Fountain stream {payment_hash[:12]}… episode "
-                      f"{episode_id!r} belongs to another show — not Local Bitcoiners")
+                      f"{episode_id!r} belongs to another show — not YATA")
                 record_unrouted(cache, tx, "bolt11_stream",
                                 f"Fountain episode {episode_id} belongs to another show",
                                 feed_meta={"fountain_show_id":
@@ -2290,7 +2290,7 @@ def _classify_keysend(tx, boostagram, payment_hash, settled_at, our_msats, cache
     meta    = _keysend_feed_meta(boostagram)
     verdict = lb_feed_verdict(meta)
     if verdict != FEED_MATCH:
-        print(f"  [skip] keysend boost {payment_hash[:12]}… not Local Bitcoiners "
+        print(f"  [skip] keysend boost {payment_hash[:12]}… not YATA "
               f"(feed={verdict}, podcast={boostagram.get('podcast')!r}, "
               f"feedId={boostagram.get('feedId')!r}, url={boostagram.get('url')!r})")
         record_unrouted(cache, tx, "keysend", f"feed verdict {verdict}", feed_meta=meta)
@@ -2388,7 +2388,7 @@ def _classify_keysend(tx, boostagram, payment_hash, settled_at, our_msats, cache
 
 def _classify_lb_donation(tx, payment_hash, settled_at, our_msats, cache):
     """General V4V 2.0 donation to YATA_SHOW_LN_ADDRESS — distinct
-    from website episode boosts (which match LocalBitcoinersEpNNN) because
+    from website episode boosts (which match YATAEpNNN) because
     these aren't tied to any specific episode. The donations bot already
     publishes a real-time receipt note for these; the classifier surfaces
     them so top-boosts can include big donations on its all-time leaderboard
@@ -2411,8 +2411,8 @@ def _classify_lb_donation(tx, payment_hash, settled_at, our_msats, cache):
     info.update({
         "sender_npub":   sender_npub,
         "message":       event.get("content", "") or "",
-        "episode_title": "localbitcoiners.com",
-        "app_name":      "localbitcoiners.com",
+        "episode_title": "YATA_DOMAIN",
+        "app_name":      "YATA_DOMAIN",
         "raw_tx":        tx,
     })
     return info
@@ -2465,7 +2465,7 @@ def resolve_item_guid(info, cache=None):
 def build_podcast_guid_tags(info, cache=None):
     """NIP-73 external-content identity tags for a boost note.
 
-    Feed-level GUID is always present (every boost is for Local Bitcoiners);
+    Feed-level GUID is always present (every boost is for YATA);
     the episode-level item GUID is added whenever one can be resolved — see
     resolve_item_guid. Mirrors the i/k pairs BoostMeBitch emits."""
     tags = [["i", f"podcast:guid:{LB_FEED_GUID}"], ["k", "podcast:guid"]]
@@ -2507,7 +2507,7 @@ def build_boost_claim_tags(info):
         ["t", "boostagram"],
         ["t", "value4value"],
         ["amount", str(int(info.get("total_sats") or 0) * 1000)],
-        ["client", "localbitcoiners.com"],
+        ["client", "YATA_DOMAIN"],
     ]
     # npub_to_hex returns None on a malformed npub (they arrive verbatim from
     # donor comments), so a typo costs the attribution tag, not the claim.
@@ -2548,13 +2548,13 @@ def episode_page_url(info):
         return None
     num = str(info.get("episode_number") or "").strip()
     if not num.isdigit():
-        # Ep. 001's title has no "Ep. N" ("Local Bitcoiners • 001. Starting…"
+        # Ep. 001's title has no "Ep. N" ("YATA • 001. Starting…"
         # off Fountain), so its Fountain boosts reach here without a number.
         # The learned id map knows the episode; the title's lead is the fallback.
         fid = info.get("episode_id") or ""
         num = next((n for n, v in load_episode_id_map().items() if fid and v == fid), "")
         if not num:
-            m = re.match(r"(?:Local Bitcoiners\s*•\s*)?(\d{3})\.\s", info.get("episode_title") or "")
+            m = re.match(r"(?:YATA\s*•\s*)?(\d{3})\.\s", info.get("episode_title") or "")
             num = m.group(1) if m else ""
     if not num.isdigit() or int(num) <= 0:
         return None
@@ -2564,12 +2564,12 @@ def format_note_from_info(info):
     """Build the boost-publisher kind-1 note text from a BoostInfo dict.
     Matches the prior format_note layout exactly so production note format is
     unchanged for Fountain / keysend. Website boosts use the same template
-    with app_name='localbitcoiners.com' and an explicit 'Anon' sender line
+    with app_name='YATA_DOMAIN' and an explicit 'Anon' sender line
     when the kind 30078 sender tag is empty."""
     sender_display = _sender_display(info)
     message        = info["message"]
 
-    lines = ["⚡ New boost on Local Bitcoiners!"]
+    lines = ["⚡ New boost on YATA!"]
     amount_line = f"💰 {info['total_sats']} sats 📱 via {info['app_name']}"
     # Partial website boost: the headline is the sats that ACTUALLY landed;
     # annotate with the donor's intended total and the failed-leg count. Only
@@ -2612,7 +2612,7 @@ def format_note_from_info(info):
         lines.append(f"🔗 {link}")
 
     lines.append("")
-    lines.append("#LocalBitcoiners")
+    lines.append("#YATA")
     return "\n".join(lines)
 
 def build_note_from_tx(tx, cache=None):
@@ -2623,7 +2623,7 @@ def build_note_from_tx(tx, cache=None):
       sender_npub  (str | None)   sender's npub (None for keysend / anon / unresolved)
       episode_url  (str | None)   episode URL if identifiable
       payment_hash (str)          tx.paymentHash ('' if missing)
-      app_name     (str)          'Fountain', 'localbitcoiners.com', or keysend app name
+      app_name     (str)          'Fountain', 'YATA_DOMAIN', or keysend app name
       sats         (int)          total intended sats sent (post-divisor for split-routed sources)
       info         (dict)         the full BoostInfo (callers wanting more fields)
 

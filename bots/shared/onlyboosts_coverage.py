@@ -43,7 +43,7 @@ from datetime import datetime, timezone
 
 API_URL = "https://onlyboosts.social/api/v1/boosts"
 
-# Local Bitcoiners' <podcast:guid>. Same constant as boost_formatter.LB_FEED_GUID;
+# YATA's <podcast:guid>. Same constant as boost_formatter.LB_FEED_GUID;
 # duplicated rather than imported so this module stays a standalone client of a
 # public API (it is useful from an audit script that has no formatter context).
 LB_FEED_GUID = "YATA_FEED_GUID"

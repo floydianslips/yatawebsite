@@ -57,7 +57,7 @@ export function interpolateNaddr(text, naddr) {
  * Tags:
  *   - ['a', '<kind>:<authorpk>:<dtag>'] — addressable coordinate
  *   - ['k', '31922'|'31923']            — kind reference
- *   - ['client', 'localbitcoiners.com'] — attribution
+ *   - ['client', 'YATA_DOMAIN'] — attribution
  *
  * @param {object} args
  * @param {string} args.text   — the (editable, possibly placeholder-bearing) note body
@@ -72,7 +72,7 @@ export function buildEventAnnouncementTemplate({ text, naddr, kind, pubkey, dTag
   const tags = [
     ['a', `${k}:${pubkey}:${dTag}`],
     ['k', k],
-    ['client', 'localbitcoiners.com'],
+    ['client', 'YATA_DOMAIN'],
   ]
   return {
     kind: 1,

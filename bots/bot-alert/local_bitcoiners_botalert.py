@@ -32,7 +32,7 @@ from datetime import datetime, timezone
 # posting to a public repo.
 DRY_RUN    = os.environ.get("LB_BOT_ALERT_DRY_RUN") == "1"
 
-REPO       = "ReedBTC/localbitcoiners"
+REPO       = "floydianslips/yatawebsite"
 LABEL      = "bot-failure"
 LOG_LINES  = 40      # journal tail included in the issue body
 # Cap the excerpt by characters, trimming the OLDEST lines. 40 journal lines run

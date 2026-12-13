@@ -7,7 +7,7 @@
  *   31923 — time-based event (Unix-second precision, IANA tzid)
  *
  * The composer only writes — there's no feed/discover/RSVP UI on the
- * Local Bitcoiners site — but we still keep the parse helpers around
+ * YATA site — but we still keep the parse helpers around
  * because (a) the success panel decodes the published event's naddr
  * to derive a coordinate for the kind-1 announcement and (b) any
  * future read-side feature can lean on the same shape.

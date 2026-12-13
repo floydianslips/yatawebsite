@@ -83,12 +83,12 @@ ok('drops the scheme and www., keeps the path, cuts at 48', () => {
 
 console.log('stripBoilerplate')
 ok("the show note loses its 🔗 fountain line and nothing else", () => {
-  const note = '⚡ New boost on Local Bitcoiners!\n💰 100 sats 📱 via Fountain\n👤 nostr:npub1x\n💬 Hello\n🎙️ Local Bitcoiners • Ep. 033\n🔗 https://fountain.fm/episode/qQjER3A6RVPFP6nLTAyb\n\n#LocalBitcoiners'
-  assert.equal(stripBoilerplate(note), '⚡ New boost on Local Bitcoiners!\n💰 100 sats 📱 via Fountain\n👤 nostr:npub1x\n💬 Hello\n🎙️ Local Bitcoiners • Ep. 033\n\n#LocalBitcoiners')
+  const note = '⚡ New boost on YATA!\n💰 100 sats 📱 via Fountain\n👤 nostr:npub1x\n💬 Hello\n🎙️ YATA • Ep. 033\n🔗 https://fountain.fm/episode/qQjER3A6RVPFP6nLTAyb\n\n#YATA'
+  assert.equal(stripBoilerplate(note), '⚡ New boost on YATA!\n💰 100 sats 📱 via Fountain\n👤 nostr:npub1x\n💬 Hello\n🎙️ YATA • Ep. 033\n\n#YATA')
 })
 ok('a BoostMeBitch note keeps the GIF and the prose, loses the listen links and the share card', () => {
-  const note = '⚡ Boost ⚡\n\nMagic number.\nhttps://media.giphy.com/media/DQcqDjL0vcxz7lEhNT/giphy.gif\n\nChadF boosted 333 sats → Local Bitcoiners\n📻 Ep. 033\n\nhttps://fountain.fm/episode/qQjER3A6RVPFP6nLTAyb\nhttps://www.boostmebitch.com/?podcast=56fb&episode=69b6\n\nhttps://www.boostmebitch.com/api/og/boost.png?art=x&sats=333\n\nnostr:nevent1abc'
-  assert.equal(stripBoilerplate(note), '⚡ Boost ⚡\n\nMagic number.\nhttps://media.giphy.com/media/DQcqDjL0vcxz7lEhNT/giphy.gif\n\nChadF boosted 333 sats → Local Bitcoiners\n📻 Ep. 033\n\nnostr:nevent1abc')
+  const note = '⚡ Boost ⚡\n\nMagic number.\nhttps://media.giphy.com/media/DQcqDjL0vcxz7lEhNT/giphy.gif\n\nChadF boosted 333 sats → YATA\n📻 Ep. 033\n\nhttps://fountain.fm/episode/qQjER3A6RVPFP6nLTAyb\nhttps://www.boostmebitch.com/?podcast=56fb&episode=69b6\n\nhttps://www.boostmebitch.com/api/og/boost.png?art=x&sats=333\n\nnostr:nevent1abc'
+  assert.equal(stripBoilerplate(note), '⚡ Boost ⚡\n\nMagic number.\nhttps://media.giphy.com/media/DQcqDjL0vcxz7lEhNT/giphy.gif\n\nChadF boosted 333 sats → YATA\n📻 Ep. 033\n\nnostr:nevent1abc')
 })
 ok("the site's own footer URL and /ep### alone on a line go; inside a sentence they stay", () => {
   assert.equal(stripBoilerplate('Great show\nhttps://YATA_DOMAIN'), 'Great show')

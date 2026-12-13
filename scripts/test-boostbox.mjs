@@ -171,7 +171,7 @@ await ok('the guids ride twice, because only the remote pair reaches Helipad', (
 })
 
 await ok('app_name is ours and is not caller-settable', () => {
-  assert.equal(buildRecord({ ...LEG, app_name: 'Not Us' }).app_name, 'Local Bitcoiners')
+  assert.equal(buildRecord({ ...LEG, app_name: 'Not Us' }).app_name, 'YATA')
 })
 
 await ok('action is pinned to boost', () => {

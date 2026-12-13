@@ -19,7 +19,7 @@ export async function onRequest(context) {
   const timer = setTimeout(() => ctrl.abort(), FETCH_TIMEOUT_MS);
   try {
     const resp = await fetch(RSS_URL, {
-      headers: { "User-Agent": "LocalBitcoiners-Guests/1.0" },
+      headers: { "User-Agent": "YATA-Guests/1.0" },
       cf: { cacheTtl: 600, cacheEverything: true },
       signal: ctrl.signal,
     });

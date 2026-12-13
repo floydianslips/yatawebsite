@@ -1,6 +1,6 @@
 /* Podcast Boosts feed — the "Podcast Boosts" tab on /feeds.
  *
- * A list of *other* podcasts' episodes that the Local Bitcoiners community
+ * A list of *other* podcasts' episodes that the YATA community
  * has boosted on Nostr — framed as "here's what the community is boosting,"
  * not a leaderboard. The card is the EPISODE; clicking it opens a modal with
  * the individual boosts (who, how many sats, their message, when) plus a
@@ -796,7 +796,7 @@ function buildFindModal() {
     h('button', { class: 'event-composer-close', type: 'button', 'aria-label': 'Close' }, '×'),
     h('h2', { class: 'event-composer-title', id: 'pfm-title', text: 'Find an Episode to Feature' }),
     h('p', { class: 'ffind-help' },
-      'Search Podcast Index for a show, then pick the episode. Featuring it boosts Local Bitcoiners and sends a share to that podcast’s own value splits.'),
+      'Search Podcast Index for a show, then pick the episode. Featuring it boosts YATA and sends a share to that podcast’s own value splits.'),
     h('div', { class: 'ffind-row' }, [input, lookup]),
     status,
     result,

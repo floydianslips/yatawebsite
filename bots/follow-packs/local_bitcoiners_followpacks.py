@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Local Bitcoiners — supporter follow packs (following.space kind 39089).
+"""YATA — supporter follow packs (following.space kind 39089).
 
 Publishes/refreshes one follow pack (kind 39089) per Supporters-page
 category, owned by the show's Nostr account. Mirrors the membership logic in
@@ -52,7 +52,7 @@ RSS_FEED         = LB.feed_url  # the registry's (bots/shared/feeds.py)
 # runtime before anything publishes.
 SHOW_NPUB  = "YATA_SHOW_NPUB"
 SHOW_HEX   = "YATA_SHOW_PUBKEY_HEX"
-PACK_IMAGE = "https://YATA_DOMAIN/assets/LocalBitcoiners.png"
+PACK_IMAGE = "https://YATA_DOMAIN/assets/yata-logo.png"
 
 # Hosts (Reed + Rev) are NO LONGER excluded from the booster tiers — they rank
 # by what they've boosted, same as any supporter (mirrors supporters.js, which
@@ -96,21 +96,21 @@ ENTRY_TIER_MIN_SATS = 100
 # /feeds and community-status.js. supporters.js no longer mirrors these floors,
 # so there is nothing left to keep in sync with it.
 TIER_PACKS = [
-    (100000,              "lb-supporters-100k",  "Local Bitcoiners — 100k+ Boosters & Streamers"),
-    (69000,               "lb-supporters-69k",   "Local Bitcoiners — 69k+ Boosters & Streamers"),
-    (21000,               "lb-supporters-21k",   "Local Bitcoiners — 21k+ Boosters & Streamers"),
-    (ENTRY_TIER_MIN_SATS, "lb-supporters-other", "Local Bitcoiners — All Other Boosters & Streamers"),
+    (100000,              "lb-supporters-100k",  "YATA — 100k+ Boosters & Streamers"),
+    (69000,               "lb-supporters-69k",   "YATA — 69k+ Boosters & Streamers"),
+    (21000,               "lb-supporters-21k",   "YATA — 21k+ Boosters & Streamers"),
+    (ENTRY_TIER_MIN_SATS, "lb-supporters-other", "YATA — All Other Boosters & Streamers"),
 ]
 
-GUESTS_PACK = ("lb-supporters-guests", "Local Bitcoiners — Show Guests")
+GUESTS_PACK = ("lb-supporters-guests", "YATA — Show Guests")
 # Also retired 2026-08 as a published pack. CODING_CONTRIBUTORS still feeds
 # ALL_PACK, so Reed and Chad stay in the supporter set even though no coder
 # pack ships any more.
-CODERS_PACK = ("lb-supporters-coders", "Local Bitcoiners — Coding Contributors")
+CODERS_PACK = ("lb-supporters-coders", "YATA — Coding Contributors")
 # Combined pack: the union of every category above — one-click "follow every
-# Local Bitcoiners supporter". Built from the same sources, deduped by hex, so
+# YATA supporter". Built from the same sources, deduped by hex, so
 # it always mirrors whatever the per-category packs contain.
-ALL_PACK    = ("lb-supporters-all", "Local Bitcoiners — All Supporters")
+ALL_PACK    = ("lb-supporters-all", "YATA — All Supporters")
 
 # State key holding the entry-floor grandfather roster — see compute_tier_members.
 GRANDFATHER_KEY = "entry_grandfathered"

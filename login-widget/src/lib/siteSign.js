@@ -1,5 +1,5 @@
 /**
- * Ask the site's own signing oracle to sign a boost note under the Local Bitcoiners
+ * Ask the site's own signing oracle to sign a boost note under the YATA
  * bot identity.
  *
  * This is the client half of `functions/api/sign-boost.js`, and it exists for
@@ -104,7 +104,7 @@ export async function signKindOneWithSite(template) {
       credentials: 'omit',
     })
   } catch {
-    throw new Error('Couldn’t reach Local Bitcoiners to post the note. Your boost still went through.')
+    throw new Error('Couldn’t reach YATA to post the note. Your boost still went through.')
   } finally {
     clearTimeout(timer)
   }

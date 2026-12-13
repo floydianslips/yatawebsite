@@ -1,5 +1,5 @@
 #!/bin/bash
-# Manually publish all three Local Bitcoiners leaderboards, in order.
+# Manually publish all three YATA leaderboards, in order.
 # Run ~1 hour before recording the next episode.
 #
 # Order (handled inside local_bitcoiners_leaderboards.py):

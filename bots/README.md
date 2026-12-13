@@ -1,7 +1,7 @@
-# Local Bitcoiners — Nostr Bots
+# YATA — Nostr Bots
 
 Automated Nostr publishing bots that monitor Lightning payments to the Local
-Bitcoiners podcast (and localbitcoiners.com) via [Alby Hub], then publish
+Bitcoiners podcast (and YATA_DOMAIN) via [Alby Hub], then publish
 formatted kind-1 notes to Nostr crediting the senders.
 
 [Alby Hub]: https://albyhub.com
@@ -18,7 +18,7 @@ formatted kind-1 notes to Nostr crediting the senders.
 | `profiles/` | Resolves a kind-0 for every npub the site displays into `data/profiles.json` | daily, 09:45 UTC |
 
 The three leaderboards are typically fired together via `run-leaderboards.sh`
-about an hour before the weekly Local Bitcoiners recording.
+about an hour before the weekly YATA recording.
 
 ## Architecture
 
@@ -161,7 +161,7 @@ the parsed fields so the site can check rather than trust it.
 
 ## Forking for your own podcast
 
-These bots are heavily tailored to the Local Bitcoiners RSS feed and
+These bots are heavily tailored to the YATA RSS feed and
 website, but the structure is reusable. The main things you'd want to
 change:
 

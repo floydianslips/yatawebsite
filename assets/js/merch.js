@@ -1,4 +1,4 @@
-/* Local Bitcoiners merch engine — NIP-99 + Gamma-spec.
+/* YATA merch engine — NIP-99 + Gamma-spec.
  *
  * No page of its own: the storefront it used to render at /merch is now the
  * "Show Merch" section of the /feeds Marketplace tab (lb-v48). What lives here
@@ -1399,7 +1399,7 @@ function buildOrderSummary({ orderId, lines, totalSats, shipments = [], address,
   const who = buyer?.profile?.name || (buyer?.npub ? buyer.npub.slice(0, 12) + '…' : 'a customer')
   const items = lines.map(l => `• ${l.qty}× ${l.product.title}`).join('\n')
   const parts = [
-    `🛒 New order via Local Bitcoiners`,
+    `🛒 New order via YATA`,
     ...(sellerName && sellerName !== 'the seller' ? [`Seller: ${sellerName}`] : []),
     `From: ${who}`,
     ``,

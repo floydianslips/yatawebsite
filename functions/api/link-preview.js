@@ -112,7 +112,7 @@ export async function onRequest(context) {
       method: "GET",
       redirect: "follow",
       headers: {
-        "User-Agent": "Mozilla/5.0 (compatible; LocalBitcoiners-LinkPreview/1.0; +https://YATA_DOMAIN)",
+        "User-Agent": "Mozilla/5.0 (compatible; YATA-LinkPreview/1.0; +https://YATA_DOMAIN)",
         "Accept": "text/html,application/xhtml+xml;q=0.9,image/*;q=0.8,*/*;q=0.5",
         "Accept-Language": "en",
       },

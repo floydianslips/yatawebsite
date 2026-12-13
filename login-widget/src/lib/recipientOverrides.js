@@ -170,7 +170,7 @@ export function applyRecipientOverrides(recipients, episodeNumber) {
 // rest), we try to redirect it to a Lightning address and otherwise mark it
 // unpayable so the leg fails honestly without sending or crediting those sats.
 //
-// On the Local Bitcoiners feed, every value recipient other than reed/rev/
+// On the YATA feed, every value recipient other than reed/rev/
 // the V4V wallet/Fountain is a GUEST, and guests are identified by npub in the episode's
 // `[guests: npub1...]` marker. A Lightning node pubkey is NOT a Nostr pubkey,
 // so we can't derive the npub from the node pubkey — but we can either look it

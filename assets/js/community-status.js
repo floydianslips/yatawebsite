@@ -1,6 +1,6 @@
 /* Community-status chip — shared by /feeds and /supporters.
  *
- * Tells a visitor where they stand with the Local Bitcoiners community and
+ * Tells a visitor where they stand with the YATA community and
  * doubles as the entry point to the two actions that change that standing:
  *
  *   • logged out                → orange "Log in to participate"  → login modal

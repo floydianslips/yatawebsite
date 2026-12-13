@@ -26,7 +26,7 @@
  * slow upstream cannot hold up a supporters grid indefinitely.
  *
  * WHY THE PROXY. OnlyBoosts' /api/v1 CORS allowlist is shared by all of its
- * endpoints and deliberately excludes localbitcoiners.com, so the browser
+ * endpoints and deliberately excludes YATA_DOMAIN, so the browser
  * cannot fetch it directly and this goes through functions/api/onlyboosts-boosters.js.
  * See the note in that file before "simplifying" the URL below.
  */

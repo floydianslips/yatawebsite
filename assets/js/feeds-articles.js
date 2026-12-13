@@ -1,6 +1,6 @@
 /* Articles feed — the "Articles" tab on /feeds.
  *
- * A list of NIP-23 long-form articles (kind 30023) from the Local Bitcoiners
+ * A list of NIP-23 long-form articles (kind 30023) from the YATA
  * community. The card is the ARTICLE (cover, title, author, date, summary);
  * clicking it opens a full-width in-panel reader that renders the markdown
  * body — the same read experience as MyNostr's article reader, reimplemented

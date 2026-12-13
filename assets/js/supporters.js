@@ -1,4 +1,4 @@
-/* Supporters page — the people who power Local Bitcoiners, in two groups:
+/* Supporters page — the people who power YATA, in two groups:
  *
  *   1. Supporters — everyone who sent sats, as one wall (the OnlyBoosts
  *      community wall, ported, with its members-wall controls since
@@ -67,8 +67,8 @@ import { rangeControl, sortControl, rangeStartMs, rangeWindow } from '/assets/js
   // episode (they aren't in the RSS [guests:] roster, so we add them by hand).
   // Also ranked on the Supporters wall by what they've boosted.
   var CO_HOSTS = [
-    { npub: 'YATA_HOST1_NPUB', label: 'Reed' },
-    { npub: 'YATA_HOST2_NPUB', label: 'Rev Hodl' },
+    { npub: 'YATA_HOST1_NPUB', label: 'YATA_HOST1_NAME' },
+    { npub: 'YATA_HOST2_NPUB', label: 'YATA_HOST2_NAME' },
   ];
   var CO_HOST_SET = Object.create(null);
   CO_HOSTS.forEach(function (c) { CO_HOST_SET[c.npub] = true; });
