@@ -49,15 +49,8 @@
   // sats at the time of the bill. Split 50/50 between Reed and Rev:
   // each host's bucket eats their half before any "profit" appears.
   // Add a new entry each month after the bill clears.
+  // YATA (2026-12-13): no bills entered yet; LB's Fountain/Riverside rows removed.
   var COSTS = [
-    { ms: Date.parse('2026-02-02T00:00:00Z'), dollars: 25, sats: 32000 }, // Fountain only (Riverside started Mar)
-    { ms: Date.parse('2026-03-02T00:00:00Z'), dollars: 49, sats: 73359 }, // Fountain 37428 + Riverside 35931
-    { ms: Date.parse('2026-04-02T00:00:00Z'), dollars: 49, sats: 73359 }, // Fountain 37428 + Riverside 35931
-    { ms: Date.parse('2026-05-02T00:00:00Z'), dollars: 49, sats: 62500 }, // Fountain 31888 + Riverside 30612
-    { ms: Date.parse('2026-06-01T00:00:00Z'), dollars: 49, sats: 62500 }, // Fountain 31888 + Riverside 30612
-    { ms: Date.parse('2026-07-01T00:00:00Z'), dollars: 49, sats: 74700 }, // Fountain 38112 + Riverside 36588
-    { ms: Date.parse('2026-08-01T00:00:00Z'), dollars: 49, sats: 74700 }, // same as July (Reed, 2026-08-29)
-    { ms: Date.parse('2026-09-01T00:00:00Z'), dollars: 49, sats: 74700 }, // same as July (Reed, 2026-08-29)
   ];
 
   // Ep 015 was donated in full to the Samourai Wallet devs: the guest set his
@@ -65,7 +58,8 @@
   // host shares (plus the V4V-budget/aquafox leg, with Reed covering the
   // Fountain leg manually) to the same cause. So 100% of Ep 015's sats route to
   // a dedicated "Samourai Devs" split bucket rather than the usual recipients.
-  var SAMOURAI_EP = 15;
+  // LB's Ep 15 fundraiser; YATA has none, so no episode matches.
+  var SAMOURAI_EP = null;
 
   var canvas = document.querySelector('[data-stats-dist]');
   var subEl = document.querySelector('[data-stats-sub]');

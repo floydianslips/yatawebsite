@@ -705,27 +705,16 @@ ERA3_CUTOFF = "2026-04-20T20:23:25Z"
 # case-sensitive but every wallet treats it as insensitive; a stray
 # uppercase in RSS shouldn't misroute a bucket).
 BUCKET_BY_ADDRESS = {
-    "YATA_HOST1_LN_ADDRESS":              "reed_sats",
-    "YATA_HOST2_LN_ADDRESS":         "rev_sats",
-    "YATA_LEGACY_V4V_LN_ADDRESS":          "aquafox_sats",
+    # YATA (2026-12-13): one Lightning address for the show and its host leg,
+    # bucketed to the first host column (reed_sats keeps its LB name so the
+    # sats.csv schema and the stats page are unchanged; the page labels it
+    # Permanerd). Keep in step with OUR_VALUE_ADDRESSES in
+    # bots/shared/boost_formatter.py and META_PUBLISH_ALLOWLIST in
+    # login-widget/src/lib/recipientOverrides.js: an address missing here
+    # doesn't error, it silently pays out as a guest. The feed's boostr node
+    # leg (1%) is not listed, so it buckets as a guest.
+    "yatapermanerd@getalby.com":     "reed_sats",
     "boostbot@fountain.fm":          "fountain_sats",
-    "YATA_SHOW_LN_ADDRESS":   "reed_sats",   # legacy node lud16 (era-3 RSS history)
-    # Self-hosted lnbits address (see bots/shared/lnbits_source.py). The feed
-    # carried it on Ep001/Ep020 from 2026-07 until the VoidWallet outage sent
-    # the value blocks back to YATA_HOST1_LN_ADDRESS; either address can be live in
-    # a <podcast:value> block, so both must bucket to Reed. Keep this set in
-    # step with OUR_VALUE_ADDRESSES in bots/shared/boost_formatter.py and
-    # META_PUBLISH_ALLOWLIST in login-widget/src/lib/recipientOverrides.js —
-    # an address missing here doesn't error, it silently pays out as a guest.
-    "YATA_HOST1_ALT_LN_ADDRESS":      "reed_sats",
-    # The show's V4V wallet since 2026-09 (lb-v82): an Alby Hub sub-wallet on
-    # our own node (appId 57), replacing aquafox30 in the channel block and in
-    # the item blocks that carry no guest. Same column — it is the same budget
-    # — and the aquafox30 entry above stays for every row recorded before the
-    # swap. The wallet is deliberately NOT in OUR_VALUE_ADDRESSES or the
-    # ingest allowlist (feeds.LB): its leg is the SECOND settlement of a boost
-    # we already ingest through the host leg. See feeds.py.
-    "YATA_V4V_LN_ADDRESS":            "aquafox_sats",
 }
 
 # Per-host substitutions applied to RSS-derived splits before bucket
@@ -748,11 +737,8 @@ WEBSITE_RECIPIENT_OVERRIDES = {}
 # table on the UNPADDED INTEGER (15) because that's the shape `episode.number`
 # arrives in from functions/_middleware.js. The two conventions are deliberate;
 # don't "fix" either one to match the other.
-EPISODE_RECIPIENT_OVERRIDES = {
-    "015": {
-        "boostbot@fountain.fm": "billandkeonne@getalby.com",
-    },
-}
+# Empty for YATA (2026-12-13), in step with the widget's empty map.
+EPISODE_RECIPIENT_OVERRIDES = {}
 
 
 def _recipient_overrides(episode_num):

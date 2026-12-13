@@ -29,7 +29,10 @@ import donor_notes
 CREDENTIALS_FILE = Path.home() / ".config/nostr-bots/credentials.env"
 STATE_FILE       = Path(__file__).resolve().parent / "last_seen.txt"
 
-DRY_RUN = False
+# YATA (2026-12-13): ships in dry run. It prints each note and publishes nothing
+# (no notes, no board replies, no follow list) until Josh approves going live
+# and this is flipped to False.
+DRY_RUN = True
 
 # Should our standalone note CLAIM a boost nobody else published a Nostr note
 # for — i.e. carry the payment-evidence tags (t=boost / amount) that make a

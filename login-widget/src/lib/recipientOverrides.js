@@ -53,14 +53,8 @@ export const LNADDRESS_OVERRIDES = {}
  * the same window as the RSS split edit, or the site and the bot will
  * disagree about where a leg went.
  */
-export const EPISODE_LNADDRESS_OVERRIDES = {
-  15: {
-    'boostbot@fountain.fm': {
-      name: 'billandkeonne@getalby.com',
-      address: 'billandkeonne@getalby.com',
-    },
-  },
-}
+// Empty for YATA (2026-12-13): LB's Ep 15 fundraiser redirect is gone.
+export const EPISODE_LNADDRESS_OVERRIDES = {}
 
 /**
  * The override map in effect for one episode: the global map with that

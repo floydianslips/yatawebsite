@@ -288,7 +288,9 @@
 // lb-v112 (2026-12-13): the YATA feed (Podhome), Podcast Index id 7778954, feed guid and host names filled in.
 // lb-v113 (2026-12-13): YATA's one Lightning address (yatapermanerd@getalby.com) for the show split,
 //   donations, merch and the footer zap; the Feature leg is picked by flag, not address.
-const VERSION = 'lb-v113';
+// lb-v114 (2026-12-13): anonymous boosters are "A YATA Listener"; LB's Ep 15 redirect, bills and
+//   fundraiser bucket removed from the widget and the stats page.
+const VERSION = 'lb-v114';
 const STATIC_CACHE = `${VERSION}-static`;
 const HTML_CACHE = `${VERSION}-html`;
 const WIDGET_CACHE = `${VERSION}-widgets`;

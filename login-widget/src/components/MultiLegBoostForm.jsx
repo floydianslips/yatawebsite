@@ -47,7 +47,7 @@ import BoostProgressView from './BoostProgressView.jsx'
 
 const MIN_SATS = 100
 const MAX_SATS = 5_000_000
-export const DEFAULT_SENDER_NAME = 'A Local Bitcoiner'
+export const DEFAULT_SENDER_NAME = 'A YATA Listener'
 
 export default function MultiLegBoostForm({
   user,

@@ -244,7 +244,7 @@ export async function openFeatureBoost({ prefillMessage, feature }, onFail) {
 
 // The signed-in booster, for the immediate "Featured by …" credit a settle
 // listener paints before the log catches up. Null when signed out, which paints
-// the anonymous credit ("Featured by A Local Bitcoiner · just now") until the
+// the anonymous credit ("Featured by A YATA Listener · just now") until the
 // log lands with whatever name the booster actually typed.
 export function currentBooster() {
   try {

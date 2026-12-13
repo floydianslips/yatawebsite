@@ -939,7 +939,7 @@ export function buildShowSiteNoteTemplate({
   const title = rawTitle.length > MAX_TITLE_LEN
     ? rawTitle.slice(0, MAX_TITLE_LEN - 1) + '…'
     : rawTitle
-  const from = sanitizeShowSender(senderName) || 'A Local Bitcoiner'
+  const from = sanitizeShowSender(senderName) || 'A YATA Listener'
   const msg = String(message || '').replace(/[\u0000-\u0008\u000b-\u001f\u007f]+/g, ' ').trim().slice(0, SHOW_NOTE_MAX_MESSAGE)
   const epNum = episode?.number != null ? String(episode.number) : ''
   const episodeUrl = epNum ? `${SITE_URL}/ep${epNum.padStart(3, '0')}` : pageUrl

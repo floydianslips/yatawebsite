@@ -117,7 +117,11 @@ LB_WEBSITE_RE = LB.website_comment_re
 # Independent from `get_divisor()` (which tracks RSS-zap-split history) so
 # that future RSS-divisor changes don't accidentally shift website show
 # boost displays.
-WEBSITE_SHOW_DIVISOR = 0.33
+# YATA (2026-12-13): the site's show split is Permanerd 66 + V4V 34 on ONE
+# address, merged by the widget into a single 100% leg, so a plain show boost
+# lands whole. A Feature boost lands 66% but always carries amount_total and a
+# receipt, so this fallback only serves a plain show boost with neither.
+WEBSITE_SHOW_DIVISOR = 1.0
 
 # LB show identity used for show-level website boosts. The id matches the
 # Fountain show URL used elsewhere in the bots; mirrored here so show-level
@@ -274,9 +278,8 @@ def get_divisor(settled_at):
 # because the feed and the node have not always agreed on which one is live,
 # and a boost is reconstructed against whichever the block actually names.
 OUR_VALUE_ADDRESSES = frozenset({
-    "YATA_HOST1_LN_ADDRESS",
-    "YATA_HOST1_ALT_LN_ADDRESS",
-    "YATA_SHOW_LN_ADDRESS",
+    # YATA has one Lightning address for the show and its host leg (2026-12-13).
+    "yatapermanerd@getalby.com",
 })
 
 # Below this, a back-calculated total is dominated by sat-granularity rounding
@@ -849,7 +852,7 @@ def _receipt_share_info(receipts):
 
     `sender_name` (added with the ob-boost-flow site-signed notes, 2026-08-24)
     is the donor's typed display name, ≤40 chars — the widget stamps
-    "A Local Bitcoiner" when left blank and an empty tag when `sender` carries
+    "A YATA Listener" when left blank and an empty tag when `sender` carries
     an npub, so a non-empty value is exactly what the site's own note displays.
 
     Retries emit one receipt per round under the same boost_session; take the
@@ -1639,7 +1642,7 @@ def _classify_website(tx, ep_num_padded, payment_hash, settled_at, our_msats, ca
               f"attributed to receipt's claimed sender {r_sender[:20]}...")
 
     # Display name for boosts with no npub, from the receipt's sender_name tag
-    # ("A Local Bitcoiner" when the donor typed nothing). Gated on no npub to
+    # ("A YATA Listener" when the donor typed nothing). Gated on no npub to
     # keep the sats.csv convention that sender_npub and sender_name are
     # mutually exclusive; _sender_display prefers the npub anyway. Receipts
     # predating the tag leave this None → _sender_display's "Anon" fallback.

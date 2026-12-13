@@ -594,7 +594,7 @@ const PENDING_PROMOTE_TTL = 10 * 60 * 1000
 // columns mutually exclusive (bots/shared/boost_formatter.py). Rows written
 // before the sender_name tag existed carry neither, so they fall back to the
 // literal and read exactly like a fresh anonymous boost.
-export const ANON_BOOSTER_NAME = 'A Local Bitcoiner'
+export const ANON_BOOSTER_NAME = 'A YATA Listener'
 
 export function anonBoosterName(senderName) {
   const s = typeof senderName === 'string' ? senderName.trim() : ''
