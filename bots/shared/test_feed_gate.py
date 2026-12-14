@@ -233,8 +233,8 @@ def test_registry():
     check("no two of our shows share an ingest wallet",
           sum(len(f.ingest_app_ids) for f in ours)
           == len(set().union(*(f.ingest_app_ids for f in ours))))
-    check("the host leg wallet (4) and direct keysends (None) are LB ingest wallets",
-          {4, None} <= lb.ingest_app_ids)
+    check("the yatapermanerd sub-wallet (35) and direct keysends (None) are the ingest wallets",
+          {35, None} <= lb.ingest_app_ids)
     check("the lb_v4v sub-wallet (57) is NOT an ingest wallet",
           57 not in lb.ingest_app_ids)
 
@@ -280,7 +280,7 @@ def test_wallet_gate():
               and rec.get("feed") == "localbitcoiners" and rec.get("our_sats") == 10_000)
         check("the unrouted record has exactly the documented columns",
               set(rec) == set(bf.UNROUTED_COLUMNS))
-        info = bf.classify_lb_tx(dict(LB_KEYSEND, appId=4), cache)
+        info = bf.classify_lb_tx(dict(LB_KEYSEND, appId=35), cache)
         check("the same boost in the host wallet is classified",
               info is not None and info["source"] == "keysend" and info["total_sats"] == 10_000)
         check("a direct keysend (no appId at all) is classified",
@@ -310,7 +310,7 @@ def test_unrouted_records():
     bf.requests.get = _no_network
     try:
         cache = _offline_cache()
-        cr = dict(LB_KEYSEND, appId=4, paymentHash="ef" * 32)
+        cr = dict(LB_KEYSEND, appId=35, paymentHash="ef" * 32)
         cr["boostagram"] = dict(LB_KEYSEND["boostagram"], podcast="Chad and Reeds Podcast",
                                 feedId="0", url="https://serve.podhome.fm/rss/7c6f7875-2b73-491e-b32c-e2c8d6e91d53")
         check("a Chad and Reeds keysend in our wallet is still dropped by the feed gate",
@@ -320,7 +320,7 @@ def test_unrouted_records():
               rec.get("path") == "keysend" and rec.get("feed") == "chad-and-reeds"
               and rec.get("feed_title") == "Chad and Reeds Podcast")
 
-        bare = {"type": "incoming", "state": "settled", "appId": 4, "amount": 5_000_000,
+        bare = {"type": "incoming", "state": "settled", "appId": 35, "amount": 5_000_000,
                 "description": "rss::payment::boost", "paymentHash": "01" * 32,
                 "settledAt": "2026-09-11T21:00:00Z"}
         check("a BOLT11 boost with no boost page URL is dropped, not published empty",
@@ -338,7 +338,7 @@ def test_unrouted_records():
                 return _Resp('<a href="https://fountain.fm/show/IFLdE3GAAG8B4knvF48F">show</a>')
             raise OSError("unreachable")
         bf.requests.get = fountain_page
-        cr_fountain = {"type": "incoming", "state": "settled", "appId": 4, "amount": 33000,
+        cr_fountain = {"type": "incoming", "state": "settled", "appId": 35, "amount": 33000,
                        "description": "rss::payment::boost https://fountain.fm/episode/G8YZMq5ImH5H98L3BMuy hi",
                        "paymentHash": "45" * 32, "settledAt": "2026-09-13T23:12:58Z"}
         check("a Chad and Reeds boost arriving through Fountain is dropped",
@@ -370,7 +370,7 @@ def test_boost_session():
                      ["item_guid", "guid-028"], ["episode_title", "Ep. 028"]],
         }
         cache["kind_30078_by_d"]["sess-1"] = []
-        tx = {"type": "incoming", "state": "settled", "appId": 4, "amount": 330000,
+        tx = {"type": "incoming", "state": "settled", "appId": 35, "amount": 330000,
               "description": "YATAEp028", "paymentHash": ph,
               "settledAt": "2026-09-11T21:00:00Z"}
         info = bf.classify_lb_tx(tx, cache)

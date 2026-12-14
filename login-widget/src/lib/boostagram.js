@@ -41,7 +41,7 @@ export const RECIPIENT_LUD16 = 'yatapermanerd@getalby.com'
 // at module load; the hex pubkey populates the kind 1 `p` tag and the
 // raw npub goes into the `nostr:` mention so followers can click through
 // to the show's profile.
-export const RECIPIENT_NPUB = 'YATA_SHOW_NPUB'
+export const RECIPIENT_NPUB = 'npub17c3n7erer9l3v8s5jxzenylc9cy6fnpcr4mncayg3cfr5hrch3wq74hu73'
 export const RECIPIENT_PUBKEY_HEX = (() => {
   try {
     const d = nip19.decode(RECIPIENT_NPUB)

@@ -1,10 +1,10 @@
 {
   "names": {
-    "_": "YATA_SHOW_PUBKEY_HEX",
-    "yata": "YATA_SHOW_PUBKEY_HEX"
+    "_": "f6233f6479197f161e1491859993f82e09a4cc381d773c74888e123a5c78bc5c",
+    "yata": "f6233f6479197f161e1491859993f82e09a4cc381d773c74888e123a5c78bc5c"
   },
   "relays": {
-    "YATA_SHOW_PUBKEY_HEX": [
+    "f6233f6479197f161e1491859993f82e09a4cc381d773c74888e123a5c78bc5c": [
       "wss://relay.fountain.fm",
       "wss://relay.ditto.pub",
       "wss://nos.lol",

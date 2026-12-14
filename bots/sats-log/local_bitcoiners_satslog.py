@@ -113,7 +113,7 @@ MEETUPS_CSV      = REPO_ROOT / "data" / "meetups.csv"
 MEETUPS_JSON     = REPO_ROOT / "data" / "meetups.json"
 
 # YATA Nostr identity — used to query zap receipts addressed to us.
-LB_NPUB = "YATA_SHOW_NPUB"
+LB_NPUB = "npub17c3n7erer9l3v8s5jxzenylc9cy6fnpcr4mncayg3cfr5hrch3wq74hu73"
 LB_HEX  = npub_to_hex(LB_NPUB)
 # npub_to_hex returns None rather than raising, so a typo here would silently
 # zero out every zap query instead of failing. This one's a constant: fail loud.

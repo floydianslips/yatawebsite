@@ -100,7 +100,7 @@ import { rangeControl, sortControl, rangeStartMs, rangeWindow } from '/assets/js
   // The show publishes one pack per category (bots/follow-packs); each
   // category's "Follow Pack" button links to it so people can one-click
   // follow everyone in that category. Owner = the show account.
-  var SHOW_PUBKEY_HEX = 'YATA_SHOW_PUBKEY_HEX';
+  var SHOW_PUBKEY_HEX = 'f6233f6479197f161e1491859993f82e09a4cc381d773c74888e123a5c78bc5c';
   var GUESTS_PACK = 'lb-supporters-guests';
   // Everyone on the wall — links off the "Supporters" heading.
   var ALL_PACK = 'lb-supporters-all';

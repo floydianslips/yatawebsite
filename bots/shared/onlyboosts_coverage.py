@@ -51,7 +51,7 @@ LB_FEED_GUID = "cb8c973f-ed99-4658-b0d8-51524529a31d"
 # The show account. Our own claimed notes are indexed under this pubkey, so they
 # have to be excluded from "did somebody ELSE publish this boost" — otherwise a
 # re-fetch of an already-claimed boost would look like a donor note.
-SHOW_PUBKEY_HEX = "YATA_SHOW_PUBKEY_HEX"
+SHOW_PUBKEY_HEX = "f6233f6479197f161e1491859993f82e09a4cc381d773c74888e123a5c78bc5c"
 
 # How far a donor's note may sit from the node's settledAt and still be the same
 # boost. Generous on purpose: the donor's client stamps created_at when it signs

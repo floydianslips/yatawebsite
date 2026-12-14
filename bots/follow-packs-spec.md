@@ -20,8 +20,8 @@ same `d` tag and a newer `created_at` just refreshes it.
 
 Publish from the show's public account:
 
-- npub: `YATA_SHOW_NPUB`
-- hex:  `YATA_SHOW_PUBKEY_HEX`
+- npub: `npub17c3n7erer9l3v8s5jxzenylc9cy6fnpcr4mncayg3cfr5hrch3wq74hu73`
+- hex:  `f6233f6479197f161e1491859993f82e09a4cc381d773c74888e123a5c78bc5c`
 
 ⚠️ **Confirm the bots can sign as this account.** If the boost-publisher
 signs with a different key, either publish the packs from that key
@@ -123,7 +123,7 @@ Publish to the show's write relays + the usual fallback set
 Each category's "Follow Pack" button links to:
 
 ```
-https://following.space/d/<slug>?p=YATA_SHOW_PUBKEY_HEX
+https://following.space/d/<slug>?p=f6233f6479197f161e1491859993f82e09a4cc381d773c74888e123a5c78bc5c
 ```
 
 e.g. Show Guests → `https://following.space/d/lb-supporters-guests?p=c330881e…2645 92`

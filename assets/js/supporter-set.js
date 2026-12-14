@@ -16,7 +16,7 @@ import { SimplePool, verifyEvent } from '/assets/widgets/nostr-tools.js'
 
 // The show account that owns the supporter follow packs (hex of the show
 // npub — same constant supporters.js / bots/follow-packs use).
-export const SHOW_PUBKEY_HEX = 'YATA_SHOW_PUBKEY_HEX'
+export const SHOW_PUBKEY_HEX = 'f6233f6479197f161e1491859993f82e09a4cc381d773c74888e123a5c78bc5c'
 
 const KIND_FOLLOW_PACK = 39089
 const KIND_RELAY_LIST = 10002

@@ -54,7 +54,7 @@ DONATION_EVENTS_FILE = _BOTS_ROOT / "localbitcoiners-publisher/donation_events.j
 # source (YATAEpNNN, rss::payment::*, keysend), is treated as a
 # candidate lb_donation and confirmed via kind 30078 lookup. Deployment-
 # specific — change here if the LB Alby Hub gets a new wallet connection.
-LB_DONATION_APP_IDS = {28}
+LB_DONATION_APP_IDS = {35}   # YATA: the yatapermanerd sub-wallet (2026-12-13)
 
 # Shared map of zero-padded episode_number → Fountain page id (the id used
 # in fountain.fm/episode/{id} URLs). Populated organically whenever any LB bot
@@ -255,7 +255,7 @@ def record_reply_event(events, payment_hash, reply_id):
         return
     rec["reply_id"] = reply_id
 
-FOUNTAIN_VIEWER = "YATA_SHOW_PUBKEY_HEX"
+FOUNTAIN_VIEWER = "f6233f6479197f161e1491859993f82e09a4cc381d773c74888e123a5c78bc5c"
 RSS_FEED        = LB.feed_url
 SPLIT_CUTOFF_V2 = "2026-03-29T13:10:00Z"   # 98% → 49%
 SPLIT_CUTOFF_V3 = "2026-04-20T20:23:25Z"   # 49% → 33%

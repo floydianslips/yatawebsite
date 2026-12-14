@@ -112,18 +112,13 @@ LB = Feed(
         "youarethealgo.com",
     ),
     website_comment_prefix="YATA",
-    # Alby Hub wallets whose incoming payments are YATA's:
-    #   4     the Alby account behind YATA_HOST1_LN_ADDRESS — every boost shape
-    #         since 2026-04-20 (the live host leg of the value split)
-    #   28    YATA_SHOW_LN_ADDRESS, the era-2 address (Feb–Apr 2026);
-    #         also LB_DONATION_APP_IDS in boost_formatter
+    # Alby Hub wallets whose incoming payments are YATA's (Josh's self-hosted
+    # Hub, 2026-12-13):
+    #   35    the sub-wallet behind yatapermanerd@getalby.com, the show's one
+    #         address: every website leg, app boost and donation lands here
     #   None  a keysend that reached the node directly, with no app attached
-    #         (every direct keysend since 2026-05 arrives this way — the feed
-    #         gate on its boostagram is the only thing that places it)
-    # NOT here, on purpose: 57, the YATA_V4V_LN_ADDRESS sub-wallet that took
-    # over the show's V4V leg from aquafox30 in 2026-09. It receives the SAME
-    # boost's second leg; ingesting it would double every row and note.
-    ingest_app_ids=frozenset({4, 28, None}),
+    #         (the feed gate on its boostagram is the only thing that places it)
+    ingest_app_ids=frozenset({35, None}),
     ours=True,
 )
 

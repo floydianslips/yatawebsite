@@ -1,4 +1,4 @@
-const UPSTREAM_URL = "https://YATA_DATA_HOST/meetups.json";
+const UPSTREAM_URL = "https://data.youarethealgo.com/meetups.json";
 
 // Bound the upstream fetch: 10s wall-clock, 2 MB body cap. Same rationale
 // as community-articles.js — an unbounded fetch could pin the Pages Function's

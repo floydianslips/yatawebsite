@@ -50,8 +50,8 @@ RSS_FEED         = LB.feed_url  # the registry's (bots/shared/feeds.py)
 # (NSEC_LOCAL_BITCOINERS → this hex); the website's ?p= link uses the hex, so
 # the pack owner and the link MUST match. Asserted against the signing key at
 # runtime before anything publishes.
-SHOW_NPUB  = "YATA_SHOW_NPUB"
-SHOW_HEX   = "YATA_SHOW_PUBKEY_HEX"
+SHOW_NPUB  = "npub17c3n7erer9l3v8s5jxzenylc9cy6fnpcr4mncayg3cfr5hrch3wq74hu73"
+SHOW_HEX   = "f6233f6479197f161e1491859993f82e09a4cc381d773c74888e123a5c78bc5c"
 PACK_IMAGE = "https://youarethealgo.com/assets/yata-logo.png"
 
 # Hosts (Reed + Rev) are NO LONGER excluded from the booster tiers — they rank
