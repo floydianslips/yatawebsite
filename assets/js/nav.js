@@ -142,4 +142,45 @@
     if (document.visibilityState === 'visible') updateNavCart()
   })
   updateNavCart()
+
+  // ── Light / dark toggle ───────────────────────────────────────────────
+  // The THEME boot script in <head> (scripts/sync-partials.js) has already
+  // set <html data-theme> before paint. Until the visitor clicks, the site
+  // follows the OS setting live; a click saves an explicit choice in
+  // localStorage 'yata-theme'. Styles: /assets/css/dark.css.
+  var THEME_KEY = 'yata-theme'
+  var THEME_COLOR = { light: '#3a3125', dark: '#120e0a' }
+  var root = document.documentElement
+  var mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null
+  function savedTheme() {
+    try { var t = localStorage.getItem(THEME_KEY); return t === 'light' || t === 'dark' ? t : null } catch (e) { return null }
+  }
+  function applyTheme(t) {
+    root.setAttribute('data-theme', t)
+    var meta = document.querySelector('meta[name="theme-color"]')
+    if (meta) meta.setAttribute('content', THEME_COLOR[t])
+    var label = t === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'
+    var btns = document.querySelectorAll('.nav-theme-toggle')
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].setAttribute('aria-label', label)
+      btns[i].setAttribute('title', label)
+    }
+  }
+  applyTheme(savedTheme() || (mq && mq.matches ? 'dark' : 'light'))
+  document.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest && e.target.closest('.nav-theme-toggle')
+    if (!b) return
+    var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'
+    try { localStorage.setItem(THEME_KEY, next) } catch (err) {}
+    applyTheme(next)
+  })
+  if (mq) {
+    var onOsChange = function (ev) { if (!savedTheme()) applyTheme(ev.matches ? 'dark' : 'light') }
+    if (mq.addEventListener) mq.addEventListener('change', onOsChange)
+    else if (mq.addListener) mq.addListener(onOsChange)
+  }
+  // Another tab flipped it.
+  window.addEventListener('storage', function (e) {
+    if (e.key === THEME_KEY) applyTheme(savedTheme() || (mq && mq.matches ? 'dark' : 'light'))
+  })
 })()

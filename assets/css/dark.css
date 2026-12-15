@@ -1,0 +1,137 @@
+/* YATA — dark mode.
+ *
+ * Linked LAST in every page's <head> (scripts/sync-partials.js ensures it),
+ * right after the THEME boot script that sets <html data-theme="light|dark">
+ * before first paint: a saved choice (localStorage 'yata-theme') wins, else
+ * the OS prefers-color-scheme. The nav's sun/moon button (nav.js) flips it.
+ *
+ * How it works: the site is almost entirely token-driven, so dark mode is a
+ * re-map of the same tokens rather than a second stylesheet.
+ * `:root[data-theme="dark"]` (0,2,0) outranks every page's inline `:root`
+ * block and the :root blocks in episode.css / feed-page.css / feeds.css /
+ * theme.css, whatever the link order.
+ *
+ * - --cream / --cream-d / --white (page, panels, cards) go dark;
+ *   --text / --muted / --navy (ink, headings) go light. Because the pairs
+ *   flip together, `background: var(--navy); color: var(--cream)` buttons,
+ *   tooltips and toasts simply invert.
+ * - The dark BANDS (nav, hero, page headers, footer, #links) must stay dark
+ *   with light text, so inside them the tokens are re-scoped back to the
+ *   light-mode values over a deeper band colour (see "Bands" below).
+ * - Brand orange is unchanged; link greens are lifted for contrast.
+ * - The login/boost widget reads theme.css tokens: they are re-mapped here
+ *   too, so its modals go dark. theme.css and the widget's var() fallbacks
+ *   are untouched (test-boost-modal-render.mjs still holds).
+ *
+ * Hard-coded colours (gold "Feature" pills, skeleton shimmer, a few
+ * literal whites) are patched at the bottom.
+ */
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --cream:   #1d1812;   /* page */
+  --cream-d: #282119;   /* sunk panels, chips */
+  --white:   #2a231b;   /* cards */
+  --navy:    #eadfc6;   /* headings / strong ink; inverted buttons */
+  --navy-l:  #d6c7a6;
+  --text:    #e8dec8;
+  --muted:   #b3a383;
+  --border:  #4b3f2f;
+  --green:   #86a65a;
+  --green-d: #a9c67e;   /* links */
+  --orange:  #f7931a;
+  --orange-d:#f2a64a;
+
+  /* feeds.css accents: lighter so text in them reads on dark; tints dark. */
+  --podcasts-accent: #95b56a;  --podcasts-accent-d: #b0cc88;  --podcasts-tint: #262c1c;
+  --market-accent:   #f0a03c;  --market-accent-d:   #f5b766;  --market-tint:   #33261a;
+  --events-accent:   #6fb2d2;  --events-accent-d:   #93c7e0;  --events-tint:   #1a2a31;
+  --articles-accent: #b597e0;  --articles-accent-d: #c9b2ea;  --articles-tint: #2a2236;
+  --bg:      #282119;
+
+  /* theme.css (login/boost widget) */
+  --brand-d:   #f2a64a;
+  --ink:       #e8dec8;
+  --surface:   #2a231b;
+  --modal-bg:    #231d16;
+  --modal-line:  #4b3f2f;
+  --modal-field: #1a150f;
+  --modal-inset: #2d251c;
+  --ok:     #6fbf7a;
+  --warn:   #d9b44a;
+  --danger: #f0776c;
+  --scrim:  rgba(0, 0, 0, 0.7);
+}
+
+:root[data-theme="dark"] body { color-scheme: dark; }
+
+/* ── Bands: stay dark, keep light text ─────────────────────────────────── */
+:root[data-theme="dark"] :is(#top-nav, #site-footer, #hero, .page-header, #links) {
+  --navy:    #120e0a;
+  --navy-l:  #2a2219;
+  --cream:   #f5eedc;
+  --cream-d: #ede3c8;
+  --white:   #fffdf7;
+  --text:    #f5eedc;
+  --muted:   #c9b994;
+}
+/* The Explore dropdown lives in the nav band; give it a lifted surface. */
+:root[data-theme="dark"] .nav-explore-panel { background: #221b14; border-color: #3d3226; }
+:root[data-theme="dark"] #top-nav { box-shadow: 0 1px 0 #3a2f23, 0 2px 12px rgba(0,0,0,0.5); }
+:root[data-theme="dark"] #site-footer { border-top: 1px solid #3a2f23; }
+
+/* ── Images that are mostly cream/white: dim a touch so they don't glare ─ */
+:root[data-theme="dark"] main img:not([src$=".svg"]) { filter: brightness(0.92); }
+
+/* ── Hard-coded colours ────────────────────────────────────────────────── */
+/* Gold "Feature an …" pills (home-rails.css) */
+:root[data-theme="dark"] .rail-feature { background: #2e2410; color: #f0c25a; }
+:root[data-theme="dark"] .rail-feature:hover { background: #e0a92e; color: #1d1812; }
+:root[data-theme="dark"] .rail-feature-bolt { color: #1d1812; }
+:root[data-theme="dark"] .rail-feature:hover .rail-feature-bolt { background: #1d1812; color: #e0a92e; }
+
+/* Loading skeleton shimmer */
+:root[data-theme="dark"] .rail-list--skeleton :is(.rt-media, .rt-title, .rt-sub) {
+  background-image: linear-gradient(90deg, var(--cream-d) 25%, #342b21 50%, var(--cream-d) 75%);
+}
+
+/* Form fields the browser would otherwise paint white */
+:root[data-theme="dark"] :is(input, select, textarea):not([type="checkbox"]):not([type="radio"]):not([type="range"]) {
+  background-color: var(--cream-d);
+  color: var(--text);
+  border-color: var(--border);
+}
+
+/* ── The toggle itself (markup in partials/nav.html) ───────────────────── */
+.nav-theme-toggle {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 7px;
+  border: 1px solid rgba(255,255,255,0.18);
+  background: transparent;
+  color: var(--cream-d);
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+.nav-theme-toggle:hover,
+.nav-theme-toggle:focus-visible {
+  background: rgba(94,125,58,0.18);
+  color: #a9c67e;
+  border-color: var(--green);
+}
+.nav-theme-toggle svg { width: 18px; height: 18px; display: block; }
+.nav-theme-toggle .icon-sun { display: none; }
+:root[data-theme="dark"] .nav-theme-toggle .icon-sun { display: block; }
+:root[data-theme="dark"] .nav-theme-toggle .icon-moon { display: none; }
+/* Phones: the toggle costs ~40px in a bar that was already full, so the
+   Explore trigger drops to its ☰ glyph to keep Log in on the first row. */
+@media (max-width: 420px) {
+  .nav-theme-toggle { width: 32px; height: 32px; }
+  .nav-explore-text { display: none; }
+}

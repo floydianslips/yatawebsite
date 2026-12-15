@@ -291,7 +291,9 @@
 // lb-v114 (2026-12-13): anonymous boosters are "A YATA Listener"; LB's Ep 15 redirect, bills and
 //   fundraiser bucket removed from the widget and the stats page.
 // lb-v115 (2026-12-13): the YATA show's npub filled in (site, NIP-05, widget, bots).
-const VERSION = 'lb-v118';
+// lb-v119 (2026-12-15): dark mode: assets/css/dark.css, the nav's sun/moon toggle (nav.js) and
+//   a THEME boot script in every page's <head>; follows prefers-color-scheme until toggled.
+const VERSION = 'lb-v119';
 const STATIC_CACHE = `${VERSION}-static`;
 const HTML_CACHE = `${VERSION}-html`;
 const WIDGET_CACHE = `${VERSION}-widgets`;
@@ -318,6 +320,7 @@ const PRECACHE_URLS = [
   '/assets/yata-banner.png',
   '/assets/css/nav.css',
   '/assets/css/theme.css',
+  '/assets/css/dark.css',
   '/assets/css/footer.css',
   '/assets/css/episode.css',
   '/assets/css/boosts-thread.css',

@@ -90,6 +90,23 @@ runner (`payAllLegs.js`) restates the keysend leg rather than importing it:
   asked when it returns null. `leg.recipient.address` stays as published.
   `test-keysend-upgrade.mjs` scans the call sites.
 
+## Dark mode (lb-v119, 2026-12-15)
+
+- `<html data-theme="light|dark">` is set before paint by the THEME block that
+  `scripts/sync-partials.js` keeps last in every page's `<head>` (boot script +
+  `/assets/css/dark.css`). The /ep### and 404 templates in
+  `functions/_middleware.js` carry a hand-copied block; update them with it.
+- Saved choice is localStorage `yata-theme`; with none, the site follows
+  `prefers-color-scheme` live. The sun/moon button is in `partials/nav.html`,
+  its logic at the end of `assets/js/nav.js` (also swaps `theme-color`).
+- `dark.css` only re-maps tokens under `:root[data-theme="dark"]` (outranks
+  every `:root` block). Surfaces go dark, ink goes light, so navy-on-cream
+  pairs invert. The dark bands (`#top-nav`, `#hero`, `.page-header`,
+  `#site-footer`, `#links`) re-scope the light values so they stay dark. A new
+  hard-coded colour needs a dark override at the bottom of `dark.css`.
+- It re-maps the widget tokens too but never touches `theme.css` or the
+  widget's `var()` fallbacks, so the mirror test is unaffected.
+
 ## The homepage is rails, the feeds are pages (rails-homepage, lb-v95; headings and Top Episodes lb-v100)
 
 Since 2026-11-07 (Reed, after the OnlyBoosts homepage's feedback: "nobody
