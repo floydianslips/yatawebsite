@@ -29,6 +29,7 @@
 
 import { SimplePool, nip19, nip59, getEventHash } from '/assets/widgets/nostr-tools.js'
 import { ready as obReady, hasBoosterPage, boosterUrl } from '/assets/js/onlyboosts.js'
+import { invoiceAmountProblem } from '/assets/js/bolt11-amount.js'
 
 // ── Constants ────────────────────────────────────────────────────────
 const MERCHANT_NPUB = 'npub17c3n7erer9l3v8s5jxzenylc9cy6fnpcr4mncayg3cfr5hrch3wq74hu73'
@@ -1637,6 +1638,10 @@ async function fetchInvoice(lud16, amountSats, comment) {
   }
   const res = await fetchLnurlJson(cb.toString(), 'Invoice request')
   if (!res.pr || !isBolt11(res.pr)) throw new Error('Seller wallet did not return a valid invoice.')
+  // The order's total, or nothing: the seller's endpoint chooses the invoice,
+  // and the wallet pays whatever it says (bolt11-amount.js).
+  const amountProblem = invoiceAmountProblem(res.pr, amountMsat)
+  if (amountProblem) throw new Error(amountProblem)
   // LUD-21 verify URL, when the endpoint provides one. Kept so the pay
   // step can confirm settlement out-of-band after an ambiguous NWC
   // attempt — the difference between a safe retry and a double-charge.
