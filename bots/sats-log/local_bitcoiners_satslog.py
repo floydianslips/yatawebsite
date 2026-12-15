@@ -158,7 +158,16 @@ MEETUP_COLUMNS = [
 FETCH_START = "2026-02-02T05:00:00Z"
 
 DRY_RUN  = False  # classify everything but don't write CSV / state / push
-AUTOPUSH = True   # git pull/add/commit/push at end of a real run
+AUTOPUSH = False  # git pull/add/commit/push at end of a real run. Off for YATA
+                  # (2026-12-15): the VPS clone has a read-only deploy key; the
+                  # JSON goes out through PUSH_TO_VPS to /srv/yata-data instead.
+
+# `--extra-wallet N` (repeatable, one run only): also read Hub wallet N, e.g.
+# wallet 3 (Permanerd's getalby.com address), which holds YATA boosts from
+# before the sub-wallet, without connecting it for good (feeds.py,
+# EXTRA_INGEST_APP_IDS). Without the flag nothing changes.
+EXTRA_WALLETS = {int(sys.argv[i + 1]) for i, a in enumerate(sys.argv[:-1])
+                 if a == "--extra-wallet"}
 
 # Deliver the website-facing JSON to the VPS (Caddy-served at relay.mynostr.app,
 # read by the site via /api/*) and back up the derived CSVs + zap-note cache
@@ -190,7 +199,7 @@ FIRESTORE_URL     = (
     f"https://firestore.googleapis.com/v1/projects/{FIRESTORE_PROJECT}"
     f"/databases/(default)/documents:runQuery?key={FIRESTORE_API_KEY}"
 )
-LB_SHOW_FOUNTAIN_ID = "YATA_FOUNTAIN_SHOW_ID"  # entity._id for the LB show entity
+LB_SHOW_FOUNTAIN_ID = "nvzFSSD75uxqVmnchk6i"  # entity._id for the YATA show entity (feeds.py fountain_show_id)
 SUPPORTERS_QUERY_LIMIT = 5000  # large enough to dodge pagination at our scale
 
 # Column order is the contract for downstream consumers. Append new columns to
@@ -2462,6 +2471,10 @@ def main():
 
     if DRY_RUN:
         print("[dry-run] — will NOT write CSV / advance state / push\n")
+    if EXTRA_WALLETS:
+        import feeds
+        feeds.EXTRA_INGEST_APP_IDS.update(EXTRA_WALLETS)
+        print(f"[extra-wallet] also reading wallet(s) {sorted(EXTRA_WALLETS)} for this run only\n")
 
     # Load existing CSV. We keep the boost rows (per-tx, append-only by hash)
     # and discard any pre-existing stream rows (regenerated from Firestore
