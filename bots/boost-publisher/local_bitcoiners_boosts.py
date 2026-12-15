@@ -34,6 +34,23 @@ STATE_FILE       = Path(__file__).resolve().parent / "last_seen.txt"
 # and this is flipped to False.
 DRY_RUN = True
 
+# One-off history backfill (2026-12-15, Josh): `--backfill` re-reads the Hub's
+# whole history and posts each past boost ONLY as a reply under the boost
+# board, backdated to the boost's settledAt. No standalone notes (they would
+# flood the show's feed with months-old boosts, most already announced by
+# Fountain / OnlyBoosts at the time), no claim tags, and last_seen is left
+# alone so the regular 10-minute run carries on where it was. Every reply is
+# recorded in published_events, so the regular run never re-posts it. Obeys
+# DRY_RUN like everything else: with DRY_RUN on it only writes previews.
+BACKFILL = "--backfill" in sys.argv[1:]
+BACKFILL_CUTOFF = "1970-01-01T00:00:00Z"
+
+def _iso_to_epoch(iso):
+    try:
+        return int(datetime.fromisoformat(iso.replace("Z", "+00:00")).timestamp())
+    except Exception:
+        return None
+
 # Should our standalone note CLAIM a boost nobody else published a Nostr note
 # for — i.e. carry the payment-evidence tags (t=boost / amount) that make a
 # NIP-73 indexer count it? See onlyboosts_coverage for the whole design.
@@ -156,7 +173,7 @@ def claim_tags(decision, why, info, cache, donor_out=None):
 
 def main():
     config            = load_config(CREDENTIALS_FILE)
-    last_seen         = load_last_seen()
+    last_seen         = BACKFILL_CUTOFF if BACKFILL else load_last_seen()
     nsec              = config.get("NSEC_LOCAL_BITCOINERS")
     show_pubkey       = nsec_to_pubkey_hex(nsec) if nsec else None
     boost_board       = config.get("LOCAL_BITCOINERS_BOOST_BOARD")
@@ -165,6 +182,12 @@ def main():
     wall              = boost_wall.load_wall()
     wall_dirty        = False
 
+    if BACKFILL:
+        print("[backfill] reading the Hub's whole history; past boosts go out as "
+              "backdated boost-board replies only\n")
+        if not boost_board:
+            print("[backfill] LOCAL_BITCOINERS_BOOST_BOARD is empty — nothing to reply to")
+            return
     print(f"Polling Alby Hub... (last seen: {last_seen or 'none — processing all'})\n")
 
     try:
@@ -421,6 +444,11 @@ def main():
             else:
                 print(f"  [donor] indexed note {matched['record']['id'][:12]}... is not "
                       f"attributable as the donor's own ({matched.get('how')})")
+        if decision == "hold" and BACKFILL:
+            # A hold waits for the donor's own note to land; months later it
+            # either has or never will, and a board reply carries no claim tags.
+            print(f"  [backfill] hold ignored — {why}")
+            decision = "skip"
         if decision == "hold":
             ph = info.get("payment_hash", "")
             if CLAIM_BOOST_TAGS:
@@ -451,6 +479,40 @@ def main():
         if effective_dryrun and not DRY_RUN:
             print("  [website-dry-run gate active — this note will not publish]")
         print()
+
+        if BACKFILL:
+            created  = _iso_to_epoch(settled_at)
+            suffix   = payment_hash[:12] or None
+            print("  Building zap splits...")
+            zap_tags = build_zap_splits_for_note(note, nsec) if nsec else []
+            if not nsec:
+                print("  [warn] No NSEC_LOCAL_BITCOINERS in config — skipping publish")
+            elif effective_dryrun:
+                path, _ = write_dry_run_event(
+                    note, nsec, prefix="backfill-reply", extra_tags=zap_tags,
+                    reply_to_event_id=boost_board, suffix=suffix, created_at=created,
+                )
+                print(f"  [dry-run] backfill board reply dated {settled_at} → {path}")
+            else:
+                print(f"  Publishing backfill board reply dated {settled_at}...")
+                reply_ev = publish_to_nostr(note, nsec, reply_to_event_id=boost_board,
+                                            extra_tags=zap_tags, created_at=created,
+                                            return_event=True)
+                if reply_ev:
+                    # The reply is this boost's only note from us, so it is also
+                    # what the dedupe gate and topboosts point at.
+                    record_published_event(published_events, payment_hash,
+                                           site_signed_note_id or reply_ev["id"], settled_at,
+                                           boost_session=info.get("boost_session"))
+                    if donor:
+                        record_donor_note(published_events, payment_hash, donor["donor_note_id"],
+                                          donor["donor_match"], donor.get("donor_pubkey"))
+                    record_reply_event(published_events, payment_hash, reply_ev["id"])
+                    save_published_events(published_events)
+                    boost_wall.upsert(wall, boost_wall.build_record(
+                        reply_ev, info=info, standalone_id=site_signed_note_id, donor=donor or None))
+                    wall_dirty = True
+            continue
 
         if nsec and not effective_dryrun and site_signed_note_id:
             # The site-signed note IS this boost's standalone — same text,
@@ -567,7 +629,7 @@ def main():
     if boost_count == 0:
         print("No new boosts found.")
 
-    if newest_ts and newest_ts != last_seen:
+    if newest_ts and newest_ts != last_seen and not BACKFILL:
         save_last_seen(newest_ts)
         print(f"\nState updated → {newest_ts}")
 
