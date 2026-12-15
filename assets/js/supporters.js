@@ -55,8 +55,8 @@ import { rangeControl, sortControl, rangeStartMs, rangeWindow } from '/assets/js
   var RAIL_SIZE = 10;
   // The hosts never rank (stats.js HOST_NPUBS, the same two keys).
   var HOST_NPUBS = {
-    'YATA_HOST1_NPUB': true, // Reed
-    'YATA_HOST2_NPUB': true, // Rev Hodl
+    'npub1zqdpzty2mshxncqqxy2078qax6mlehsxmpx5095wtxw4tpepkr0s2ce6fj': true, // Permanerd
+    'npub1uzt238htjzpq39dxmltlx60vxym9fetk9czz6kddq6fhvkf4z3usy9qtrh': true, // Oshi
   };
   var IDS = HOME
     ? { root: 'community-root', loading: 'community-loading', error: 'community-error' }
@@ -67,9 +67,9 @@ import { rangeControl, sortControl, rangeStartMs, rangeWindow } from '/assets/js
   // episode (they aren't in the RSS [guests:] roster, so we add them by hand).
   // Also ranked on the Supporters wall by what they've boosted.
   var CO_HOSTS = [
-    { npub: 'YATA_HOST1_NPUB', label: 'Permanerd' },
-    { npub: 'YATA_HOST2_NPUB', label: 'Oshi' },
-  ];
+    { npub: 'npub1zqdpzty2mshxncqqxy2078qax6mlehsxmpx5095wtxw4tpepkr0s2ce6fj', label: 'Permanerd' },
+    { npub: 'npub1uzt238htjzpq39dxmltlx60vxym9fetk9czz6kddq6fhvkf4z3usy9qtrh', label: 'Oshi' },
+  ].filter(function (c) { return c.npub.indexOf('npub1') === 0; }); // skip a host whose npub isn't filled in yet
   var CO_HOST_SET = Object.create(null);
   CO_HOSTS.forEach(function (c) { CO_HOST_SET[c.npub] = true; });
 

@@ -293,7 +293,10 @@
 // lb-v115 (2026-12-13): the YATA show's npub filled in (site, NIP-05, widget, bots).
 // lb-v119 (2026-12-15): dark mode: assets/css/dark.css, the nav's sun/moon toggle (nav.js) and
 //   a THEME boot script in every page's <head>; follows prefers-color-scheme until toggled.
-const VERSION = 'lb-v119';
+// lb-v120 (2026-12-15): footer and subscribe links: dead placeholder links (Apple, Spotify, YouTube,
+//   Podcast Guru, Podverse, X, silent payment) removed; Fountain show, Podcast Index, contact email
+//   and both hosts' npubs filled in; Podverse link added; LB's Paynym removed; Episodes hero tagline no longer LB's.
+const VERSION = 'lb-v120';
 const STATIC_CACHE = `${VERSION}-static`;
 const HTML_CACHE = `${VERSION}-html`;
 const WIDGET_CACHE = `${VERSION}-widgets`;

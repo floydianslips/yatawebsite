@@ -28,8 +28,8 @@
   // Podcast hosts — excluded from the supporter leaderboard (we don't
   // rank ourselves). They appear in the ledger only under these npubs.
   var HOST_NPUBS = {
-    'YATA_HOST1_NPUB': true, // Reed
-    'YATA_HOST2_NPUB': true, // Rev Hodl
+    'npub1zqdpzty2mshxncqqxy2078qax6mlehsxmpx5095wtxw4tpepkr0s2ce6fj': true, // Permanerd
+    'npub1uzt238htjzpq39dxmltlx60vxym9fetk9czz6kddq6fhvkf4z3usy9qtrh': true, // Oshi
   };
 
   // Boosts settled before the boost bot's first kind-1 note were never

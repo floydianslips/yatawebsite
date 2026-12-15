@@ -46,8 +46,8 @@ const FETCH_TIMEOUT_MS = 10000
 
 // Co-host npubs (the same two supporters.js and stats.js exclude).
 export const HOST_NPUBS = new Set([
-  'YATA_HOST1_NPUB', // Reed
-  'YATA_HOST2_NPUB', // Rev Hodl
+  'npub1zqdpzty2mshxncqqxy2078qax6mlehsxmpx5095wtxw4tpepkr0s2ce6fj', // Permanerd
+  'npub1uzt238htjzpq39dxmltlx60vxym9fetk9czz6kddq6fhvkf4z3usy9qtrh', // Oshi
 ])
 
 /** The sender's npub for a ledger row or wall record, or null when it has none. */
