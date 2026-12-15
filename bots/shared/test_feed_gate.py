@@ -99,7 +99,7 @@ def test_unknown_host_feed():
         # A hypothetical new app paging a genuine LB boost: the show name is
         # on the page, so the boost is ours.
         "https://newapp.example/boost/1":
-            '<title>NewApp | Boost</title><h1>YATA</h1>',
+            '<title>NewApp | Boost</title><h1>YATA - You Are The Algorithm</h1>',
         # Identity by feed guid rather than by name.
         "https://newapp.example/boost/2":
             f'<meta name="podcast-guid" content="{bf.LB_FEED_GUID}">',
