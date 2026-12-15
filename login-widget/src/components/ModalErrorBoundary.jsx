@@ -56,7 +56,7 @@ export default class ModalErrorBoundary extends Component {
         <div className="fixed inset-0 bg-[var(--scrim,rgba(45,32,16,0.62))] z-[70]" aria-hidden="true" />
         <div className="fixed inset-0 z-[71] flex items-center justify-center p-3" role="dialog" aria-label="Something went wrong">
           <div className="bg-[var(--modal-bg,#fbf6ea)] border border-[var(--modal-line,#d4c4a0)] rounded-lg w-full max-w-sm p-5 space-y-3 shadow-[0_24px_60px_-12px_rgba(11,58,82,0.28)]">
-            <h2 className="text-base font-semibold text-[var(--ink,#2d2010)] font-[family-name:var(--font-display,'Playfair_Display',Georgia,serif)]">Something went wrong on this screen</h2>
+            <h2 className="text-base font-semibold text-[var(--ink,#2d2010)] font-[family-name:var(--font-display,'IM_Fell_English_SC',Georgia,serif)]">Something went wrong on this screen</h2>
             {/* ⚠️ Never "your boost failed". This boundary cannot know: the
                 component's state died with it, and the payment may well have
                 gone through. Pointing at the wallet is the only honest

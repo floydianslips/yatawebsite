@@ -1060,7 +1060,7 @@ export default function LoginScreen({ onLogin, embedded = false }) {
               extension, key, Nostr Connect — because those ARE what they are;
               the vocabulary rule is about the way in, not about hiding the
               mechanism from someone already looking at it. */}
-          <h2 className="mt-3 text-lg font-semibold text-[var(--ink,#2d2010)] font-[family-name:var(--font-display,'Playfair_Display',Georgia,serif)]">Log in to YATA</h2>
+          <h2 className="mt-3 text-lg font-semibold text-[var(--ink,#2d2010)] font-[family-name:var(--font-display,'IM_Fell_English_SC',Georgia,serif)]">Log in to YATA</h2>
         </div>
 
         {isMobile ? (

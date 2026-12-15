@@ -346,13 +346,13 @@
   max-width: 460px;
   padding: 1.5rem 1.6rem 1.6rem;
   position: relative;
-  font-family: 'Source Serif 4', Georgia, serif;
+  font-family: 'IM Fell English', Georgia, serif;
   box-shadow: 0 12px 40px rgba(0,0,0,0.35);
   max-height: 90vh;
   overflow-y: auto;
 }
 .zap-modal h3 {
-  font-family: 'Playfair Display', Georgia, serif;
+  font-family: 'IM Fell English SC', Georgia, serif;
   font-size: 1.35rem;
   color: var(--navy);
   margin: 0 0 0.85rem;

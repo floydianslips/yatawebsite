@@ -38,8 +38,8 @@
   --ink:     #2d2010;
   --surface: #fffdf7;
 
-  --font-display: 'Playfair Display', Georgia, serif;
-  --font-body:    'Source Serif 4', Georgia, serif;
+  --font-display: 'IM Fell English SC', Georgia, serif;
+  --font-body:    'IM Fell English', Georgia, serif;
 
   /* Modal surfaces: panel, fields sunk into it, boxes raised off it. The
      panel is not pure white on purpose: a full-bleed white slab over a dimmed

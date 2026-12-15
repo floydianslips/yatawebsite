@@ -152,11 +152,11 @@
   }
   </script>
 
-  <!-- Self-hosted fonts. Variable WOFF2s — one file per family per
-       style covers all needed weights. Eliminates the third-party
+  <!-- Self-hosted fonts. IM Fell English SC (headings, the logo's lettering)
+       and IM Fell English (body), one WOFF2 per style. Eliminates the third-party
        round-trip to fonts.googleapis.com that was render-blocking. -->
-  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/source-serif-4.woff2" crossorigin />
-  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/playfair-display.woff2" crossorigin />
+  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/im-fell-english.woff2" crossorigin />
+  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/im-fell-english-sc.woff2" crossorigin />
 
   <!-- Shared note / card styles (.embed-note etc.) for the feeds' cards. -->
   <link rel="stylesheet" href="/assets/css/boosts-thread.css" />
@@ -166,32 +166,32 @@
 
   <style>
     @font-face {
-      font-family: 'Playfair Display';
+      font-family: 'IM Fell English SC';
       font-style: normal;
       font-weight: 400 700;
       font-display: swap;
-      src: url('assets/fonts/playfair-display.woff2') format('woff2');
+      src: url('assets/fonts/im-fell-english-sc.woff2') format('woff2');
     }
     @font-face {
-      font-family: 'Playfair Display';
+      font-family: 'IM Fell English SC';
       font-style: italic;
       font-weight: 400;
       font-display: swap;
-      src: url('assets/fonts/playfair-display-italic.woff2') format('woff2');
+      src: url('assets/fonts/im-fell-english-italic.woff2') format('woff2');
     }
     @font-face {
-      font-family: 'Source Serif 4';
+      font-family: 'IM Fell English';
       font-style: normal;
-      font-weight: 300 600;
+      font-weight: 400;
       font-display: swap;
-      src: url('assets/fonts/source-serif-4.woff2') format('woff2');
+      src: url('assets/fonts/im-fell-english.woff2') format('woff2');
     }
     @font-face {
-      font-family: 'Source Serif 4';
+      font-family: 'IM Fell English';
       font-style: italic;
-      font-weight: 300 400;
+      font-weight: 400;
       font-display: swap;
-      src: url('assets/fonts/source-serif-4-italic.woff2') format('woff2');
+      src: url('assets/fonts/im-fell-english-italic.woff2') format('woff2');
     }
 
 
@@ -225,7 +225,7 @@
     html { scroll-behavior: smooth; }
 
     body {
-      font-family: 'Source Serif 4', Georgia, serif;
+      font-family: 'IM Fell English', Georgia, serif;
       background: var(--cream);
       color: var(--text);
       line-height: 1.65;
@@ -275,7 +275,7 @@
       margin: 0 auto;
     }
     .hero-text h1 {
-      font-family: 'Playfair Display', Georgia, serif;
+      font-family: 'IM Fell English SC', Georgia, serif;
       font-size: clamp(1.5rem, 4vw, 2.6rem);
       font-weight: 700;
       color: var(--white);
@@ -409,7 +409,7 @@
       margin-bottom: 0.35rem;
     }
     .episode-num {
-      font-family: 'Playfair Display', Georgia, serif;
+      font-family: 'IM Fell English SC', Georgia, serif;
       font-size: 0.82rem;
       font-weight: 700;
       letter-spacing: 0.1em;
@@ -418,7 +418,7 @@
       flex-shrink: 0;
     }
     .episode-title {
-      font-family: 'Playfair Display', Georgia, serif;
+      font-family: 'IM Fell English SC', Georgia, serif;
       font-size: 1.3rem;
       font-weight: 700;
       color: var(--navy);
@@ -680,7 +680,7 @@
       background: var(--cream);
       border: 1px solid var(--border);
       border-radius: 12px;
-      font-family: 'Playfair Display', Georgia, serif;
+      font-family: 'IM Fell English SC', Georgia, serif;
       font-size: 1.1rem;
       font-weight: 700;
       color: var(--navy);
@@ -716,7 +716,7 @@
       margin-bottom: 1.6rem;
     }
     .home-module-title {
-      font-family: 'Playfair Display', Georgia, serif;
+      font-family: 'IM Fell English SC', Georgia, serif;
       font-size: 1.6rem;
       font-weight: 700;
       color: var(--navy);

@@ -320,7 +320,7 @@ a.link-preview .lp-desc {
 
 .embed-note.is-event .event-title {
   display: block;
-  font-family: 'Playfair Display', Georgia, serif;
+  font-family: 'IM Fell English SC', Georgia, serif;
   font-weight: 700;
   font-size: 1.02rem;
   line-height: 1.25;
@@ -526,7 +526,7 @@ a.event-title:hover { color: var(--orange); }
 .note-footer a:hover { color: var(--orange); }
 
 .replies-heading {
-  font-family: 'Playfair Display', Georgia, serif;
+  font-family: 'IM Fell English SC', Georgia, serif;
   font-size: 1.15rem;
   font-weight: 700;
   color: var(--navy);

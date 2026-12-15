@@ -166,7 +166,7 @@ input[type="search"]::-webkit-search-results-decoration {
    like the rest of the page instead of a system-sans embed. */
 #lb-event-composer-slot,
 #lb-event-composer-slot * {
-  font-family: 'Source Serif 4', Georgia, serif;
+  font-family: 'IM Fell English', Georgia, serif;
 }
 
 /* Card — main panel. Background matches boosts.html's .note-card
@@ -185,9 +185,9 @@ input[type="search"]::-webkit-search-results-decoration {
   .lb-card { padding: 1.15rem 1.15rem; }
 }
 
-/* Card heading — Playfair to match section titles. */
+/* Card heading — IM Fell English SC to match section titles. */
 .lb-card-heading {
-  font-family: 'Playfair Display', Georgia, serif;
+  font-family: 'IM Fell English SC', Georgia, serif;
   font-size: 1.15rem;
   font-weight: 700;
   color: var(--navy);
@@ -310,7 +310,7 @@ input[type="search"]::-webkit-search-results-decoration {
   color: var(--text);
   /* Pin the modal's serif so this row always matches the surrounding copy,
      regardless of where the composer is mounted (slot vs. modal shell). */
-  font-family: 'Source Serif 4', Georgia, serif;
+  font-family: 'IM Fell English', Georgia, serif;
 }
 .lb-check-row input[type="checkbox"] {
   accent-color: var(--orange);
@@ -374,7 +374,7 @@ input[type="search"]::-webkit-search-results-decoration {
    card grow to fill the shell exactly. */
 .lb-modal-shell {
   position: relative;
-  font-family: 'Source Serif 4', Georgia, serif;
+  font-family: 'IM Fell English', Georgia, serif;
   display: flex;
   flex-direction: column;
   max-height: calc(100vh - 1.5rem);
@@ -426,7 +426,7 @@ input[type="search"]::-webkit-search-results-decoration {
    "Find" modal drawer (outside the modal shell / composer slot), so pin the
    serif + text color the cream-card rows expect. */
 .lb-embed-flow {
-  font-family: 'Source Serif 4', Georgia, serif;
+  font-family: 'IM Fell English', Georgia, serif;
   color: var(--text);
 }
 

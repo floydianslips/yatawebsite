@@ -100,7 +100,7 @@ export default function WalletConnectModal({ user, onClose, onConnected, onReque
 
           {/* Header */}
           <div className="flex items-center justify-between px-4 sm:px-6 py-4 border-b border-[var(--modal-line,#d4c4a0)]">
-            <h2 className="text-base font-semibold text-[var(--ink,#2d2010)] font-[family-name:var(--font-display,'Playfair_Display',Georgia,serif)]">⚡ Connect Lightning Wallet</h2>
+            <h2 className="text-base font-semibold text-[var(--ink,#2d2010)] font-[family-name:var(--font-display,'IM_Fell_English_SC',Georgia,serif)]">⚡ Connect Lightning Wallet</h2>
             <button
               onClick={requestClose}
               disabled={connecting}

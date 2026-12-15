@@ -77,7 +77,7 @@
 .merch-detail-carousel .merch-chev svg { width: 22px; height: 22px; }
 .merch-card-body { padding: 0.9rem 1rem 1.1rem; display: flex; flex-direction: column; gap: 0.3rem; }
 .merch-card-title {
-  font-family: 'Playfair Display', Georgia, serif;
+  font-family: 'IM Fell English SC', Georgia, serif;
   font-size: 1.05rem; font-weight: 700; line-height: 1.25; color: var(--text);
 }
 .merch-card-sub { font-weight: 700; color: var(--green-d); margin-top: 0.2rem; }
@@ -106,7 +106,7 @@
 }
 .merch-close:hover { background: rgba(0,0,0,0.75); }
 .merch-modal-title {
-  font-family: 'Playfair Display', Georgia, serif;
+  font-family: 'IM Fell English SC', Georgia, serif;
   font-size: 1.5rem; margin-bottom: 1rem; color: var(--text);
 }
 
@@ -126,7 +126,7 @@
 .merch-thumb:hover { opacity: 1; }
 .merch-thumb.active { opacity: 1; border-color: var(--green-d); }
 .merch-detail-info { display: flex; flex-direction: column; gap: 0.6rem; min-width: 0; }
-.merch-detail-title { font-family: 'Playfair Display', Georgia, serif; font-size: 1.4rem; color: var(--text); overflow-wrap: anywhere; }
+.merch-detail-title { font-family: 'IM Fell English SC', Georgia, serif; font-size: 1.4rem; color: var(--text); overflow-wrap: anywhere; }
 .merch-detail-price { font-size: 1.25rem; font-weight: 800; color: var(--green-d); }
 .merch-stock { font-size: 0.85rem; color: var(--muted); }
 .merch-detail-desc { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.92rem; line-height: 1.55; color: var(--text); }
