@@ -243,8 +243,18 @@ def identify_feed(meta):
     return None
 
 
+# Extra wallets a single run may read for our own show, on top of
+# `ingest_app_ids`. Empty in every regular run; the boost bot's one-off
+# `--backfill --backfill-wallet N` fills it for that run only (2026-12-15:
+# wallet 3, Permanerd's getalby.com address, held YATA boosts from before the
+# sub-wallet, and Josh wants it read once, not connected for good).
+EXTRA_INGEST_APP_IDS = set()
+
+
 def is_ingest_tx(tx, feed):
     """True when the Alby Hub transaction landed in one of `feed`'s ingest
     wallets. `appId` is None for a keysend that reached the node with no app
     attached; a registry entry lists None explicitly when it wants those."""
+    if feed.ours and tx.get("appId") in EXTRA_INGEST_APP_IDS:
+        return True
     return tx.get("appId") in feed.ingest_app_ids

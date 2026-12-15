@@ -43,6 +43,10 @@ DRY_RUN = False
 # recorded in published_events, so the regular run never re-posts it. Obeys
 # DRY_RUN like everything else: with DRY_RUN on it only writes previews.
 BACKFILL = "--backfill" in sys.argv[1:]
+# `--backfill-wallet N` (repeatable, backfill only): also read Hub wallet N for
+# this one run, e.g. an old wallet the show no longer uses. See feeds.py.
+BACKFILL_WALLETS = {int(sys.argv[i + 1]) for i, a in enumerate(sys.argv[:-1])
+                    if a == "--backfill-wallet"}
 BACKFILL_CUTOFF = "1970-01-01T00:00:00Z"
 
 def _iso_to_epoch(iso):
@@ -182,6 +186,13 @@ def main():
     wall              = boost_wall.load_wall()
     wall_dirty        = False
 
+    if BACKFILL_WALLETS and not BACKFILL:
+        print("[error] --backfill-wallet only works together with --backfill")
+        return
+    if BACKFILL_WALLETS:
+        import feeds
+        feeds.EXTRA_INGEST_APP_IDS.update(BACKFILL_WALLETS)
+        print(f"[backfill] also reading wallet(s) {sorted(BACKFILL_WALLETS)} for this run only")
     if BACKFILL:
         print("[backfill] reading the Hub's whole history; past boosts go out as "
               "backdated boost-board replies only\n")
