@@ -60,4 +60,15 @@ ok('no lookbehind in the widget\'s copy', () => {
   assert.ok(!/\(\?<[!=]/.test(code))
 })
 
+console.log('where the site applies it beyond the message and the name')
+const { buildShowSiteNoteTemplate } = await import('../login-widget/src/lib/boostagram.js')
+ok('the episode title is one line, cut at 199 code points and an ellipsis past 200', () => {
+  const note = (title) => buildShowSiteNoteTemplate({ paidSats: 1, message: 'hi', senderName: 'x', episode: { number: 1, title }, pageUrl: 'https://youarethealgo.com' }).content
+  const line = (c) => c.split('\n').find((l) => l.startsWith('🎙️ '))
+  assert.equal(line(note('A\nB vbscript:x')), '🎙️ A B vbscript: x')
+  const cut = line(note('🎉'.repeat(201))).slice('🎙️ '.length)
+  assert.equal(Array.from(cut).length, 200); assert.ok(cut.endsWith('…'))
+  assert.equal(line(note('🎉'.repeat(200))).slice('🎙️ '.length), '🎉'.repeat(200))
+})
+
 console.log(`\n${passed} passed${process.exitCode ? ', with failures' : ''}`)

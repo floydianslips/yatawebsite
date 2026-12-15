@@ -955,10 +955,11 @@ export function buildShowSiteNoteTemplate({
   // untrusted-text rule (untrustedText.js), exactly as the bots' standalone
   // does: the two notes must read alike, and /api/sign-boost signs content
   // only when the rule leaves it unchanged.
-  const rawTitle = sanitizeUntrusted(episode?.title, { singleLine: true })
-  const title = rawTitle.length > MAX_TITLE_LEN
-    ? rawTitle.slice(0, MAX_TITLE_LEN - 1) + '…'
-    : rawTitle
+  // Cut in code points, as the bots cut it (199 and an ellipsis past 200).
+  const titleCps = Array.from(sanitizeUntrusted(episode?.title, { singleLine: true }))
+  const title = titleCps.length > MAX_TITLE_LEN
+    ? titleCps.slice(0, MAX_TITLE_LEN - 1).join('') + '…'
+    : titleCps.join('')
   const from = sanitizeShowSender(senderName) || 'A YATA Listener'
   // The message through the untrusted-text rule, then cut (YATA has no
   // mentions or GIF links to keep whole, so it is the plain slice it was).

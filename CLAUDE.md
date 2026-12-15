@@ -130,9 +130,30 @@ fixes, ported to YATA on 2026-12-15. Things that fail silently if missed:
   (`bots/shared/fixtures/untrusted_text_vectors.json`, never a copy); the
   show note and the bots' standalone stay byte-identical only while both
   sides apply one rule, so change both in step.
+  The 🎙️ title is one line cut at 199 code points and "…" past 200, as the
+  bots cut it.
+- **`window.LBLogin` never hands out the signer** (any script on the origin
+  can reach it). No `getNDK`; `getUser()` and `onChange` give a frozen
+  `{ pubkey, npub, profile }` copy (`publicUser`), because the NDKUser's
+  `.ndk.signer` holds the nsec or the NIP-46 client secret. Pages use
+  `fetchOwnEvents(kinds)` (the like and repost bars) and
+  `encryptFor(hex, text, 'nip44' | 'nip04')` (the merch seal, the legacy
+  DM); their `getNDK` calls remain only as the fallback for a cached older
+  widget. `signEvent` / `signAndPublish` sign only `PAGE_SIGN_KINDS`
+  (1, 4, 6, 7, 13, 16, 9734); a page needing another kind adds it there.
+  A remote signer is asked for `sign_event:<kind>` (`NC_SIGN_KINDS` in
+  `LoginScreen.jsx`, every kind the site signs with the member's key), never
+  `sign_event` wholesale; a kind missing there is not refused, the signer
+  asks the member. `scripts/test-widget-api.mjs` holds all of this. Upstream's
+  call (Reed, 2026-12-10), kept here: no widget confirmation on every payment and no per-session
+  sat cap (a worse experience for little gain once these are in place).
 - **The service worker deletes every cache not named by its VERSION,
   exactly** (`CURRENT_CACHES`); a prefix test kept `lb-v127-…` under
-  `lb-v12`.
+  `lb-v12`. The widget stays stale-while-revalidate (upstream, 2026-12-10: the
+  VERSION bump on every deploy already replaces it).
+- **Not done yet: the Content Security Policy** (`'unsafe-inline'` and
+  `'unsafe-eval'` in every page's meta tag and the `/ep###` head). Upstream
+  planned it as a separate branch, Report-Only first; not ported.
 
 ## Dark mode (lb-v119, 2026-12-15)
 
