@@ -2702,7 +2702,9 @@ def format_note_from_info(info):
                                         limit=APP_NAME_CHARS) or "unknown app"
     title          = sanitize_untrusted(info.get("episode_title"), single_line=True)
     if len(title) > TITLE_CHARS:      # the site's cut (MAX_TITLE_LEN), in code points
-        title = title[:TITLE_CHARS - 1] + "…"
+        # The rule again after the cut, as the site does: a cut just after
+        # "Guest:" would otherwise glue the scheme to the "…".
+        title = sanitize_untrusted(title[:TITLE_CHARS - 1] + "…", single_line=True)
 
     lines = ["⚡ New boost on YATA!"]
     amount_line = f"💰 {info['total_sats']} sats 📱 via {app_name}"
