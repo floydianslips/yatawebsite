@@ -11,6 +11,8 @@
  * the podcasters' tooling (Helipad, etc.) parses our boosts like any other.
  */
 
+import { sanitizeUntrusted, sanitizeName, SENDER_NAME_CHARS } from './untrustedText.js'
+
 const TLV_BOOSTAGRAM = 7629169  // Podcasting 2.0 TLV record for the boostagram JSON
 export const MAX_MESSAGE_CHARS = 200  // match Boost Me Bitch's message cap
 // Rides in the TLV record, so it is what the recipient's Helipad (or any other
@@ -75,15 +77,15 @@ export const DONATION_URL = 'https://youarethealgo.com/'
  * `/booster` in spirit rather than in figure: this one is a line of prose in a
  * permanent public note, not a button label.
  */
-export const MAX_SENDER_NAME_CHARS = 40
+//
+// Since the Coordinator's review of 2026-12-09 this is the bots' name rule
+// (untrustedText.js#sanitizeName): invisible and bidi characters removed, an
+// unsafe scheme defused, and the 40 counted in code points, so it never cuts
+// an emoji in half (a lone surrogate in the TLV's JSON makes Helipad refuse
+// the whole boostagram).
+export const MAX_SENDER_NAME_CHARS = SENDER_NAME_CHARS
 export function sanitizeSenderName(value) {
-  return String(value || '')
-    .replace(/[\u0000-\u001f\u007f\u2028\u2029]+/g, ' ')
-    .replace(/\u{1F4F1}/gu, '')
-    .replace(/\s+/g, ' ')
-    .trim()
-    .slice(0, MAX_SENDER_NAME_CHARS)
-    .trim()
+  return sanitizeName(value)
 }
 
 // Hex-encode a UTF-8 string (browser — no Buffer).
@@ -184,10 +186,18 @@ export function buildExternalNoteTemplate({
   const sats = Number(paidSats) || 0
   const paid = Number(legsPaid) || 0
   const total = Number(legsTotal) || 0
-  const msg = (message || '').trim()
-  const showEp = episodeTitle
-    ? `${showTitle || 'a podcast'} • ${episodeTitle}`
-    : (showTitle || 'a podcast')
+  // ⚠️ THE SHOW KEY SIGNS THIS NOTE ON THE BOT PATH, and every string in it is
+  // a stranger's: the booster's words and name, and ANOTHER PODCAST'S show and
+  // episode titles. Each goes through the untrusted-text rule, and the whole
+  // content once more at the end (a word ending in a colon before the closing
+  // quotation mark is the one case the parts alone miss), because
+  // /api/sign-boost signs content only when the rule leaves it unchanged.
+  const msg = sanitizeUntrusted(message)
+  const show = sanitizeUntrusted(showTitle, { singleLine: true })
+  const ep = sanitizeUntrusted(episodeTitle, { singleLine: true })
+  const showEp = ep
+    ? `${show || 'a podcast'} • ${ep}`
+    : (show || 'a podcast')
   const from = sanitizeSenderName(senderName)
   const lines = [
     BOOST_BANNER_URL,
@@ -228,7 +238,7 @@ export function buildExternalNoteTemplate({
   if (itemGuid) { tags.push(['i', `podcast:item:guid:${itemGuid}`]); tags.push(['k', 'podcast:item:guid']) }
   tags.push(['amount', String(Math.round(sats * 1000))])
 
-  return { kind: 1, created_at: Math.floor(Date.now() / 1000), content: lines.join('\n'), tags }
+  return { kind: 1, created_at: Math.floor(Date.now() / 1000), content: sanitizeUntrusted(lines.join('\n')), tags }
 }
 
 /**
@@ -266,7 +276,7 @@ export function buildExternalNoteTemplate({
  */
 export function buildDonationNoteTemplate({ paidSats, message, senderName }) {
   const sats = Number(paidSats) || 0
-  const msg = (message || '').trim()
+  const msg = sanitizeUntrusted(message)   // the untrusted-text rule, as in the boost note
   const from = sanitizeSenderName(senderName)
   const lines = [
     DONATION_BANNER_URL,
@@ -291,7 +301,7 @@ export function buildDonationNoteTemplate({ paidSats, message, senderName }) {
     ['r', DONATION_URL],
   ]
 
-  return { kind: 1, created_at: Math.floor(Date.now() / 1000), content: lines.join('\n'), tags }
+  return { kind: 1, created_at: Math.floor(Date.now() / 1000), content: sanitizeUntrusted(lines.join('\n')), tags }
 }
 
 /**
