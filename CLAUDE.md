@@ -632,6 +632,62 @@ cross-origin but allows CORS). Two things that fail silently if missed:
 - **The edge check is `env.ASSETS.fetch` (HEAD).** Without the binding
   (a unit harness) it answers "no" and the button falls through to the feed.
 
+## What a Stranger Wrote, Under the Show's Key (bots hardening, ported 2026-12-15)
+
+Ported from upstream Local Bitcoiners (their bots-hardening of 2026-12-10,
+after the Primal worm): a note token that a client's unanchored regex took
+for a Twitch link (`javascript:...//HTTPs://player.twitch.tv/…`) spread a
+worm. The show's notes carry a booster's words under the show's key, so the
+bots stop relaying such text and stop trusting what a payment states. Things
+that fail silently if missed:
+
+- **One untrusted-text rule, two copies.** `bots/shared/untrusted_text.py`
+  (its docstring is the rule) and the widget's `untrustedText.js` must agree
+  character for character, because the site-signed show note and the bots'
+  standalone must read alike. `bots/shared/fixtures/untrusted_text_vectors.json`
+  is the contract: `test_hardening.py` and the site's
+  `scripts/test-untrusted-text.mjs` both read that file. Change the rule, add a
+  vector, and change both copies in one go. In short: line breaks become LF;
+  control, bidi and zero-width characters go (ZWJ and ZWNJ stay); a scheme
+  outside http, https, nostr, lightning and bitcoin gets a space after its
+  colon, never inside an http(s) link; names are one line of 40 code points.
+  It is applied where text is PRINTED (`format_note_from_info`); the ledger,
+  the wall and the donor-note matching keep the raw text, or rule 5's comment
+  match breaks. No message cap is in the rule.
+- **The 🔗 line prints only what the bots build** (`/ep###`, else a
+  `fountain.fm/episode|show/<id>` URL), never a keysend's boostLink. A sender
+  or guest prints as `nostr:` only when it decodes as an npub. A bare
+  nevent/naddr in a message is no longer rewritten (the site never did). An
+  item guid is tagged only when the YATA feed lists it, and a website boost's
+  🎙️ title is the feed's, not its 30078 tag.
+- **A claimed total is bounded by what landed** (`bound_claimed_total`): it is
+  refused only when our leg is under a third of the share the episode's split
+  gives us, and rebuilt from our leg. Stream totals have the same bound
+  against the flat `DIVISOR_V3`. Tighten it only after measuring.
+- **Zap receipts count only from the show's zap server** (`KNOWN_ZAP_SERVERS`
+  in sats-log: getalby.com's, plus the lud16's `nostrPubkey` read at each
+  run). A new wallet provider's receipts are refused and logged until it
+  resolves or is listed.
+- **Every URL a payment names is fetched through `safe_fetch.safe_get`**:
+  public addresses only (the bots' host can reach the Hub and private
+  addresses), default ports, exact host or subdomain (`host_is`, never a
+  substring), redirects checked hop by hop, a size cap. Tests stub
+  `bf.safe_get`, not `requests.get`. DNS rebinding is not covered.
+- **The boost publisher publishes at most 25 boosts a regular live run**
+  (`MAX_PUBLISH_PER_RUN` in `local_bitcoiners_boosts.py`; each signs one or
+  two notes) and exits 1 when it hits that, the rest held for the next run;
+  `--backfill` is not capped. Its zap splits are the booster, the guests and
+  the show (`build_zap_splits_for_boost`), never npubs read off the note;
+  `follow_all` publishes nothing when no relay returned the account's kind 3,
+  and a kind 3 or kind 0 is used only when signed by the account
+  (`verify_event`).
+- **The bug-watcher files only a validly signed kind 1 with our tag**
+  (`isFileable` in `bots/bug-watcher/watcher.js`, nostr-tools' `verifyEvent`
+  on a fresh copy of the fields, never the relay's object: the library caches a
+  pass on it), at most five issues a run. Without it a forged event could name
+  any npub as an issue's Reporter. `test-watcher.mjs` holds it. Issue bodies
+  stay untrusted text for any agent that reads them.
+
 ## Backfilled rows in the sats ledger
 
 Some `data/sats.csv` rows record boosts that were **sent but never arrived** —
