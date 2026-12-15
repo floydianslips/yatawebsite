@@ -32,7 +32,7 @@ STATE_FILE       = Path(__file__).resolve().parent / "last_seen.txt"
 # YATA (2026-12-13): ships in dry run. It prints each note and publishes nothing
 # (no notes, no board replies, no follow list) until Josh approves going live
 # and this is flipped to False.
-DRY_RUN = True
+DRY_RUN = False
 
 # One-off history backfill (2026-12-15, Josh): `--backfill` re-reads the Hub's
 # whole history and posts each past boost ONLY as a reply under the boost
