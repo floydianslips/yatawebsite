@@ -296,11 +296,20 @@
 // lb-v120 (2026-12-15): footer and subscribe links: dead placeholder links (Apple, Spotify, YouTube,
 //   Podcast Guru, Podverse, X, silent payment) removed; Fountain show, Podcast Index, contact email
 //   and both hosts' npubs filled in; Podverse link added; LB's Paynym removed; Episodes hero tagline no longer LB's.
-const VERSION = 'lb-v120';
+// lb-v121 (2026-12-15): security port from upstream Local Bitcoiners (after the Primal worm):
+//   zaps and merch refuse an invoice for any other amount; feed text parsed inert and no public
+//   CORS proxies; the untrusted-text rule on everything the show key signs; window.LBLogin no
+//   longer hands out the signer; activation deletes every cache not named by this version.
+//   Also (still lb-v121, nothing shipped yet): the stats page's App Fee tile (app_fee_sats). stats.js and stats.html are cached.
+const VERSION = 'lb-v121';
 const STATIC_CACHE = `${VERSION}-static`;
 const HTML_CACHE = `${VERSION}-html`;
 const WIDGET_CACHE = `${VERSION}-widgets`;
 const RSS_CACHE = `${VERSION}-rss`;
+// Every cache this version owns. Activation deletes every other one by EXACT
+// name (the Coordinator's review, 2026-12-09): a prefix test kept any cache
+// whose name merely began with this VERSION ('lb-v12' keeps 'lb-v127-…').
+const CURRENT_CACHES = new Set([STATIC_CACHE, HTML_CACHE, WIDGET_CACHE, RSS_CACHE]);
 
 // What we precache on SW install. Widget bundle deliberately excluded —
 // it's only needed when a user clicks Boost, not on every visit. Lazy
@@ -374,7 +383,7 @@ self.addEventListener('activate', (event) => {
     caches.keys().then((keys) =>
       Promise.all(
         keys
-          .filter((k) => !k.startsWith(VERSION))
+          .filter((k) => !CURRENT_CACHES.has(k))
           .map((k) => caches.delete(k))
       )
     ).then(() => self.clients.claim())

@@ -45,9 +45,9 @@ to consume. The website does all filtering/bucketing; this is just the
 raw data in a second format.
 
 Each row also carries a value-split breakdown — reed_sats / rev_sats /
-aquafox_sats / guests_sats / fountain_sats — calculated by applying the
+aquafox_sats / guests_sats / fountain_sats / app_fee_sats — calculated by applying the
 hand-maintained ruleset in ``data/value-splits.csv`` (a bot INPUT) to
-total_sats per the row's (scope, era). The five sum to total_sats.
+total_sats per the row's (scope, era). The six sum to total_sats.
 
 And ``data/zaps.csv`` + ``data/zaps.json`` — every Nostr zap receipt
 (kind 9735) addressed to the LB npub. Queried from LB's NIP-65 outbox
@@ -88,11 +88,13 @@ from boost_formatter import (
     build_rss_item_index, _extract_episode_number,
     FEATURABLE_KINDS, _NADDR_RE, _OB_EPISODE_URL_RE, decode_naddr,
     is_boost_shaped, record_unrouted, UNROUTED_COLUMNS, load_episode_id_map,
+    claimed_stream_total_sats,
 )
 from feeds import LB, identify_feed, is_ingest_tx
+from safe_fetch import safe_get, host_is
 from nostr_utils import (
     load_config, hex_to_npub, npub_to_hex,
-    get_outbox_relays, NOSTR_RELAYS,
+    get_outbox_relays, NOSTR_RELAYS, get_lud16, verify_event,
 )
 from collector_common import push_file_to_vps
 import lnbits_source
@@ -211,13 +213,17 @@ CSV_COLUMNS = [
     "total_sats_method",  # how total_sats was derived — see derive_total_method()
     "message",         # user-typed boost message; newlines collapsed to literal \n
     # Value-split breakdown — calculated (not measured) by applying
-    # data/value-splits.csv to total_sats per the row's (scope, era). The five
+    # data/value-splits.csv to total_sats per the row's (scope, era). The six
     # sum to total_sats. Blank when no split rule matches the row.
     "reed_sats",
     "rev_sats",
     "aquafox_sats",
     "guests_sats",
     "fountain_sats",
+    # The YATA feed's app-fee leg (the boostr node's 1%), its own bucket since
+    # 2026-12-15 (Josh). Appended after the original five; a row written before
+    # it has none, read as 0 (snapshot_existing_splits).
+    "app_fee_sats",
     # Audit split for website boosts: the portion of total_sats that landed on
     # UNCERTAIN legs (payment couldn't be confirmed — credited as successful per
     # policy, but kept separate here so we can reconcile/audit later). 0 for
@@ -617,7 +623,8 @@ def _coerce_json_value(col, raw):
     if raw == "" or raw is None:
         return None
     if col in ("total_sats", "our_sats", "reed_sats", "rev_sats",
-               "aquafox_sats", "guests_sats", "fountain_sats", "uncertain_sats"):
+               "aquafox_sats", "guests_sats", "fountain_sats", "app_fee_sats",
+               "uncertain_sats"):
         return int(raw)
     if col == "divisor":
         return float(raw)
@@ -658,11 +665,11 @@ def write_sats_json():
 # ---------------------------------------------------------------------------
 # Value-split breakdown
 #
-# Each row's total_sats is apportioned into 5 recipient buckets (Reed, Rev,
+# Each row's total_sats is apportioned into 6 recipient buckets (Reed, Rev,
 # the show's V4V wallet — the aquafox_sats column, aquafox30 until 2026-09 and
-# YATA_V4V_LN_ADDRESS since — guests, Fountain). The breakdown is calculated, not
+# YATA_V4V_LN_ADDRESS since — guests, Fountain, the app fee). The breakdown is calculated, not
 # measured — our node only ever sees its own leg of a payment — so we apply
-# the canonical split to the reconstructed total. The five columns sum
+# the canonical split to the reconstructed total. The six columns sum
 # exactly to total_sats; rounding drift lands in the largest bucket. Rows
 # with no total_sats or no matching rule get blank split columns.
 #
@@ -692,7 +699,13 @@ def write_sats_json():
 # the two implementations in agreement.
 # ---------------------------------------------------------------------------
 
-SPLIT_COLUMNS = ["reed_sats", "rev_sats", "aquafox_sats", "guests_sats", "fountain_sats"]
+SPLIT_COLUMNS = ["reed_sats", "rev_sats", "aquafox_sats", "guests_sats", "fountain_sats",
+                 "app_fee_sats"]
+# Added 2026-12-15 (Josh: the boostr node's 1% gets its own app-fee column,
+# not Permanerd's and not the guests'). Rows recorded before it carry no value
+# for it and read as 0, so their recorded breakdown is kept as it was (the 1%
+# stays in guests_sats there).
+_LATE_SPLIT_COLUMNS = {"app_fee_sats"}
 
 # Era-3 boundary: from this moment on, each episode's split lives in its
 # own <podcast:value> item block in the RSS feed. Boosts settling at/after
@@ -711,10 +724,11 @@ BUCKET_BY_ADDRESS = {
     # Permanerd). Keep in step with OUR_VALUE_ADDRESSES in
     # bots/shared/boost_formatter.py and META_PUBLISH_ALLOWLIST in
     # login-widget/src/lib/recipientOverrides.js: an address missing here
-    # doesn't error, it silently pays out as a guest. The feed's boostr node
-    # leg (1%) is not listed, so it buckets as a guest.
+    # doesn't error, it silently pays out as a guest.
     "yatapermanerd@getalby.com":     "reed_sats",
     "boostbot@fountain.fm":          "fountain_sats",
+    # The feed's app-fee leg: the boostr node (1%), a keysend node pubkey.
+    "032870511bfa0309bab3ca1832ead69eed848a4abddbc4d50e55bb2157f9525e51": "app_fee_sats",
 }
 
 # Per-host substitutions applied to RSS-derived splits before bucket
@@ -847,7 +861,7 @@ def _apply_overrides(recipients, source, episode_num=None):
 
 
 def _buckets_from_recipients(recipients):
-    """Aggregate a recipient list into the 5 fixed buckets, returned as a
+    """Aggregate a recipient list into the 6 fixed buckets, returned as a
     {bucket: pct} dict where pct values sum to 100. Anything not in
     BUCKET_BY_ADDRESS is bucketed as a guest. Returns None if the list is
     empty or sums to zero weight."""
@@ -879,6 +893,7 @@ def load_value_splits():
                 "aquafox_pct":  float(r["aquafox_pct"]),
                 "guests_pct":   float(r["guests_pct"]),
                 "fountain_pct": float(r["fountain_pct"]),
+                "app_fee_pct":  float(r.get("app_fee_pct") or 0),   # optional column
             })
     return rules
 
@@ -919,6 +934,7 @@ def _rule_to_pcts(rule):
         "aquafox_sats":  rule["aquafox_pct"],
         "guests_sats":   rule["guests_pct"],
         "fountain_sats": rule["fountain_pct"],
+        "app_fee_sats":  rule.get("app_fee_pct", 0.0),
     }
 
 
@@ -963,9 +979,9 @@ def _resolve_pcts(row, rss_blocks, csv_rules):
 
 
 def _apportion(total, weights):
-    """Split `total` across the 5 buckets in proportion to `weights` — any
+    """Split `total` across the 6 buckets in proportion to `weights` — any
     positive scale works (percentages summing to 100, or an existing sat
-    breakdown). Rounding drift lands in the largest bucket so the five columns
+    breakdown). Rounding drift lands in the largest bucket so the six columns
     sum to `total` exactly. Returns None if the weights sum to zero."""
     denom = sum(weights.get(c, 0) for c in SPLIT_COLUMNS)
     if denom <= 0:
@@ -1019,6 +1035,8 @@ def snapshot_existing_splits(existing_rows):
         buckets = {}
         for c in SPLIT_COLUMNS:
             raw = row.get(c, "")
+            if (raw == "" or raw is None) and c in _LATE_SPLIT_COLUMNS:
+                raw = "0"       # a row recorded before the column existed
             if raw == "" or raw is None:
                 buckets = None
                 break
@@ -1038,7 +1056,7 @@ def snapshot_existing_splits(existing_rows):
 
 
 def apply_value_splits(rows, rss_blocks, csv_rules, snapshot=None):
-    """Populate the 5 split columns + split_source on every row.
+    """Populate the 6 split columns + split_source on every row.
 
     A row already carried in the snapshot keeps its recorded breakdown; only a
     fresh row (or the unaccounted-for growth of a stream aggregate) is resolved
@@ -1167,7 +1185,8 @@ def _is_keysend_stream(tx):
 
 def _is_castamatic_stream(tx):
     desc = tx.get("description", "") or ""
-    return desc.startswith("rss::payment::stream") and "castamatic.com" in desc
+    return (desc.startswith("rss::payment::stream")
+            and any(host_is(p, "castamatic.com") for p in desc.split()[1:]))
 
 
 # Stand-in episode ids a boost row gets when its episode's Fountain id was not
@@ -1355,8 +1374,7 @@ def classify_keysend_stream(tx):
     bg = tx.get("boostagram") or {}
 
     our_sats   = round(int(tx.get("amount", 0) or 0) / 1000)
-    gross_msat = bg.get("valueMsatTotal") or bg.get("value_msat_total") or 0
-    total_sats = round(int(gross_msat) / 1000) if gross_msat else our_sats
+    total_sats = claimed_stream_total_sats(our_sats, bg.get("valueMsatTotal") or bg.get("value_msat_total"))
 
     pubkey = bg.get("senderPubkey") or bg.get("sender_pub_key") or bg.get("pubkey")
     npub = ""
@@ -1388,15 +1406,16 @@ def classify_castamatic_stream(tx, castamatic_cache):
     persistently cached (the data is immutable). Returns a stream record dict,
     or None if the fetch failed and we have nothing to work with."""
     desc  = tx.get("description", "") or ""
-    parts = desc.split()
-    url   = parts[-1] if parts else ""
-    if not url.startswith("http"):
+    # The memo's castamatic.com URL (a host match, never a substring: the
+    # payer writes the memo).
+    url   = next((p for p in desc.split()[1:] if host_is(p, "castamatic.com")), "")
+    if not url:
         return None
 
     data = castamatic_cache.get(url)
     if data is None:
         try:
-            data = requests.get(url, timeout=10).json()
+            data = safe_get(url, hosts=("castamatic.com",)).json()
         except Exception as e:
             print(f"  [warn] Castamatic stream fetch failed {url}: {e}")
             data = {}
@@ -1405,8 +1424,7 @@ def classify_castamatic_stream(tx, castamatic_cache):
         return None
 
     our_sats   = round(int(tx.get("amount", 0) or 0) / 1000)
-    gross_msat = data.get("value_msat_total") or 0
-    total_sats = round(int(gross_msat) / 1000) if gross_msat else our_sats
+    total_sats = claimed_stream_total_sats(our_sats, data.get("value_msat_total"))
 
     return {
         "source":      "castamatic_stream",
@@ -1930,6 +1948,32 @@ def parse_zap_receipt(ev):
     }
 
 
+# Who may sign a zap receipt to the show: the zap server behind its lud16.
+# Anyone can publish a kind 9735 that names the show with any amount; upstream
+# Local Bitcoiners booked every one of them until its security review of
+# 2026-12-10 (ported here 2026-12-15). YATA's lud16 is on getalby.com, whose zap
+# server is 79f00d3f; the lud16's current server is also read at each run, so
+# a change of wallet keeps counting. A receipt from anyone else is logged and
+# left out. (Upstream's two other entries were servers that had zapped Local
+# Bitcoiners in the past; they are not carried over.)
+KNOWN_ZAP_SERVERS = {
+    "79f00d3f5a19ec806189fcab03c1be4ff81d18ee4f653c88fac41fe03570f432",  # getalby.com
+}
+
+
+def zap_servers():
+    """KNOWN_ZAP_SERVERS plus the nostrPubkey of the show's lud16 today."""
+    allowed = set(KNOWN_ZAP_SERVERS)
+    try:
+        name, domain = (get_lud16(LB_HEX) or "").split("@", 1)
+        pk = safe_get(f"https://{domain}/.well-known/lnurlp/{name}", max_bytes=64 * 1024).json().get("nostrPubkey")
+        if isinstance(pk, str) and len(pk) == 64:
+            allowed.add(pk.lower())
+    except Exception as e:
+        print(f"  [warn] the show's zap server could not be read ({type(e).__name__}); known servers only")
+    return allowed
+
+
 def run_zaps(state):
     """Query LB's NIP-65 outbox relays for kind 9735 receipts addressed to LB.
     Dedupes by receipt id across relays. Uses state['zap_since'] as the
@@ -1969,6 +2013,8 @@ def run_zaps(state):
     )
     print(f"  Querying {len(relays)} relays for zap receipts since {since_label}...")
 
+    servers = zap_servers()
+    refused = 0
     newest_unix = saved_since
     for relay in relays:
         before = len(seen)
@@ -1981,13 +2027,21 @@ def run_zaps(state):
                 newest_unix = ts
             if eid in seen:
                 continue
+            if not verify_event(ev, kind=9735) or ev.get("pubkey") not in servers:
+                refused += 1
+                print(f"    [refused] receipt {eid[:12]}... signed by {str(ev.get('pubkey'))[:12]}..., "
+                      f"not the show's zap server (or a bad signature)")
+                seen[eid] = None
+                continue
             row = parse_zap_receipt(ev)
             if row:
                 seen[eid] = row
         print(f"    {relay[:48]:48s}  +{len(seen) - before:>4} new  (total: {len(seen)})")
 
     state["zap_since"] = newest_unix
-    return list(seen.values())
+    if refused:
+        print(f"  {refused} receipt(s) refused")
+    return [r for r in seen.values() if r]
 
 
 def write_zaps_csv(rows):

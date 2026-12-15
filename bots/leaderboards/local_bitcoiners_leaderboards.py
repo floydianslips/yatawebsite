@@ -472,7 +472,7 @@ def bl_format_note(boosters):
     lines.append("")
     lines.append("#YATA #V4V #valuechain")
     lines.append("")
-    lines.append("🎧 YATA_FOUNTAIN_URL")
+    lines.append("🎧 https://fountain.fm/show/nvzFSSD75uxqVmnchk6i")
     return "\n".join(lines)
 
 
@@ -613,7 +613,7 @@ def tb_format_note(ranked):
     lines.append("")
     lines.append("#YATA #V4V #valuechain")
     lines.append("")
-    lines.append("🎧 YATA_FOUNTAIN_URL")
+    lines.append("🎧 https://fountain.fm/show/nvzFSSD75uxqVmnchk6i")
     return "\n".join(lines)
 
 

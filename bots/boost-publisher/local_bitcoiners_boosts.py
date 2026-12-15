@@ -8,7 +8,7 @@ from datetime import datetime, timezone
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "shared"))
 from nostr_utils import (
-    load_config, publish_to_nostr, build_zap_splits_for_note,
+    load_config, publish_to_nostr, build_zap_splits_for_boost,
     write_dry_run_event, follow_all, with_header_image, STANDALONE_BOOST_IMAGE,
     npub_to_hex, nsec_to_pubkey_hex, BOOST_SCAN_RELAYS, NOSTR_RELAYS,
 )
@@ -48,6 +48,15 @@ BACKFILL = "--backfill" in sys.argv[1:]
 BACKFILL_WALLETS = {int(sys.argv[i + 1]) for i, a in enumerate(sys.argv[:-1])
                     if a == "--backfill-wallet"}
 BACKFILL_CUTOFF = "1970-01-01T00:00:00Z"
+
+# At most this many boosts published per regular live run (the security review
+# after the Primal worm, upstream Local Bitcoiners 0312587, ported 2026-12-15).
+# Each published boost signs one or two notes (standalone and board reply). The
+# rest of a bigger batch is held: the loop stops, last_seen stays behind them,
+# and the next run publishes them. The run that reaches the cap exits 1, so a
+# systemd OnFailure alert fires. The manual --backfill run is not capped (it is
+# watched by hand and dedupes on published_events).
+MAX_PUBLISH_PER_RUN = 25
 
 def _iso_to_epoch(iso):
     try:
@@ -277,6 +286,7 @@ def main():
 
     newest_ts  = last_seen
     boost_count = 0
+    published_this_run, capped = 0, False
 
     for tx in candidates:
         result = build_note_from_tx(tx, cache=cache)
@@ -471,6 +481,14 @@ def main():
                 break
             print(f"[would hold] {ph[:12]}... — {why} (CLAIM_BOOST_TAGS off; publishing as usual)")
 
+        if (not BACKFILL and nsec and not is_dry_run(DRY_RUN, info["source"])
+                and published_this_run >= MAX_PUBLISH_PER_RUN):
+            capped = True
+            ph = info.get("payment_hash", "")
+            print(f"[hold] {ph[:12]}... — {MAX_PUBLISH_PER_RUN} boosts published this run "
+                  f"already; holding this boost and the rest of this batch for the next run.")
+            break
+
         boost_count += 1
         note             = result["note_text"]
         npub             = result["sender_npub"]
@@ -498,7 +516,7 @@ def main():
             created  = _iso_to_epoch(settled_at)
             suffix   = payment_hash[:12] or None
             print("  Building zap splits...")
-            zap_tags = build_zap_splits_for_note(note, nsec) if nsec else []
+            zap_tags = build_zap_splits_for_boost(npub, info.get("guests"), nsec) if nsec else []
             if not nsec:
                 print("  [warn] No NSEC_LOCAL_BITCOINERS in config — skipping publish")
             elif effective_dryrun:
@@ -534,6 +552,7 @@ def main():
             # payment hash (the dedupe gate + what topboosts embeds) and
             # publish only the board reply, which the site's flow doesn't post.
             standalone_id = site_signed_note_id
+            published_this_run += 1
             record_published_event(published_events, payment_hash, standalone_id, settled_at,
                                        boost_session=info.get("boost_session"))
             if donor:
@@ -543,7 +562,7 @@ def main():
 
             if boost_board:
                 print("  Publishing reply to boost board (standalone is the site-signed note)...")
-                zap_tags = build_zap_splits_for_note(note, nsec)
+                zap_tags = build_zap_splits_for_boost(npub, info.get("guests"), nsec)
                 reply_ev = publish_to_nostr(note, nsec, reply_to_event_id=boost_board,
                                             extra_tags=zap_tags, return_event=True)
                 if reply_ev:
@@ -553,8 +572,9 @@ def main():
                         reply_ev, info=info, standalone_id=standalone_id, donor=donor or None))
                     wall_dirty = True
         elif nsec and not effective_dryrun:
+            published_this_run += 1
             print("  Building zap splits...")
-            zap_tags = build_zap_splits_for_note(note, nsec)
+            zap_tags = build_zap_splits_for_boost(npub, info.get("guests"), nsec)
             if zap_tags:
                 print(f"  Zap split: {len(zap_tags)} recipients")
 
@@ -608,7 +628,7 @@ def main():
                     wall_dirty = True
         elif effective_dryrun and nsec:
             print("  Building zap splits...")
-            zap_tags = build_zap_splits_for_note(note, nsec)
+            zap_tags = build_zap_splits_for_boost(npub, info.get("guests"), nsec)
             suffix   = payment_hash[:12] or None
             if site_signed_note_id:
                 standalone_id = site_signed_note_id
@@ -678,5 +698,10 @@ def main():
         print(f"  Senders this run: {len(npubs_to_follow)} ({len(set(npubs_to_follow))} unique)")
         follow_all(npubs_to_follow, nsec, dry_run=DRY_RUN)
 
+    if capped:
+        print(f"\n[warn] the publish cap ({MAX_PUBLISH_PER_RUN}) was reached; the rest are held for the next run")
+        return 1        # non-zero raises the unit's OnFailure alert
+    return 0
+
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

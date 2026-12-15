@@ -215,6 +215,7 @@
     { k: 'guests',   label: 'Guests',        c: '--bucket-guests' },
     { k: 'aquafox',  label: 'V4V Budget',    c: '--bucket-adbudget' },
     { k: 'fountain', label: 'Fountain',      c: '--bucket-fountain' },
+    { k: 'appfee',   label: 'App Fee',       c: '--bucket-appfee' },
     { k: 'samourai', label: 'Samourai Devs', c: '--bucket-samourai' },
   ];
   var APP_LABELS = { 'nostr zaps': 'Nostr Zaps' };
@@ -253,7 +254,7 @@
 
     function compute(rangeKey) {
       var start = rangeStart(rangeKey);
-      var splits = { reed: 0, rev: 0, guests: 0, aquafox: 0, fountain: 0, samourai: 0 };
+      var splits = { reed: 0, rev: 0, guests: 0, aquafox: 0, fountain: 0, appfee: 0, samourai: 0 };
       var apps = Object.create(null);
       var appCounts = Object.create(null);   // boosts (or zaps) per app; stream rows are aggregates, not counted
       var gross = 0;
@@ -269,6 +270,7 @@
           splits.guests   += row.guests_sats   || 0;
           splits.aquafox  += row.aquafox_sats  || 0;
           splits.fountain += row.fountain_sats || 0;
+          splits.appfee   += row.app_fee_sats  || 0;   // the feed's boostr-node leg; absent on older rows
         }
         var app = row.app || 'Other';
         apps[app] = (apps[app] || 0) + row.total_sats;
