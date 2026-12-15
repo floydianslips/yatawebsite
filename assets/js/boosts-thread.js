@@ -47,7 +47,7 @@ import {
 // ── Config ───────────────────────────────────────────────────────────
 // YATA's boost-board root note, published by the YATA show account (the note
 // every boost note replies to). Until it exists the boost feeds show "No boosts yet".
-export const ROOT_NEVENT = 'YATA_ROOT_NEVENT'
+export const ROOT_NEVENT = 'nevent1qqsyd7j9cuvz3erm0zwcm387mgeddu7axtxh4fc6a0wdv5xd0c6mzscpr4mhxue69uhkummnw3ezucnfw33k76twv4ezuum0vd5kzmp0qgs0vgelv3u3jlckrc2frpvej0uzuzdyesup6aeuwjyguy36t3utchqrqsqqqqqpeygktw'
 
 // The show's own pubkey, read off the root nevent's author TLV rather than
 // restated as a second constant. A card whose shown note is the show's (the

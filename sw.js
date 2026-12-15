@@ -291,7 +291,7 @@
 // lb-v114 (2026-12-13): anonymous boosters are "A YATA Listener"; LB's Ep 15 redirect, bills and
 //   fundraiser bucket removed from the widget and the stats page.
 // lb-v115 (2026-12-13): the YATA show's npub filled in (site, NIP-05, widget, bots).
-const VERSION = 'lb-v116';
+const VERSION = 'lb-v117';
 const STATIC_CACHE = `${VERSION}-static`;
 const HTML_CACHE = `${VERSION}-html`;
 const WIDGET_CACHE = `${VERSION}-widgets`;
