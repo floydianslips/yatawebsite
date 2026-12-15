@@ -461,7 +461,7 @@ def test_episode_page_link():
                                      "source": "website", "app_name": "youarethealgo.com"})
     check("website boost with no Fountain id still gets the line",
           "\n🔗 https://youarethealgo.com/ep038\n" in note)
-    show = "YATA_FOUNTAIN_URL"
+    show = bf.LB_SHOW_URL      # what _classify_keysend sets for a show-level boost
     note = bf.format_note_from_info({**base, "episode_number": None, "show_level": True,
                                      "episode_title": "", "episode_url": show})
     check("show-level keeps its URL", f"\n🔗 {show}\n" in note)
