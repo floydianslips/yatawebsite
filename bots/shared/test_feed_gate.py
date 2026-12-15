@@ -104,14 +104,14 @@ def test_unknown_host_feed():
         "https://newapp.example/boost/2":
             f'<meta name="podcast-guid" content="{bf.LB_FEED_GUID}">',
     }
-    real_get = bf.requests.get
+    real_get = bf.safe_get
 
     def fake_get(url, **kw):
         if url in pages:
             return _Resp(pages[url])
         raise OSError("unreachable")
 
-    bf.requests.get = fake_get
+    bf.safe_get = fake_get
     try:
         cache = {}
         f = bf._unknown_host_feed
@@ -125,17 +125,17 @@ def test_unknown_host_feed():
               f("https://newapp.example/boost/404", cache) == "unknown")
         # One fetch per URL per run: a batch of boosts from one app is cheap.
         calls = []
-        bf.requests.get = lambda url, **kw: (calls.append(url), fake_get(url, **kw))[1]
+        bf.safe_get = lambda url, **kw: (calls.append(url), fake_get(url, **kw))[1]
         f("https://newapp.example/boost/1", cache)
         check("a verdict already in the cache is not re-fetched", not calls)
     finally:
-        bf.requests.get = real_get
+        bf.safe_get = real_get
 
 
 # ── 4. end-to-end: the two misfiled boosts, and a real LB one ────────────────
 def test_classify_dispatch():
     print("classify_lb_tx dispatch")
-    real_get = bf.requests.get
+    real_get = bf.safe_get
 
     def fake_get(url, **kw):
         if url.startswith("https://truefans.fm/"):
@@ -143,7 +143,7 @@ def test_classify_dispatch():
                          '<script>{"title":"Chad and Reeds Podcast"}</script>')
         raise OSError("unreachable")
 
-    bf.requests.get = fake_get
+    bf.safe_get = fake_get
     try:
         # A cache whose RSS index is already built (empty) so nothing reaches
         # the network but the boost page itself.
@@ -171,7 +171,7 @@ def test_classify_dispatch():
         check("a stream on an unrecognized host is dropped",
               classify(ts, "ce362322" * 8) is None)
     finally:
-        bf.requests.get = real_get
+        bf.safe_get = real_get
 
 
 # ── 5. source scan: no BOLT11 host may be dispatched by substring ────────────
@@ -267,8 +267,8 @@ LB_KEYSEND = {
 
 def test_wallet_gate():
     print("wallet gate (feeds.LB.ingest_app_ids)")
-    real_get = bf.requests.get
-    bf.requests.get = _no_network
+    real_get = bf.safe_get
+    bf.safe_get = _no_network
     try:
         cache = _offline_cache()
         on_sub = dict(LB_KEYSEND, appId=57)
@@ -300,14 +300,14 @@ def test_wallet_gate():
         check("a website leg in the sub-wallet is logged as OUR show's second leg",
               rec["path"] == "wallet" and rec["feed"] == "localbitcoiners" and rec["our_sats"] == 32)
     finally:
-        bf.requests.get = real_get
+        bf.safe_get = real_get
 
 
 # ── 8. every drop is a record, and a URL-less BOLT11 boost is a drop ────────
 def test_unrouted_records():
     print("unrouted records")
-    real_get = bf.requests.get
-    bf.requests.get = _no_network
+    real_get = bf.safe_get
+    bf.safe_get = _no_network
     try:
         cache = _offline_cache()
         cr = dict(LB_KEYSEND, appId=35, paymentHash="ef" * 32)
@@ -337,7 +337,7 @@ def test_unrouted_records():
             if url.startswith("https://fountain.fm/episode/"):
                 return _Resp('<a href="https://fountain.fm/show/IFLdE3GAAG8B4knvF48F">show</a>')
             raise OSError("unreachable")
-        bf.requests.get = fountain_page
+        bf.safe_get = fountain_page
         cr_fountain = {"type": "incoming", "state": "settled", "appId": 35, "amount": 33000,
                        "description": "rss::payment::boost https://fountain.fm/episode/G8YZMq5ImH5H98L3BMuy hi",
                        "paymentHash": "45" * 32, "settledAt": "2026-09-13T23:12:58Z"}
@@ -352,14 +352,14 @@ def test_unrouted_records():
               bf.classify_lb_tx(cr_stream, cache) is None
               and cache["unrouted"][-1].get("feed") == "chad-and-reeds")
     finally:
-        bf.requests.get = real_get
+        bf.safe_get = real_get
 
 
 # ── 9. a website leg carries its boost_session; sessions index legs ─────────
 def test_boost_session():
     print("boost_session on website legs")
-    real_get = bf.requests.get
-    bf.requests.get = _no_network
+    real_get = bf.safe_get
+    bf.safe_get = _no_network
     try:
         cache = _offline_cache()
         ph = "23" * 32
@@ -390,7 +390,7 @@ def test_boost_session():
         check("records without a session are unchanged in shape",
               set(ev["h3"]) == {"event_id", "settled_at", "published_at"})
     finally:
-        bf.requests.get = real_get
+        bf.safe_get = real_get
 
 
 def test_podhome_move():
