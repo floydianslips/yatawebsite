@@ -305,7 +305,10 @@ def main():
         # episode_guid → <podcast:liveItem>). Note would render with no 🔗 and
         # a "LIVE!" 🎙️ that buckets nowhere. last_seen stays behind so a
         # backfill script can re-fetch these post-show.
-        if info["source"] == "keysend" and not info.get("episode_id"):
+        # The backfill keeps them when the app at least named the episode
+        # (Josh, 2026-12-15): months later they are plain episode boosts.
+        if (info["source"] == "keysend" and not info.get("episode_id")
+                and not (BACKFILL and info.get("episode_title"))):
             ph = info.get("payment_hash", "")
             print(f"[skip] live keysend boost — {ph[:12]}... {info['total_sats']:,} sats — {info.get('episode_title') or '<no title>'}")
             continue
