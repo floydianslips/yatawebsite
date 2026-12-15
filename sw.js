@@ -296,7 +296,11 @@
 // lb-v120 (2026-12-15): footer and subscribe links: dead placeholder links (Apple, Spotify, YouTube,
 //   Podcast Guru, Podverse, X, silent payment) removed; Fountain show, Podcast Index, contact email
 //   and both hosts' npubs filled in; Podverse link added; LB's Paynym removed; Episodes hero tagline no longer LB's.
-const VERSION = 'lb-v120';
+// lb-v121 (2026-12-15): security port from upstream Local Bitcoiners (after the Primal worm):
+//   zaps and merch refuse an invoice for any other amount; feed text parsed inert and no public
+//   CORS proxies; the untrusted-text rule on everything the show key signs; window.LBLogin no
+//   longer hands out the signer; activation deletes every cache not named by this version.
+const VERSION = 'lb-v121';
 const STATIC_CACHE = `${VERSION}-static`;
 const HTML_CACHE = `${VERSION}-html`;
 const WIDGET_CACHE = `${VERSION}-widgets`;
