@@ -100,14 +100,14 @@ LB = Feed(
     # Hosted on Podhome.
     feed_url="https://serve.podhome.fm/rss/cb8c973f-ed99-4658-b0d8-51524529a31d",
     feed_urls=frozenset(),
-    fountain_show_id="YATA_FOUNTAIN_SHOW_ID",
+    fountain_show_id="nvzFSSD75uxqVmnchk6i",
     # Any of these in a boost page's HTML positively names us. Deliberately
     # excludes the feed id — a bare 7-digit number matches by coincidence in a
     # page of ids and timestamps.
     page_markers=(
         "cb8c973f-ed99-4658-b0d8-51524529a31d",
         "https://serve.podhome.fm/rss/cb8c973f-ed99-4658-b0d8-51524529a31d",
-        "YATA_FOUNTAIN_SHOW_ID",
+        "nvzFSSD75uxqVmnchk6i",
         "You Are The Algorithm",
         "youarethealgo.com",
     ),
