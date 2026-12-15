@@ -56,6 +56,18 @@ def test_feed_verdict():
           v({"feed_id": "0"}) == bf.FEED_ABSENT)
     check("empty title abstains rather than voting other",
           v({"title": ""}) == bf.FEED_ABSENT)
+    # OnlyBoosts sends its own episode page as `url` and feedId "0": the page
+    # url abstains, so the title decides either way.
+    ob = "https://onlyboosts.social/episode/9c2dddfa-47bb-41e0-a0d1-7c223aa91b07"
+    check("OnlyBoosts page url + YATA title -> match",
+          v(bf._keysend_feed_meta({"podcast": "YATA - You Are The Algorithm",
+                                   "feedId": "0", "url": ob})) == bf.FEED_MATCH)
+    check("OnlyBoosts page url + another show's title -> other",
+          v(bf._keysend_feed_meta({"podcast": "Chad and Reeds Podcast",
+                                   "feedId": "0", "url": ob})) == bf.FEED_OTHER)
+    check("a real feed url still votes",
+          v(bf._keysend_feed_meta({"url": "https://example.com/other.xml"}))
+          == bf.FEED_OTHER)
     # Mixed signals are untrustworthy: one OTHER outvotes a MATCH.
     check("LB guid + another show's title -> other",
           v({"guid": bf.LB_FEED_GUID, "title": "Chad and Reeds Podcast"})

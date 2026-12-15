@@ -373,13 +373,26 @@ def lb_feed_verdict(meta):
     """feed_verdict specialized to the YATA feed."""
     return feed_verdict(meta, LB_FEED_IDENTITY)
 
+# Apps that put their own boost/episode PAGE in a boostagram's `url` instead
+# of the RSS feed URL (OnlyBoosts: "https://onlyboosts.social/episode/<id>",
+# seen on a YATA boost 2026-09-03, with feedId "0"). Such a url says nothing
+# about which feed was boosted, so it abstains instead of voting "other" and
+# the remaining signals (title, guid, feed id) decide.
+BOOST_PAGE_URL_HOSTS = ("onlyboosts.social",)
+
+def _boostagram_feed_url(u):
+    host = (urlparse(u or "").hostname or "").lower()
+    if any(host == h or host.endswith("." + h) for h in BOOST_PAGE_URL_HOSTS):
+        return None
+    return u
+
 def _keysend_feed_meta(boostagram):
     """Extract feed-identity signals from a Podcasting 2.0 keysend boostagram.
     Field-name casing varies by app, so check the known variants."""
     return {
         "feed_id":  (boostagram.get("feedId") or boostagram.get("feedID")
                      or boostagram.get("feed_id")),
-        "feed_url": boostagram.get("url"),
+        "feed_url": _boostagram_feed_url(boostagram.get("url")),
         "title":    boostagram.get("podcast"),
         "guid":     (boostagram.get("guid") or boostagram.get("feedGuid")
                      or boostagram.get("podcastGuid")),
