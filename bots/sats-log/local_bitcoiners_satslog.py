@@ -45,9 +45,9 @@ to consume. The website does all filtering/bucketing; this is just the
 raw data in a second format.
 
 Each row also carries a value-split breakdown — reed_sats / rev_sats /
-aquafox_sats / guests_sats / fountain_sats — calculated by applying the
+aquafox_sats / guests_sats / fountain_sats / app_fee_sats — calculated by applying the
 hand-maintained ruleset in ``data/value-splits.csv`` (a bot INPUT) to
-total_sats per the row's (scope, era). The five sum to total_sats.
+total_sats per the row's (scope, era). The six sum to total_sats.
 
 And ``data/zaps.csv`` + ``data/zaps.json`` — every Nostr zap receipt
 (kind 9735) addressed to the LB npub. Queried from LB's NIP-65 outbox
@@ -213,13 +213,17 @@ CSV_COLUMNS = [
     "total_sats_method",  # how total_sats was derived — see derive_total_method()
     "message",         # user-typed boost message; newlines collapsed to literal \n
     # Value-split breakdown — calculated (not measured) by applying
-    # data/value-splits.csv to total_sats per the row's (scope, era). The five
+    # data/value-splits.csv to total_sats per the row's (scope, era). The six
     # sum to total_sats. Blank when no split rule matches the row.
     "reed_sats",
     "rev_sats",
     "aquafox_sats",
     "guests_sats",
     "fountain_sats",
+    # The YATA feed's app-fee leg (the boostr node's 1%), its own bucket since
+    # 2026-12-15 (Josh). Appended after the original five; a row written before
+    # it has none, read as 0 (snapshot_existing_splits).
+    "app_fee_sats",
     # Audit split for website boosts: the portion of total_sats that landed on
     # UNCERTAIN legs (payment couldn't be confirmed — credited as successful per
     # policy, but kept separate here so we can reconcile/audit later). 0 for
@@ -619,7 +623,8 @@ def _coerce_json_value(col, raw):
     if raw == "" or raw is None:
         return None
     if col in ("total_sats", "our_sats", "reed_sats", "rev_sats",
-               "aquafox_sats", "guests_sats", "fountain_sats", "uncertain_sats"):
+               "aquafox_sats", "guests_sats", "fountain_sats", "app_fee_sats",
+               "uncertain_sats"):
         return int(raw)
     if col == "divisor":
         return float(raw)
@@ -660,11 +665,11 @@ def write_sats_json():
 # ---------------------------------------------------------------------------
 # Value-split breakdown
 #
-# Each row's total_sats is apportioned into 5 recipient buckets (Reed, Rev,
+# Each row's total_sats is apportioned into 6 recipient buckets (Reed, Rev,
 # the show's V4V wallet — the aquafox_sats column, aquafox30 until 2026-09 and
-# YATA_V4V_LN_ADDRESS since — guests, Fountain). The breakdown is calculated, not
+# YATA_V4V_LN_ADDRESS since — guests, Fountain, the app fee). The breakdown is calculated, not
 # measured — our node only ever sees its own leg of a payment — so we apply
-# the canonical split to the reconstructed total. The five columns sum
+# the canonical split to the reconstructed total. The six columns sum
 # exactly to total_sats; rounding drift lands in the largest bucket. Rows
 # with no total_sats or no matching rule get blank split columns.
 #
@@ -694,7 +699,13 @@ def write_sats_json():
 # the two implementations in agreement.
 # ---------------------------------------------------------------------------
 
-SPLIT_COLUMNS = ["reed_sats", "rev_sats", "aquafox_sats", "guests_sats", "fountain_sats"]
+SPLIT_COLUMNS = ["reed_sats", "rev_sats", "aquafox_sats", "guests_sats", "fountain_sats",
+                 "app_fee_sats"]
+# Added 2026-12-15 (Josh: the boostr node's 1% gets its own app-fee column,
+# not Permanerd's and not the guests'). Rows recorded before it carry no value
+# for it and read as 0, so their recorded breakdown is kept as it was (the 1%
+# stays in guests_sats there).
+_LATE_SPLIT_COLUMNS = {"app_fee_sats"}
 
 # Era-3 boundary: from this moment on, each episode's split lives in its
 # own <podcast:value> item block in the RSS feed. Boosts settling at/after
@@ -713,10 +724,11 @@ BUCKET_BY_ADDRESS = {
     # Permanerd). Keep in step with OUR_VALUE_ADDRESSES in
     # bots/shared/boost_formatter.py and META_PUBLISH_ALLOWLIST in
     # login-widget/src/lib/recipientOverrides.js: an address missing here
-    # doesn't error, it silently pays out as a guest. The feed's boostr node
-    # leg (1%) is not listed, so it buckets as a guest.
+    # doesn't error, it silently pays out as a guest.
     "yatapermanerd@getalby.com":     "reed_sats",
     "boostbot@fountain.fm":          "fountain_sats",
+    # The feed's app-fee leg: the boostr node (1%), a keysend node pubkey.
+    "032870511bfa0309bab3ca1832ead69eed848a4abddbc4d50e55bb2157f9525e51": "app_fee_sats",
 }
 
 # Per-host substitutions applied to RSS-derived splits before bucket
@@ -849,7 +861,7 @@ def _apply_overrides(recipients, source, episode_num=None):
 
 
 def _buckets_from_recipients(recipients):
-    """Aggregate a recipient list into the 5 fixed buckets, returned as a
+    """Aggregate a recipient list into the 6 fixed buckets, returned as a
     {bucket: pct} dict where pct values sum to 100. Anything not in
     BUCKET_BY_ADDRESS is bucketed as a guest. Returns None if the list is
     empty or sums to zero weight."""
@@ -881,6 +893,7 @@ def load_value_splits():
                 "aquafox_pct":  float(r["aquafox_pct"]),
                 "guests_pct":   float(r["guests_pct"]),
                 "fountain_pct": float(r["fountain_pct"]),
+                "app_fee_pct":  float(r.get("app_fee_pct") or 0),   # optional column
             })
     return rules
 
@@ -921,6 +934,7 @@ def _rule_to_pcts(rule):
         "aquafox_sats":  rule["aquafox_pct"],
         "guests_sats":   rule["guests_pct"],
         "fountain_sats": rule["fountain_pct"],
+        "app_fee_sats":  rule.get("app_fee_pct", 0.0),
     }
 
 
@@ -965,9 +979,9 @@ def _resolve_pcts(row, rss_blocks, csv_rules):
 
 
 def _apportion(total, weights):
-    """Split `total` across the 5 buckets in proportion to `weights` — any
+    """Split `total` across the 6 buckets in proportion to `weights` — any
     positive scale works (percentages summing to 100, or an existing sat
-    breakdown). Rounding drift lands in the largest bucket so the five columns
+    breakdown). Rounding drift lands in the largest bucket so the six columns
     sum to `total` exactly. Returns None if the weights sum to zero."""
     denom = sum(weights.get(c, 0) for c in SPLIT_COLUMNS)
     if denom <= 0:
@@ -1021,6 +1035,8 @@ def snapshot_existing_splits(existing_rows):
         buckets = {}
         for c in SPLIT_COLUMNS:
             raw = row.get(c, "")
+            if (raw == "" or raw is None) and c in _LATE_SPLIT_COLUMNS:
+                raw = "0"       # a row recorded before the column existed
             if raw == "" or raw is None:
                 buckets = None
                 break
@@ -1040,7 +1056,7 @@ def snapshot_existing_splits(existing_rows):
 
 
 def apply_value_splits(rows, rss_blocks, csv_rules, snapshot=None):
-    """Populate the 5 split columns + split_source on every row.
+    """Populate the 6 split columns + split_source on every row.
 
     A row already carried in the snapshot keeps its recorded breakdown; only a
     fresh row (or the unaccounted-for growth of a stream aggregate) is resolved
