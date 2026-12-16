@@ -132,7 +132,9 @@ export function openCardModal(card, { label = '', wide = false } = {}) {
 // identical covers read as one card repeated). Since 2026-11-26 each
 // episode has its own cover, which prints that itself; the caption stays
 // for an episode still on the show cover.
-function tileEl({ title, sub = '', img = null, glyph = '•', featured = false, badge = '', cap = null, href = '', open }) {
+// `accent` (0-4) is the episode's print accent (yata-print.css), set on the
+// <li> as data-accent; the featured card in index.html uses the same rule.
+function tileEl({ title, sub = '', img = null, glyph = '•', featured = false, badge = '', cap = null, href = '', accent = null, open }) {
   const media = h('span', { class: 'rt-media' + (isHttpUrl(img) ? '' : ' rt-media--none') })
   if (isHttpUrl(img)) {
     const im = h('img', { src: img, alt: '', loading: 'lazy', referrerpolicy: 'no-referrer' })
@@ -161,7 +163,9 @@ function tileEl({ title, sub = '', img = null, glyph = '•', featured = false, 
   ]
   if (href) {
     const a = h('a', { class: 'rt', href }, inner)
-    return h('li', { class: 'rail-tile' + (featured ? ' rail-tile--featured' : '') }, [a])
+    const li = h('li', { class: 'rail-tile' + (featured ? ' rail-tile--featured' : '') }, [a])
+    if (Number.isInteger(accent)) li.dataset.accent = String(accent)
+    return li
   }
   const btn = h('button', { class: 'rt', type: 'button' }, inner)
   let busy = false
@@ -310,6 +314,7 @@ const RAILS = {
           // the title, YATA has no places (Josh, 2026-12-15).
           cap: ep.ownArt ? null : { eyebrow: `Ep. ${e.num}`, text: '' },
           href: ep.href || `/ep${pad3(e.num)}`,
+          accent: ((Number(e.num) % 5) + 5) % 5,
         }
       })
     },

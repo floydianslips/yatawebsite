@@ -352,6 +352,7 @@ const PRECACHE_URLS = [
   '/assets/css/feeds.css',
   '/assets/css/feed-page.css',
   '/assets/css/home-rails.css',
+  '/assets/css/yata-print.css',
   '/assets/js/home-rails.js',
   '/assets/js/home-boosts.js',
   '/assets/js/episode-rank.js',

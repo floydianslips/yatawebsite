@@ -186,6 +186,20 @@ fixes, ported to YATA on 2026-12-15. Things that fail silently if missed:
 - It re-maps the widget tokens too but never touches `theme.css` or the
   widget's `var()` fallbacks, so the mirror test is unaffected.
 
+## The linocut print look (yata-print, lb-v125, 2026-12-16)
+
+To stop the homepage reading as Local Bitcoiners, `assets/css/yata-print.css`
+dresses it in the mushroom logo's print: `#latest-hero` (the brand and the
+latest episode's card in one navy band with the logo's rays and a torn
+edge; it replaced `#hero` + `#featured`), `.yata-rule` hand-cut dividers
+with a small mushroom, paper grain on the grounds, and a per-episode
+accent, `data-accent` = episode number mod 5, on the featured card
+(`index.html`) and the Top Episodes tiles (`tileEl`'s `accent` in
+`home-rails.js`). The hero is NOT `id="hero"` on purpose: dark.css
+re-scopes `#hero` to light ink and the card would go cream at night. All
+colours are `--yata-*` / `--acc-*` tokens with dark values at the bottom
+of the file; it never touches theme.css or the widget fallbacks.
+
 ## The homepage is rails, the feeds are pages (rails-homepage, lb-v95; headings and Top Episodes lb-v100)
 
 Since 2026-11-07 (Reed, after the OnlyBoosts homepage's feedback: "nobody

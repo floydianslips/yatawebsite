@@ -1,0 +1,263 @@
+/* YATA — the linocut print look (homepage, yata-print, lb-v125, 2026-12-16).
+ *
+ * The Local Bitcoiners clone wore LB's bitcoin-orange-on-brown. This sheet
+ * moves the homepage toward the mushroom logo's own print: the night navy
+ * of its ground, the cap's vermilion, ochre, bone paper, a little ink
+ * grain, and edges that look cut rather than ruled. It is additive: it only
+ * restyles the homepage pieces named below and touches no widget token, so
+ * theme.css and the widget's var() fallbacks are unaffected.
+ *
+ * - #latest-hero: the brand band and the latest episode in one print
+ *   (it replaces #hero + #featured). Not called #hero on purpose: dark.css
+ *   re-scopes #hero to light ink, which would turn the episode card cream
+ *   in dark mode. The card here follows the page's tokens like any other.
+ * - .yata-rule: the hand-cut divider with the small mushroom between the
+ *   homepage's sections.
+ * - [data-accent="0..4"]: a per-episode accent, chosen by episode number
+ *   (episode % 5) in the featured card (index.html) and the Top Episodes
+ *   tiles (home-rails.js). It prints as the "misregistered" offset under
+ *   the card / tile and colours the number and rank chip.
+ *
+ * Dark mode: every colour here is a --yata-* or --acc-* token, re-mapped
+ * at the bottom under :root[data-theme="dark"].
+ */
+
+:root {
+  --yata-night:  #1e2443;   /* the logo's ground */
+  --yata-night-d:#161a33;
+  --yata-red:    #c9442a;   /* the cap */
+  --yata-ochre:  #c98b2e;   /* the bolt */
+  --yata-bone:   #efe6cf;   /* the paper and the rays */
+  --yata-ink:    #1e2443;   /* tile frames */
+  --yata-rule:   #b9a47a;   /* divider line */
+
+  --acc-0: #c9442a;   /* vermilion */
+  --acc-1: #b97a1c;   /* ochre */
+  --acc-2: #3d5e93;   /* print blue */
+  --acc-3: #5c7d40;   /* moss */
+  --acc-4: #8d4a6c;   /* plum */
+
+  /* Ink grain: a tile of fractal noise, dark specks at low alpha. */
+  --yata-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .16 0 0 0 0 .12 0 0 0 0 .06 0 0 0 .55 -.25'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  /* Light specks, for the navy band. */
+  --yata-grain-light: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .94 0 0 0 0 .9 0 0 0 0 .8 0 0 0 .6 -.3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  /* The torn paper edge: filled below a ragged line, tiles across. Both
+     ends sit at y=9 so the repeat has no seam. */
+  --yata-torn: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='18' viewBox='0 0 240 18' preserveAspectRatio='none'%3E%3Cpath d='M0 18V9l12-3 8 5 13-6 8 4 14-5 8 6 15-3 8 5 13-7 13 3 8-4 13 6 12-4 7 5 14-6 12 4 12-6 13 5 11-2 12 5 14-2v9z'/%3E%3C/svg%3E");
+  /* A hand-cut line: a wobbling stroke. */
+  --yata-wobble: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='10' viewBox='0 0 160 10'%3E%3Cpath d='M0 5.2c9-1.6 17 1.4 27-.4s15-2 24 .6 18 1.1 27-.5 16-1.6 26 .3 17 1.3 27-.2 19-.9 29 .2' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+
+/* Paper grain on the homepage's grounds. */
+body.yata-home,
+body.yata-home :is(#quick-links, #community-band, #feeds, #home-boosts, .yata-rule) {
+  background-image: var(--yata-grain);
+}
+
+/* ── The latest-episode hero ─────────────────────────────────────────── */
+#latest-hero {
+  position: relative;
+  background-color: var(--yata-night);
+  /* The logo's sunburst, cut as thin rays from behind the mushroom, over
+     light grain. */
+  background-image:
+    var(--yata-grain-light),
+    repeating-conic-gradient(from -4deg at 19% 46%, rgba(239, 230, 207, 0.06) 0deg 1.4deg, transparent 1.4deg 7.5deg);
+  color: var(--yata-bone);
+  padding: 2.4rem 1.25rem 3.4rem;
+  overflow: hidden;
+}
+/* The torn edge into the paper below. */
+#latest-hero::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 18px;
+  background: var(--white);
+  -webkit-mask: var(--yata-torn) repeat-x left bottom / 240px 18px;
+          mask: var(--yata-torn) repeat-x left bottom / 240px 18px;
+}
+.hero-print {
+  max-width: var(--feed-track, 60rem);
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(170px, 270px) minmax(0, 1fr);
+  gap: 2.4rem;
+  align-items: center;
+}
+.hero-mark { text-align: center; }
+.hero-mark img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  border: 7px solid var(--yata-bone);
+  box-shadow: 7px 7px 0 var(--yata-red);
+  transform: rotate(-1.6deg);
+}
+.hero-title {
+  font-family: 'IM Fell English SC', Georgia, serif;
+  font-weight: 700;
+  font-size: clamp(2.4rem, 6vw, 3.6rem);
+  letter-spacing: 0.12em;
+  line-height: 1;
+  color: var(--yata-bone);
+  margin: 1.4rem 0 0.2rem;
+}
+.hero-title span {
+  display: block;
+  font-family: 'IM Fell English', Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(1rem, 2.2vw, 1.25rem);
+  letter-spacing: 0.02em;
+  margin-top: 0.35rem;
+  color: rgba(239, 230, 207, 0.82);
+}
+.hero-eyebrow {
+  display: inline-block;
+  margin: 1.1rem 0 0.8rem;
+  padding: 0.12rem 0.6rem 0.18rem;
+  background: var(--yata-red);
+  color: var(--yata-bone);
+  font-family: 'IM Fell English SC', Georgia, serif;
+  font-size: 0.95rem;
+  letter-spacing: 0.14em;
+  transform: rotate(-1deg);
+}
+#latest-hero .desc-more,
+#latest-hero #episodes-error { color: var(--text); }
+#latest-hero noscript p, #latest-hero noscript a { color: var(--yata-bone); }
+@media (max-width: 760px) {
+  #latest-hero { padding: 1.6rem 1rem 2.8rem; }
+  .hero-print { grid-template-columns: 1fr; gap: 1rem; }
+  .hero-mark {
+    display: grid;
+    grid-template-columns: 112px 1fr;
+    gap: 1.1rem;
+    align-items: center;
+    text-align: left;
+  }
+  .hero-mark img { border-width: 5px; box-shadow: 5px 5px 0 var(--yata-red); }
+  .hero-title { margin-top: 0; }
+  .hero-eyebrow { margin-top: 0.3rem; }
+}
+
+/* ── The featured card: printed, with the episode's accent ───────────── */
+.episode-card.featured[data-accent] {
+  border: 2px solid var(--yata-ink);
+  border-top-width: 2px;
+  border-radius: 4px;
+  box-shadow: 9px 9px 0 var(--ep-accent);
+  background-image: var(--yata-grain);
+}
+.episode-card.featured[data-accent] .episode-num { color: var(--ep-accent); }
+.episode-card.featured[data-accent] .episode-art {
+  border: 2px solid var(--yata-ink);
+  border-radius: 3px;
+}
+@media (max-width: 600px) {
+  .episode-card.featured[data-accent] { box-shadow: 6px 6px 0 var(--ep-accent); }
+}
+
+/* ── Per-episode accent ──────────────────────────────────────────────── */
+[data-accent="0"] { --ep-accent: var(--acc-0); }
+[data-accent="1"] { --ep-accent: var(--acc-1); }
+[data-accent="2"] { --ep-accent: var(--acc-2); }
+[data-accent="3"] { --ep-accent: var(--acc-3); }
+[data-accent="4"] { --ep-accent: var(--acc-4); }
+
+/* ── Top Episodes tiles: hand-printed ─────────────────────────────────
+   A heavier frame, square-ish corners, the accent printed a few pixels
+   off register, every tile set a hair crooked; straight on hover. The
+   list's bleed grows to keep the offset and the tilt out of the
+   scroller's clip. */
+.rail[data-rail="episodes"] .rail-list { margin: -10px -10px 0; padding: 10px 10px 0.9rem; }
+.rail-tile[data-accent] .rt-media {
+  border: 2px solid var(--yata-ink);
+  border-radius: 3px;
+  box-shadow: 5px 5px 0 var(--ep-accent);
+  transform: rotate(-1.1deg);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+.rail-tile[data-accent]:nth-child(even) .rt-media { transform: rotate(0.9deg); }
+.rail-tile[data-accent]:nth-child(3n) .rt-media { transform: rotate(-0.4deg); }
+.rail-tile[data-accent] .rt-media::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: var(--yata-grain);
+  mix-blend-mode: multiply;
+  box-shadow: inset 0 0 14px rgba(30, 36, 67, 0.28);
+}
+.rail-tile[data-accent] .rt:hover .rt-media,
+.rail-tile[data-accent] .rt:focus-visible .rt-media {
+  transform: rotate(0deg) translate(-2px, -2px);
+  box-shadow: 7px 7px 0 var(--ep-accent);
+}
+.rail-tile[data-accent] .rt-num {
+  background: var(--ep-accent);
+  color: #fffaf0;
+  border-radius: 2px;
+  z-index: 1;
+}
+.rail-tile[data-accent] .rt-cap-eyebrow {
+  font-family: 'IM Fell English SC', Georgia, serif;
+  letter-spacing: 0.08em;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rail-tile[data-accent] .rt-media { transition: none; }
+}
+
+/* ── The hand-cut divider ───────────────────────────────────────────── */
+.yata-rule {
+  background-color: var(--white);
+  color: var(--yata-rule);
+}
+.yata-rule-inner {
+  max-width: var(--feed-track, 60rem);
+  margin: 0 auto;
+  padding: 0.6rem 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+.yata-rule-inner::before,
+.yata-rule-inner::after {
+  content: '';
+  flex: 1 1 0;
+  height: 10px;
+  background: currentColor;
+  -webkit-mask: var(--yata-wobble) repeat-x left center / 160px 10px;
+          mask: var(--yata-wobble) repeat-x left center / 160px 10px;
+}
+.yata-rule-inner::after { transform: scaleX(-1); }
+.yata-rule svg { width: 30px; height: 28px; flex: none; display: block; }
+.yata-rule .cap { fill: var(--yata-red); }
+.yata-rule .dot, .yata-rule .stem { fill: var(--yata-bone); }
+.yata-rule .line { stroke: var(--yata-ink); stroke-width: 1.6; stroke-linejoin: round; }
+
+/* ── Dark mode ─────────────────────────────────────────────────────────── */
+:root[data-theme="dark"] {
+  --yata-night:  #141830;
+  --yata-night-d:#0e1124;
+  --yata-red:    #d65639;
+  --yata-ink:    #4a4f72;
+  --yata-rule:   #5a4c38;
+
+  --acc-0: #e0654a;
+  --acc-1: #d9a24a;
+  --acc-2: #7b9ccf;
+  --acc-3: #8fb06c;
+  --acc-4: #c27fa2;
+
+  --yata-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .95 0 0 0 0 .9 0 0 0 0 .8 0 0 0 .45 -.24'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+:root[data-theme="dark"] .rail-tile[data-accent] .rt-media::after {
+  mix-blend-mode: normal;
+  background-image: none;
+  box-shadow: inset 0 0 14px rgba(0, 0, 0, 0.45);
+}
+:root[data-theme="dark"] .yata-rule .line { stroke: #0e1124; }
