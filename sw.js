@@ -318,7 +318,9 @@
 // lb-v130 (2026-12-16): Friends of the Show (/friends, data/friends.json) takes the nav's
 //   Merch slot; /market stays as the merch checkout behind the homepage's Shop rail. Every
 //   page's nav is cached HTML.
-const VERSION = 'lb-v130';
+// lb-v131 (2026-12-16): "Support the Algorithm", the show's partners (data/partners.json),
+//   is the homepage's last section. index.html is cached; partners.css/.js are precached.
+const VERSION = 'lb-v131';
 const STATIC_CACHE = `${VERSION}-static`;
 const HTML_CACHE = `${VERSION}-html`;
 const WIDGET_CACHE = `${VERSION}-widgets`;
@@ -362,6 +364,9 @@ const PRECACHE_URLS = [
   '/assets/css/mixtape.css',
   '/assets/js/mixtape.js',
   '/assets/js/mixtape-section.js',
+  '/assets/css/partners.css',
+  '/assets/js/partners.js',
+  '/assets/js/partners-section.js',
   '/assets/js/home-rails.js',
   '/assets/js/home-boosts.js',
   '/assets/js/episode-rank.js',

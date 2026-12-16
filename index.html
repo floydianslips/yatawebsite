@@ -748,6 +748,7 @@
   <link rel="stylesheet" href="/assets/css/merch.css" />
   <link rel="stylesheet" href="/assets/css/feeds.css" />
   <link rel="stylesheet" href="/assets/css/home-rails.css" />
+  <link rel="stylesheet" href="/assets/css/partners.css" />
   <link rel="stylesheet" href="/assets/css/yata-print.css" />
   <link rel="stylesheet" href="/assets/css/onlyboosts.css" />
   <link rel="stylesheet" href="/assets/css/mixtape.css" />
@@ -1088,6 +1089,23 @@
     </div>
   </section>
 </div>
+
+<!-- SUPPORT THE ALGORITHM (Josh, 2026-12-16): the show's partners, their
+     referral links and promo codes, hand-edited in data/partners.json and
+     drawn by assets/js/partners-section.js. No page of its own. -->
+<div class="yata-rule" aria-hidden="true"><div class="yata-rule-inner"><svg viewBox="0 0 30 28"><path class="cap line" d="M2.5 14.5C3.5 6.5 9 2.5 15 2.5s11.5 4 12.5 12z"/><circle class="dot" cx="9" cy="9.5" r="1.7"/><circle class="dot" cx="16.5" cy="6.6" r="1.4"/><circle class="dot" cx="22" cy="10.5" r="1.6"/><path class="stem line" d="M11.5 14.5h7l1 11h-9z"/></svg></div></div>
+<section id="support-band" aria-labelledby="support-title">
+  <div class="partners-wrap">
+    <div class="partners-head">
+      <h2 class="home-module-title" id="support-title">Support the Algorithm</h2>
+      <p class="partners-sub">Shops and services we use, like, or keep hearing good things about. Some take sats, some take dollars, all of them are worth a look.</p>
+    </div>
+    <p class="partners-disclosure">Heads up: these links and codes may earn the show a commission or get you a discount.</p>
+    <ul class="partners-list" id="partners-list" aria-live="polite">
+      <li class="partner-empty">Loading the list…</li>
+    </ul>
+  </div>
+</section>
 
 <!-- ══════════════════════════════ RICH FOOTER ══════════════════════════════
      Folds the former About / Hosts / Resources / Links sections so the
@@ -1932,5 +1950,6 @@
 <script type="module" src="/assets/js/home-rails.js"></script>
 <script type="module" src="/assets/js/home-boosts.js"></script>
 <script type="module" src="/assets/js/mixtape-section.js"></script>
+<script type="module" src="/assets/js/partners-section.js"></script>
 </body>
 </html>

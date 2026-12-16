@@ -1,0 +1,47 @@
+{
+  "_readme": "Support the Algorithm, the last section of the homepage. Hand-edited: one entry per partner, shown in this order. name and url (https) are required; code, blurb and payment are optional. payment is one of \"Bitcoin\", \"Fiat\", \"Fiat or Bitcoin\", or empty to show no tag. Run node scripts/test-partners.mjs after editing.",
+  "partners": [
+    {
+      "name": "RackNerd",
+      "url": "https://my.racknerd.com/aff.php?aff=4057",
+      "code": "",
+      "blurb": "Budget VPS hosting, for when you want your own little corner of the internet.",
+      "payment": ""
+    },
+    {
+      "name": "TakeMySats",
+      "url": "https://takemysats.com/login?ref=YATA",
+      "code": "",
+      "blurb": "Shops that take sats over Lightning, with a Nostr login. The name does the rest of the explaining.",
+      "payment": "Bitcoin"
+    },
+    {
+      "name": "Postify",
+      "url": "https://postify.me/?ref=yata",
+      "code": "",
+      "blurb": "Worth a click. Follow the link and see for yourself.",
+      "payment": ""
+    },
+    {
+      "name": "pCloud",
+      "url": "https://partner.pcloud.com/r/160082",
+      "code": "",
+      "blurb": "Cloud storage for the files you would rather not lose.",
+      "payment": ""
+    },
+    {
+      "name": "Oshi Good",
+      "url": "https://oshigood.us",
+      "code": "YATA",
+      "blurb": "Small-batch nut butters, date bars and chocolate. Real food, paid in sats.",
+      "payment": "Bitcoin"
+    },
+    {
+      "name": "Sats4Snacks",
+      "url": "https://sats4snacks.com",
+      "code": "YATA",
+      "blurb": "Worth a click. Bring the code.",
+      "payment": ""
+    }
+  ]
+}

@@ -362,6 +362,17 @@ Links carry `rel="sponsored"`; keep the disclosure line on the page.
 `/market?cart=1`, the homepage's Shop with YATA rail) and the URL published
 feature notes print, so it stays served, just out of the nav.
 
+## Support the Algorithm (lb-v131, 2026-12-16)
+
+Josh's ask: the show's partners, with their referral links and promo
+codes, as the homepage's last section (`#support-band`, just above the
+footer), no page of its own and no Nostr feed. Edit `data/partners.json`
+(name, https url, optional code, blurb, payment: "Bitcoin" / "Fiat" /
+"Fiat or Bitcoin" or empty for no tag), then run
+`node scripts/test-partners.mjs`: an entry without a name or an https URL
+is dropped by `assets/js/partners.js`, and the test fails on that. Links
+carry `rel="sponsored"`; keep the disclosure line.
+
 ## Featured sections on the feeds (lb-v71 → lb-v75)
 
 Every tab has the same gold Featured box (`featuredHead()` and the credit

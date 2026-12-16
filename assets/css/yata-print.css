@@ -50,7 +50,7 @@
 
 /* Paper grain on the homepage's grounds. */
 body.yata-home,
-body.yata-home :is(#quick-links, #community-band, #feeds, #home-boosts, #shop-band, .yata-rule) {
+body.yata-home :is(#quick-links, #community-band, #feeds, #home-boosts, #shop-band, #support-band, .yata-rule) {
   background-image: var(--yata-grain);
 }
 
