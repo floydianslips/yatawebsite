@@ -58,6 +58,7 @@ from pathlib import Path
 _BOTS_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(_BOTS_ROOT / "shared"))
 from collector_common import push_file_to_vps  # noqa: E402
+from known_senders import known_sender_npub  # noqa: E402
 from donor_notes import set_donor_note, SHOW_PUBKEY_HEX  # noqa: E402,F401
 
 REPO_ROOT    = _BOTS_ROOT.parent
@@ -137,7 +138,9 @@ def build_record(event, info=None, standalone_id=None, donor=None):
         meta = {
             "payment_hash":  info.get("payment_hash"),
             "sats":          info.get("total_sats"),
-            "sender_npub":   info.get("sender_npub"),
+            # A name-only boost from a supporter Josh has identified
+            # (known_senders.py); the boost's own npub always wins.
+            "sender_npub":   known_sender_npub(info.get("sender_npub"), info.get("sender_name")),
             "sender_name":   info.get("sender_name"),
             "episode_id":    info.get("episode_id"),
             # BoostInfo says episode_number, sats.csv says episode_num; the

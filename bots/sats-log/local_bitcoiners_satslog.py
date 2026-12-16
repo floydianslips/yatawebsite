@@ -98,6 +98,7 @@ from nostr_utils import (
 )
 from collector_common import push_file_to_vps
 import lnbits_source
+from known_senders import known_sender_npub
 
 # --- Config ---
 CREDENTIALS_FILE = Path.home() / ".config/nostr-bots/credentials.env"
@@ -436,6 +437,11 @@ def apply_manual_overrides(row):
         ov = SENDER_OVERRIDES[ph]
         row["sender_npub"] = ov.get("sender_npub", "")
         row["sender_name"] = ov.get("sender_name", "")
+
+    # A name-only boost from a supporter Josh has identified (known_senders.py):
+    # exact name, and never over an npub the row already carries.
+    row["sender_npub"] = known_sender_npub(row.get("sender_npub") or "",
+                                           row.get("sender_name") or "") or ""
 
     # Divisor re-attribution — recompute total_sats from our_sats at the
     # corrected divisor. our_sats is the ground truth (what the node received);

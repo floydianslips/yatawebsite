@@ -291,6 +291,47 @@ def test_feed_splits_from_the_start():
           don[0]["reed_sats"] == 1000 and don[0]["split_source"] == "csv")
 
 
+def test_known_senders():
+    """Name-only boosts from the supporters Josh identified get their npub, by
+    exact name only, in the ledger and on the wall; a boost's own npub wins."""
+    print("known senders (name -> npub)")
+    import known_senders as ks
+    sys.path.insert(0, str(HERE.parent / "boost-publisher"))
+    import boost_wall
+    from nostr_utils import npub_to_hex
+    chad = "npub177fz5zkm87jdmf0we2nz7mm7uc2e7l64uzqrv6rvdrsg8qkrg7yqx0aaq7"
+    bull = "npub15ypxpg429uyjmp0zczuza902chuvvr4pn35wfzv8rx6cej4z8clq6jmpcx"
+    check("every npub in the map decodes",
+          all(npub_to_hex(n) for n in ks.KNOWN_SENDER_NPUBS.values()))
+    check("the three names are mapped",
+          ks.KNOWN_SENDER_NPUBS == {"ChadF": chad, "ChadF and 33 others": chad,
+                                    "The Bullish \u20bfitcoiner": bull})
+
+    def ledger(name, npub=""):
+        return sl.apply_manual_overrides({"payment_hash": "ph-ks", "sender_name": name,
+                                          "sender_npub": npub, "episode_title": ""})["sender_npub"]
+    check("ChadF -> Chad's npub", ledger("ChadF") == chad)
+    check("ChadF and 33 others -> Chad's npub", ledger("ChadF and 33 others") == chad)
+    check("The Bullish \u20bfitcoiner -> its npub", ledger("The Bullish \u20bfitcoiner") == bull)
+    check("'chadf' (case) is not mapped", ledger("chadf") == "")
+    check("'The Bullish Bitcoiner' (plain B) is not mapped", ledger("The Bullish Bitcoiner") == "")
+    check("' ChadF' (space) is not mapped", ledger(" ChadF") == "")
+    other = "npub1zqdpzty2mshxncqqxy2078qax6mlehsxmpx5095wtxw4tpepkr0s2ce6fj"
+    check("a row's own npub is never replaced", ledger("ChadF", other) == other)
+    check("idempotent on a filled row", sl.apply_manual_overrides(
+        {"payment_hash": "ph-ks", "sender_name": "ChadF", "sender_npub": chad,
+         "episode_title": ""})["sender_npub"] == chad)
+
+    ev = {"id": "e" * 64, "content": "x"}
+    rec = boost_wall.build_record(ev, info={"payment_hash": "ph", "sender_name": "ChadF"})
+    check("the wall record of a ChadF boost carries Chad's npub", rec.get("sender_npub") == chad)
+    rec = boost_wall.build_record(ev, info={"payment_hash": "ph", "sender_name": "ChadF",
+                                            "sender_npub": other})
+    check("...and never over the boost's own", rec.get("sender_npub") == other)
+    rec = boost_wall.build_record(ev, info={"payment_hash": "ph", "sender_name": "chadf"})
+    check("...and a near-miss name gets none", "sender_npub" not in rec)
+
+
 # ── 4. the website redirect mirror ───────────────────────────────────────────
 def _js_override_sources(js, const):
     """Source addresses (the keys) of one `export const <const> = { … }` map in
@@ -412,6 +453,7 @@ def main():
     for t in (test_stream_gate, test_write_unrouted, test_channel_block_bucket_map,
               test_oshi_bucket,
               test_feed_splits_from_the_start,
+              test_known_senders,
               test_website_override_mirror, test_hub_guard,
               test_reconcile_episode_ids):
         t()
