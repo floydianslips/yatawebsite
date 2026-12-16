@@ -46,10 +46,11 @@
   };
 
   // Operating costs — billed monthly, dollar-denominated, converted to
-  // sats at the time of the bill. Split 50/50 between the two host
-  // columns (reed_sats = Permanerd, rev_sats = Oshi): each host's bucket
-  // eats their half before any "profit" appears. While this list is empty
-  // the host tiles drop the "(Net)" and its * tooltip.
+  // sats at the time of the bill. All of it comes off the host column
+  // (reed_sats = Permanerd) before any "profit" appears; Oshi's column
+  // (rev_sats) is shown with the guests since he left the show (2026-12-16).
+  // While this list is empty the host tile drops the "(Net)" and its *
+  // tooltip.
   // Add a new entry each month after the bill clears.
   // YATA (2026-12-13): no bills entered yet; LB's Fountain/Riverside rows removed.
   var COSTS = [
@@ -189,12 +190,14 @@
   //
   //   Sat Splits: one tile per sats.json split column, under YATA names
   //     (the columns keep their Local Bitcoiners names: reed_sats is
-  //     Permanerd, rev_sats is Oshi, aquafox_sats holds the show's share
-  //     of Nostr zaps). A tile whose column is 0 across ALL rows is left
+  //     Permanerd, aquafox_sats holds the show's share of Nostr zaps).
+  //     rev_sats is Oshi's leg on #1 and #2; the ledger keeps it apart, the
+  //     page counts it in Guests (Josh, 2026-12-16: guest hosts and guests
+  //     share the guests' tile). A tile whose column is 0 across ALL rows is left
   //     out (Permanerd's always shows), so a bucket YATA's value block
   //     never pays doesn't sit on the page at 0; the test is all-time so
   //     the grid doesn't reshuffle between 1W / 1M / All. When COSTS has
-  //     bills, each host's tile is their share minus half of the costs
+  //     bills, the host's tile is their share minus the costs
   //     (the * explains it) and reads "(Net)". Costs accrue evenly
   //     across each bill's calendar month (COSTS), so a 1W window carries
   //     about a quarter of a month's bill and a bill dated in the future
@@ -208,13 +211,12 @@
   var RANGE_OPTIONS = [['1w', '1W'], ['1m', '1M'], ['all', 'All']];
   var VIEW_OPTIONS = [['splits', 'Sat Splits'], ['apps', 'By App']];
   var HAS_COSTS = COSTS.length > 0;
-  var HOST_NET_TIP = HAS_COSTS ? 'Total less half of the production costs' : '';
+  var HOST_NET_TIP = HAS_COSTS ? 'Total less the production costs' : '';
   var HOST_SUFFIX = HAS_COSTS ? ' (Net)' : '';
   var SPLIT_TILES = [
     { k: 'reed',     label: 'Permanerd' + HOST_SUFFIX, c: '--bucket-reed', tip: HOST_NET_TIP, always: true },
-    { k: 'rev',      label: 'Oshi' + HOST_SUFFIX,      c: '--bucket-rev',  tip: HOST_NET_TIP },
     { k: 'guests',   label: 'Guests',     c: '--bucket-guests',
-      tip: 'Guest legs of episode value blocks. Boosts recorded before Dec 15, 2026 also count the 1% app fee here' },
+      tip: 'Guest hosts\' and guests\' legs of episode value blocks. Boosts recorded before Dec 15, 2026 also count the 1% app fee here' },
     { k: 'aquafox',  label: 'Nostr Zaps', c: '--bucket-adbudget',
       tip: "The show's share of zaps to its Nostr notes" },
     { k: 'fountain', label: 'Fountain',   c: '--bucket-fountain',
@@ -264,7 +266,7 @@
 
     function compute(rangeKey) {
       var start = rangeStart(rangeKey);
-      var splits = { reed: 0, rev: 0, guests: 0, aquafox: 0, fountain: 0, appfee: 0 };
+      var splits = { reed: 0, guests: 0, aquafox: 0, fountain: 0, appfee: 0 };
       var apps = Object.create(null);
       var appCounts = Object.create(null);   // boosts (or zaps) per app; stream rows are aggregates, not counted
       var gross = 0;
@@ -273,8 +275,8 @@
         if (Date.parse(row.settled_at) < start) continue;
         gross += row.total_sats;
         splits.reed     += row.reed_sats     || 0;
-        splits.rev      += row.rev_sats      || 0;
-        splits.guests   += row.guests_sats   || 0;
+        // Guest hosts (Oshi's rev_sats) and guests share one tile.
+        splits.guests   += (row.guests_sats || 0) + (row.rev_sats || 0);
         splits.aquafox  += row.aquafox_sats  || 0;
         splits.fountain += row.fountain_sats || 0;
         splits.appfee   += row.app_fee_sats  || 0;   // the feed's boostr-node leg; absent on older rows
@@ -329,12 +331,10 @@
       var grid = document.createElement('div');
       grid.className = 'stats-tiles ' + (state.view === 'splits' ? 'stats-tiles--3' : 'stats-tiles--4');
       if (state.view === 'splits') {
-        // Each host absorbs half of the costs, capped at what they were paid
+        // The host absorbs the costs, capped at what they were paid
         // (the same rule the old cumulative chart used).
-        var half = data.splits.costs / 2;
         var shown = {
-          reed: Math.max(0, Math.round(data.splits.reed - half)),
-          rev:  Math.max(0, Math.round(data.splits.rev - half)),
+          reed: Math.max(0, Math.round(data.splits.reed - data.splits.costs)),
         };
         for (var t = 0; t < splitTiles.length; t++) {
           var def = splitTiles[t];
