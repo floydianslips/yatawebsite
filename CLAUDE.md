@@ -349,6 +349,19 @@ silently if missed:
   add its shape with a test. No comment at all prints "No liner notes.
   Just sats.", never an invented line. Text goes in through textContent.
 
+## Friends of the Show (lb-v130, 2026-12-16)
+
+Josh's ask: the nav's Merch entry became "Friends of the Show" (`/friends`),
+a hand-curated list of partners with the show's referral links and promo
+codes, no Nostr feed. Edit `data/friends.json` (name, https url, optional
+code, blurb, payment: "Bitcoin" / "Fiat" / "Fiat or Bitcoin" or empty for no
+tag), then run `node scripts/test-friends.mjs`: an entry without a name or an
+https URL is dropped by `assets/js/friends.js`, and the test fails on that.
+Links carry `rel="sponsored"`; keep the disclosure line on the page.
+`/market` is NOT retired: it is still the merch checkout (the nav cart's
+`/market?cart=1`, the homepage's Shop with YATA rail) and the URL published
+feature notes print, so it stays served, just out of the nav.
+
 ## Featured sections on the feeds (lb-v71 → lb-v75)
 
 Every tab has the same gold Featured box (`featuredHead()` and the credit

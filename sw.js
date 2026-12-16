@@ -315,7 +315,10 @@
 // lb-v126 (2026-12-16): the podcasts rail is "What Our Producers Are Listening To" (was
 //   "What Our Listeners Are Boosting"), its See-all link "See everything they have boosted".
 //   index.html is cached.
-const VERSION = 'lb-v129';
+// lb-v130 (2026-12-16): Friends of the Show (/friends, data/friends.json) takes the nav's
+//   Merch slot; /market stays as the merch checkout behind the homepage's Shop rail. Every
+//   page's nav is cached HTML.
+const VERSION = 'lb-v130';
 const STATIC_CACHE = `${VERSION}-static`;
 const HTML_CACHE = `${VERSION}-html`;
 const WIDGET_CACHE = `${VERSION}-widgets`;
