@@ -22,6 +22,7 @@
 
 # --- Bots: operational state (regenerable from Alby Hub / Nostr) ---
 bots/**/state.json
+bots/follow-packs/members.json
 bots/**/state.json.bak
 bots/**/state.json.bak-*
 bots/**/state.json.before-*

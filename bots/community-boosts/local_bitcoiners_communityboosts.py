@@ -3,11 +3,12 @@
 
 Read-only research/data bot — never signs or publishes anything to Nostr.
 Scans the wider Nostr network for kind:1 podcast-boost notes authored by
-everyone in the LB community (every npub currently on the supporters page,
-i.e. the union of every follow-pack in bots/follow-packs/state.json), then
+everyone in the YATA community (every npub currently on the supporters page,
+i.e. the membership the follow-packs bot computes into
+bots/follow-packs/members.json), then
 compiles what it finds into <repo>/data/community_boosts.json so the website
 can build "episodes our community recommends" cards. This deliberately
-excludes LB's own show (already covered by the episode pages) and is
+excludes YATA's own show (already covered by the episode pages) and is
 podcasts-only for v1 (music apps like stablekraft are dropped once their
 show's Podcast Index `medium` resolves to something other than "podcast").
 
@@ -20,7 +21,7 @@ a much slower/flakier network-wide relay scan that shouldn't risk that path.
 A kind:1 note qualifies as a community podcast boost when ALL of:
   1. It carries a NIP-73 `i` tag `podcast:item:guid:<guid>` (episode-level —
      bare `podcast:guid:<guid>` show-level mentions don't qualify).
-  2. Its `podcast:guid` isn't LB_FEED_GUID (LB's own show).
+  2. Its `podcast:guid` isn't LB_FEED_GUID (YATA's own show; the name is LB's).
   3. It has actual payment signal, one of:
        - a `t` tag of `boostagram` or `value4value`
        - a positive `amount` tag (msats)
@@ -78,7 +79,9 @@ from collector_common import fetch_events_by_authors
 
 REPO_ROOT         = Path(__file__).resolve().parent.parent.parent
 CREDENTIALS_FILE  = Path.home() / ".config/nostr-bots/credentials.env"
-FOLLOWPACKS_STATE = Path(__file__).resolve().parent.parent / "follow-packs" / "state.json"
+FOLLOWPACKS_DIR   = Path(__file__).resolve().parent.parent / "follow-packs"
+FOLLOWPACKS_MEMBERS = FOLLOWPACKS_DIR / "members.json"   # written every follow-packs run
+FOLLOWPACKS_STATE = FOLLOWPACKS_DIR / "state.json"       # written only by a live publish
 STATE_FILE        = Path(__file__).resolve().parent / "state.json"
 OUTPUT_FILE       = REPO_ROOT / "data" / "community_boosts.json"
 
@@ -238,7 +241,7 @@ def classify_boost(event, receipt_cache):
 
     if not item_guid:            # episode-level only, no show-level mentions
         return None
-    if podcast_guid == LB_FEED_GUID:   # exclude LB's own show
+    if podcast_guid == LB_FEED_GUID:   # exclude YATA's own show
         return None
 
     t_vals = {t[1] for t in tags if len(t) >= 2 and t[0] == "t"}
@@ -452,9 +455,19 @@ def push_to_vps(config):
 
 
 def load_community_npubs():
-    packs = json.loads(FOLLOWPACKS_STATE.read_text())
-    hexes = sorted({h for pack in packs.values() for h in pack.get("members", [])})
-    return hexes
+    """Hex pubkeys of the YATA community. members.json (written by every
+    follow-packs run, dry run included) comes first; the published-pack state is
+    the fallback. state.json also holds non-pack keys such as the
+    entry_grandfathered list, so only dict entries are read as packs."""
+    if FOLLOWPACKS_MEMBERS.exists():
+        data = json.loads(FOLLOWPACKS_MEMBERS.read_text())
+        return sorted(set(data.get("members") or []))
+    if FOLLOWPACKS_STATE.exists():
+        packs = json.loads(FOLLOWPACKS_STATE.read_text())
+        return sorted({h for pack in packs.values() if isinstance(pack, dict)
+                       for h in pack.get("members", [])})
+    raise SystemExit("[error] no follow-packs membership yet — run "
+                     "bots/follow-packs/local_bitcoiners_followpacks.py first")
 
 
 # ── main ──────────────────────────────────────────────────────────────────────
@@ -485,7 +498,7 @@ def main():
         b = classify_boost(ev, receipt_cache)
         if b:
             new_boosts.append(b)
-    print(f"{len(new_boosts)} classified as real episode-level boosts (LB's own show excluded)")
+    print(f"{len(new_boosts)} classified as real episode-level boosts (YATA's own show excluded)")
 
     existing = load_output()
     boosts_by_id = {b["event_id"]: b for b in existing.get("boosts", [])}

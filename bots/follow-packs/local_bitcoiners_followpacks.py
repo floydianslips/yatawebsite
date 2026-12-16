@@ -38,12 +38,17 @@ from nostr_utils import (
 from pynostr.key import PrivateKey
 from feeds import LB
 
-DRY_RUN = False   # LIVE — publishes kind-39089 packs from the show account
+DRY_RUN = True    # YATA (2026-12-16): dry run until Josh approves publishing the packs
 
 CREDENTIALS_FILE = Path.home() / ".config/nostr-bots/credentials.env"
 REPO_ROOT        = Path(__file__).resolve().parent.parent.parent
 SATS_JSON        = REPO_ROOT / "data" / "sats.json"
 STATE_FILE       = Path(__file__).resolve().parent / "state.json"
+# The computed membership, written on EVERY run (dry run included). The
+# community-boosts collector reads its author set from here, so the homepage's
+# Podcast Boosts rail does not depend on the packs having been published.
+# Holds public pubkeys only; gitignored like state.json.
+MEMBERS_FILE     = Path(__file__).resolve().parent / "members.json"
 RSS_FEED         = LB.feed_url  # the registry's (bots/shared/feeds.py)
 
 # The show account that owns the packs. Same key the boost-publisher signs with
@@ -401,6 +406,16 @@ def main():
     all_members = list(guests) + list(coders)
     for _, slug, _ in TIER_PACKS:
         all_members += tier_members.get(slug, [])
+
+    # Write the computed membership before any publish, so the community-boosts
+    # collector has its author set whether or not this run publishes anything.
+    _, all_hexes = pack_tags(ALL_PACK[0], ALL_PACK[1], all_members)
+    _, guest_hexes = pack_tags(GUESTS_PACK[0], GUESTS_PACK[1], guests)
+    MEMBERS_FILE.write_text(json.dumps({
+        "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "members":      sorted(set(all_hexes) | set(guest_hexes)),
+    }, indent=2))
+    print(f"Members: {len(set(all_hexes) | set(guest_hexes))} hex pubkeys → {MEMBERS_FILE}\n")
 
     published = 0
     # Two packs ship: Show Guests, then the combined "everyone" pack. The four
