@@ -535,7 +535,7 @@ import { rangeControl, sortControl, rangeStartMs, rangeWindow } from '/assets/js
     if (!people.length) {
       var empty = document.createElement('p');
       empty.className = 'rail-empty';
-      empty.textContent = 'No supporters yet.';
+      empty.textContent = 'Nobody here yet. Boost an episode and you are first.';
       container.appendChild(empty);
       return;
     }

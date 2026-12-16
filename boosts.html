@@ -20,8 +20,8 @@
     object-src 'none';
   " />
 
-  <title>Podcast Boosts — YATA</title>
-  <meta name="description" content="The YATA boost wall — read the latest boost messages and zaps from listeners on Nostr." />
+  <title>Listener Boosts — YATA</title>
+  <meta name="description" content="The YATA mailbag: boostagrams and zaps from listeners, the messages the show reads on air." />
   <link rel="canonical" href="https://youarethealgo.com/boosts.html" />
   <link rel="icon" type="image/png" href="assets/yata-favicon.png" />
 
@@ -36,8 +36,8 @@
   <!-- Open Graph -->
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://youarethealgo.com/boosts.html" />
-  <meta property="og:title" content="Podcast Boosts — YATA" />
-  <meta property="og:description" content="The YATA boost wall — read the latest boost messages and zaps from listeners on Nostr." />
+  <meta property="og:title" content="Listener Boosts — YATA" />
+  <meta property="og:description" content="The YATA mailbag: boostagrams and zaps from listeners, the messages the show reads on air." />
   <meta property="og:site_name" content="YATA" />
   <meta property="og:image" content="https://youarethealgo.com/assets/yata-banner.png" />
   <meta name="twitter:card" content="summary_large_image" />
@@ -383,7 +383,8 @@
 
 <!-- ══════════════════════════════ PAGE HEADER ══════════════════════════════ -->
 <section class="page-header">
-  <h1>Podcast Boosts</h1>
+  <h1>Listener Boosts</h1>
+  <p>The mailbag. Every boostagram and zap sent to the show, and the messages that get read on air.</p>
   <p class="page-header-note">This page updates every 10 minutes</p>
 </section>
 
@@ -415,8 +416,8 @@
 
     <div class="footer-col footer-about">
       <h3>YATA</h3>
-      <p>A value-for-value podcast where listeners, not an algorithm, decide what gets heard. Hosted by Permanerd.</p>
-      <p>Want to come on the show or get in touch? <a href="mailto:sayhi@youarethealgo.com">sayhi@youarethealgo.com</a></p>
+      <p>A wandering, listener-funded podcast about whatever keeps coming up: soil, mycelium, Bitcoin, Nostr and the odd places they meet. No ads and no agenda. You decide what&rsquo;s worth a listen. Hosted by Permanerd.</p>
+      <p>Got a topic, a story, or want to come on? Say hi at <a href="mailto:sayhi@youarethealgo.com">sayhi@youarethealgo.com</a></p>
       <div class="footer-hosts">
         <a class="footer-host" href="https://primal.net/p/npub1zqdpzty2mshxncqqxy2078qax6mlehsxmpx5095wtxw4tpepkr0s2ce6fj" target="_blank" rel="noopener">⚡ Permanerd</a>
       </div>
@@ -444,7 +445,7 @@
     </div>
 
     <div class="footer-col">
-      <h3>Support the Show</h3>
+      <h3>Value for Value</h3>
       <ul>
         <li><a href="lightning:yatapermanerd@getalby.com">⚡ Zap: yatapermanerd@getalby.com</a></li>
       </ul>
@@ -632,7 +633,7 @@
       // A partial paint means the thread rendered and only enrichment failed;
       // replacing it with an error screen would throw away a working feed.
       // No boost-board root configured yet (ROOT_NEVENT placeholder): empty, not an outage.
-      if (error === 'invalid-root') { $loading.style.display = 'none'; $content.innerHTML = '<p class="replies-empty">No boosts yet.</p>'; return }
+      if (error === 'invalid-root') { $loading.style.display = 'none'; $content.innerHTML = '<p class="replies-empty">The mailbag is empty. Boost an episode and yours is the first one read.</p>'; return }
       if (!painted) showError()
       return
     }

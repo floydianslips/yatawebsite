@@ -27,7 +27,7 @@ function paint() {
   $loading.style.display = 'none'
   $list.innerHTML = ''
   if (!all.length) {
-    $list.appendChild(Object.assign(document.createElement('p'), { className: 'home-boosts-note', textContent: 'No boosts yet.' }))
+    $list.appendChild(Object.assign(document.createElement('p'), { className: 'home-boosts-note', textContent: 'No boosts yet. Send one and it shows up here.' }))
     $more.hidden = true
     return
   }

@@ -309,7 +309,10 @@
 // lb-v124 (2026-12-16): homepage leftovers from the LB clone: Top Episodes drops "Solo rip"
 //   and the city caption, the Upcoming Events rail is off the homepage, the podcasts rail is
 //   "What Our Listeners Are Boosting" and hides when empty; downloads are named yata-ep###.
-const VERSION = 'lb-v124';
+// lb-v125 (2026-12-16): copy in YATA's own voice: footer about, meta descriptions, the
+//   stats / supporters / boosts headers, two rail headings, a few empty states. HTML and
+//   home-boosts.js, supporters.js are cached.
+const VERSION = 'lb-v125';
 const STATIC_CACHE = `${VERSION}-static`;
 const HTML_CACHE = `${VERSION}-html`;
 const WIDGET_CACHE = `${VERSION}-widgets`;
