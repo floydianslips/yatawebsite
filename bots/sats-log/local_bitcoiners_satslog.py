@@ -729,7 +729,13 @@ _LATE_SPLIT_COLUMNS = {"app_fee_sats"}
 # own <podcast:value> item block in the RSS feed. Boosts settling at/after
 # this timestamp use RSS-derived splits; older boosts fall back to the
 # era-1/era-2 rules in data/value-splits.csv.
-ERA3_CUTOFF = "2026-04-20T20:23:25Z"
+# YATA (2026-12-16): the show's start (FETCH_START), so every YATA row reads
+# the feed. LB's 2026-04-20 boundary sent YATA's early #1/#2 boosts to LB's
+# 49/49/2 Reed/Rev/Fountain rules, which were never YATA's; those rules are
+# gone from value-splits.csv, so a failed feed fetch leaves an episode or
+# show row blank (retried next run) instead of booking it at LB's split.
+# lb_donation rows still take their value-splits.csv rule.
+ERA3_CUTOFF = "2026-02-02T05:00:00Z"
 
 # Bucket mapping — Lightning address → split-column. Anything not listed
 # here is treated as a guest. Case-insensitive (lud16 is technically
@@ -755,6 +761,30 @@ BUCKET_BY_ADDRESS = {
     # The feed's app-fee leg: the boostr node (1%), a keysend node pubkey.
     "032870511bfa0309bab3ca1832ead69eed848a4abddbc4d50e55bb2157f9525e51": "app_fee_sats",
 }
+
+# Keysend legs on a SHARED node, matched on the node pubkey AND the
+# recipient's customKey/customValue pair, ahead of BUCKET_BY_ADDRESS. The
+# pubkey alone names a custodial node (Alby's here) that any of its users
+# can be paid through, so it is never mapped bare. Keys: (pubkey lowercased,
+# customKey, customValue).
+BUCKET_BY_NODE_CUSTOM = {
+    # #1's Permanerd leg (2026-12-16): yatapermanerd@getalby.com as a keysend
+    # to Alby's node, customKey 696969 / customValue 9.
+    ("0255fd18fde07f369aa31be4ca28cd3db47bab921745d99c6a931e8dd19d37b471", "696969", "9"):
+        "reed_sats",
+}
+
+
+def _bucket_of(recipient):
+    """The split column one parsed value recipient books to: the node +
+    custom-record map first, then the address map, else the guests."""
+    addr = (recipient.get("address") or "").lower()
+    ck, cv = recipient.get("custom_key") or "", recipient.get("custom_value") or ""
+    if ck:
+        bucket = BUCKET_BY_NODE_CUSTOM.get((addr, ck, cv))
+        if bucket:
+            return bucket
+    return BUCKET_BY_ADDRESS.get(addr, "guests_sats")
 
 # Per-host substitutions applied to RSS-derived splits before bucket
 # mapping, only for source=="website" rows. Mirrors LNADDRESS_OVERRIDES
@@ -792,9 +822,11 @@ def _recipient_overrides(episode_num):
 
 def _parse_value_block_xml(value_xml):
     """Parse one <podcast:value>…</podcast:value> XML chunk into a list of
-    recipient dicts: {address, weight}. Ignores element type (lnaddress vs
-    node) — the attribution percentage applies regardless of payment rail.
-    Returns [] if the chunk has no usable recipients."""
+    recipient dicts: {address, weight}, plus custom_key / custom_value when
+    the recipient carries them (BUCKET_BY_NODE_CUSTOM reads those). Ignores
+    element type (lnaddress vs node) — the attribution percentage applies
+    regardless of payment rail. Returns [] if the chunk has no usable
+    recipients."""
     if not value_xml:
         return []
     out = []
@@ -810,7 +842,13 @@ def _parse_value_block_xml(value_xml):
             continue
         if weight <= 0:
             continue
-        out.append({"address": addr.group(1).strip(), "weight": weight})
+        rec = {"address": addr.group(1).strip(), "weight": weight}
+        ck = re.search(r'\bcustomKey=["\']([^"\']*)["\']', attrs)
+        cv = re.search(r'\bcustomValue=["\']([^"\']*)["\']', attrs)
+        if ck and ck.group(1).strip():
+            rec["custom_key"] = ck.group(1).strip()
+            rec["custom_value"] = cv.group(1).strip() if cv else ""
+        out.append(rec)
     return out
 
 
@@ -877,11 +915,18 @@ def _apply_overrides(recipients, source, episode_num=None):
     idx_by_addr = {}
     for r in recipients:
         addr = overrides.get(r["address"], r["address"])
-        if addr in idx_by_addr:
-            out[idx_by_addr[addr]]["weight"] += r["weight"]
+        if addr != r["address"]:
+            key, rec = (addr, "", ""), {"address": addr, "weight": r["weight"]}
+        else:
+            # Unredirected legs keep their custom record, so two keysend legs
+            # on one shared node stay apart (BUCKET_BY_NODE_CUSTOM).
+            key = (addr, r.get("custom_key", ""), r.get("custom_value", ""))
+            rec = {**r}
+        if key in idx_by_addr:
+            out[idx_by_addr[key]]["weight"] += r["weight"]
             continue
-        idx_by_addr[addr] = len(out)
-        out.append({"address": addr, "weight": r["weight"]})
+        idx_by_addr[key] = len(out)
+        out.append(rec)
     return out
 
 
@@ -895,7 +940,7 @@ def _buckets_from_recipients(recipients):
         return None
     pcts = {c: 0.0 for c in SPLIT_COLUMNS}
     for r in recipients:
-        bucket = BUCKET_BY_ADDRESS.get(r["address"].lower(), "guests_sats")
+        bucket = _bucket_of(r)
         pcts[bucket] += r["weight"] * 100.0 / total_weight
     return pcts
 

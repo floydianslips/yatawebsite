@@ -209,6 +209,68 @@ def test_oshi_bucket():
           sl.forget_splits_for_episodes(sl.snapshot_existing_splits(existing), existing, set()) == 0)
 
 
+def test_feed_splits_from_the_start():
+    """#1's Permanerd keysend leg books to Permanerd's column by node AND
+    custom record (never the bare shared node), and a YATA row dated before
+    LB's 2026-04-20 boundary takes the feed's split, not LB's 49/49/2."""
+    print("#1's split and the feed from the show's start")
+    ep1 = sl._parse_value_block_xml(
+        '<podcast:value type="lightning" method="keysend">'
+        '<podcast:valueRecipient name="yatapermanerd@getalby.com" type="node" address="0255fd18fde07f369aa31be4ca28cd3db47bab921745d99c6a931e8dd19d37b471" split="48" fee="false" customKey="696969" customValue="9" />'
+        '<podcast:valueRecipient name="oshigood@rizful.com" type="lnaddress" address="oshigood@rizful.com" split="48" fee="false" customKey="lnurl_callback" customValue="https://rizful.com/lnurl_two/oshigood/get_invoice" />'
+        '<podcast:valueRecipient name="awkwardbase95@walletofsatoshi.com" type="lnaddress" address="awkwardbase95@walletofsatoshi.com" split="4" fee="false" />'
+        '</podcast:value>')
+    check("the custom record is parsed off a node leg",
+          ep1[0].get("custom_key") == "696969" and ep1[0].get("custom_value") == "9")
+    rss = {"001": ep1, "__channel__": [{"address": "yatapermanerd@getalby.com", "weight": 99},
+           {"address": "032870511bfa0309bab3ca1832ead69eed848a4abddbc4d50e55bb2157f9525e51", "weight": 1}]}
+
+    def row(settled, ep="001", source="fountain_boost", show="false", ph="ph-ep1"):
+        return {"payment_hash": ph, "kind": "boost", "source": source,
+                "settled_at": settled, "show_level": show,
+                "episode_num": ep, "total_sats": "1000"}
+
+    rules = sl.load_value_splits()
+    for source in ("fountain_boost", "website"):
+        rows = [row("2026-05-01T12:00:00Z", source=source)]
+        sl.apply_value_splits(rows, rss, rules, {})
+        r = rows[0]
+        check(f"{source}: #1 books 48/48/4 Permanerd/Oshi/guests "
+              f"(got {r['reed_sats']}/{r['rev_sats']}/{r['guests_sats']})",
+              (r["reed_sats"], r["rev_sats"], r["guests_sats"]) == (480, 480, 40))
+
+    alby = "0255fd18fde07f369aa31be4ca28cd3db47bab921745d99c6a931e8dd19d37b471"
+    check("the shared node with another custom value is a guest",
+          sl._bucket_of({"address": alby, "custom_key": "696969", "custom_value": "10"}) == "guests_sats")
+    check("the shared node bare is a guest",
+          sl._bucket_of({"address": alby}) == "guests_sats")
+    check("the shared node is not mapped in the bare-address map",
+          alby not in sl.BUCKET_BY_ADDRESS)
+
+    early = [row("2026-03-25T12:00:00Z"),
+             row("2026-03-25T12:00:00Z", ep="", show="true", ph="ph-show")]
+    sl.apply_value_splits(early, rss, rules, {})
+    e, sh = early
+    check(f"a #1 boost of 2026-03-25 takes the feed's split, not 49/49/2 "
+          f"(got {e['reed_sats']}/{e['rev_sats']}/{e['guests_sats']}/{e['fountain_sats']}, {e['split_source']})",
+          (e["reed_sats"], e["rev_sats"], e["guests_sats"], e["fountain_sats"]) == (480, 480, 40, 0)
+          and e["split_source"].startswith("rss"))
+    check(f"an early show boost takes the channel block "
+          f"(got {sh['reed_sats']}/{sh['app_fee_sats']}, {sh['split_source']})",
+          (sh["reed_sats"], sh["app_fee_sats"], sh["fountain_sats"]) == (990, 10, 0))
+
+    check("value-splits.csv holds no LB era rules",
+          sorted({r["scope"] for r in rules}) == ["lb_donation"])
+    blank = [row("2026-03-25T12:00:00Z")]
+    _, unmatched, _, _ = sl.apply_value_splits(blank, {}, rules, {})
+    check("a failed feed fetch leaves an episode row blank (retried), never LB's split",
+          unmatched == 1 and blank[0]["reed_sats"] == "")
+    don = [{**row("2026-03-25T12:00:00Z", source="lb_donation", ep=""), "payment_hash": "ph-don"}]
+    sl.apply_value_splits(don, rss, rules, {})
+    check("a donation still takes its value-splits.csv rule (all to Permanerd)",
+          don[0]["reed_sats"] == 1000 and don[0]["split_source"] == "csv")
+
+
 # ── 4. the website redirect mirror ───────────────────────────────────────────
 def _js_override_sources(js, const):
     """Source addresses (the keys) of one `export const <const> = { … }` map in
@@ -329,6 +391,7 @@ def test_reconcile_episode_ids():
 def main():
     for t in (test_stream_gate, test_write_unrouted, test_channel_block_bucket_map,
               test_oshi_bucket,
+              test_feed_splits_from_the_start,
               test_website_override_mirror, test_hub_guard,
               test_reconcile_episode_ids):
         t()
