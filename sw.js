@@ -325,7 +325,9 @@
 //   is cached HTML.
 // lb-v133 (2026-12-16): Support the Algorithm's copy: bitcoin/Nostr blurbs in
 //   data/partners.json and a "bug them to take bitcoin" line. index.html is cached.
-const VERSION = 'lb-v133';
+// lb-v134 (2026-12-16): Postify's blurb in data/partners.json (stale-while-revalidate
+//   otherwise shows the old copy for one more visit).
+const VERSION = 'lb-v134';
 const STATIC_CACHE = `${VERSION}-static`;
 const HTML_CACHE = `${VERSION}-html`;
 const WIDGET_CACHE = `${VERSION}-widgets`;
