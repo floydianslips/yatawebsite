@@ -303,10 +303,11 @@ def test_known_senders():
     bull = "npub15ypxpg429uyjmp0zczuza902chuvvr4pn35wfzv8rx6cej4z8clq6jmpcx"
     check("every npub in the map decodes",
           all(npub_to_hex(n) for n in ks.KNOWN_SENDER_NPUBS.values()))
-    check("the four names are mapped",
+    check("the six names are mapped",
           ks.KNOWN_SENDER_NPUBS == {"ChadF": chad, "ChadF and 33 others": chad,
                                     "The Bullish \u20bfitcoiner": bull,
-                                    "Wrathful T": "npub1u6h46jatm7dwdxtef3lr6nu37wuwjhu98wazgkdv870k7rag9dnqscckn9"})
+                                    "Sir TJ The Wrathful": "npub1u6h46jatm7dwdxtef3lr6nu37wuwjhu98wazgkdv870k7rag9dnqscckn9",
+                                    "Wrathful T": "npub1u6h46jatm7dwdxtef3lr6nu37wuwjhu98wazgkdv870k7rag9dnqscckn9", "Wrathful-T": "npub1u6h46jatm7dwdxtef3lr6nu37wuwjhu98wazgkdv870k7rag9dnqscckn9"})
 
     def ledger(name, npub=""):
         return sl.apply_manual_overrides({"payment_hash": "ph-ks", "sender_name": name,
@@ -325,6 +326,9 @@ def test_known_senders():
 
     wrath = "npub1u6h46jatm7dwdxtef3lr6nu37wuwjhu98wazgkdv870k7rag9dnqscckn9"
     check("Wrathful T -> its npub", ledger("Wrathful T") == wrath)
+    check("Wrathful-T -> its npub", ledger("Wrathful-T") == wrath)
+    check("Sir TJ The Wrathful -> its npub", ledger("Sir TJ The Wrathful") == wrath)
+    check("'Sir TJ the Wrathful' (lowercase t) is not mapped", ledger("Sir TJ the Wrathful") == "")
 
     # Streams: Castamatic carries no npub, so ChadF's streams were their own
     # nameless-picture card. Mapped, they join the npub's bucket.

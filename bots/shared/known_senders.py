@@ -21,9 +21,10 @@ KNOWN_SENDER_NPUBS = {
     "ChadF and 33 others": "npub177fz5zkm87jdmf0we2nz7mm7uc2e7l64uzqrv6rvdrsg8qkrg7yqx0aaq7",
     # The ₿ is U+20BF, as the boosts spell it.
     "The Bullish ₿itcoiner": "npub15ypxpg429uyjmp0zczuza902chuvvr4pn35wfzv8rx6cej4z8clq6jmpcx",
-    # The exact spelling the boosts carry was still being confirmed
-    # (2026-12-16): if it differs, correct the key here; nothing else changes.
+    # Sir TJ the Wrathful, under the three spellings his boosts carry.
+    "Sir TJ The Wrathful": "npub1u6h46jatm7dwdxtef3lr6nu37wuwjhu98wazgkdv870k7rag9dnqscckn9",
     "Wrathful T":          "npub1u6h46jatm7dwdxtef3lr6nu37wuwjhu98wazgkdv870k7rag9dnqscckn9",
+    "Wrathful-T":          "npub1u6h46jatm7dwdxtef3lr6nu37wuwjhu98wazgkdv870k7rag9dnqscckn9",
 }
 
 
