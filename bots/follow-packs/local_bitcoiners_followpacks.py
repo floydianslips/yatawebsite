@@ -58,11 +58,10 @@ PACK_IMAGE = "https://youarethealgo.com/assets/yata-logo.png"
 # by what they've boosted, same as any supporter (mirrors supporters.js, which
 # dropped the host exclusion 2026-06-11; Reed asked to be included in the packs).
 
-# Coding contributors — hardcoded, mirrors CODING_CONTRIBUTORS in supporters.js.
-# Reed maintains this by hand; keep in sync with the website list.
-CODING_CONTRIBUTORS = [
-    "npub177fz5zkm87jdmf0we2nz7mm7uc2e7l64uzqrv6rvdrsg8qkrg7yqx0aaq7",  # Chad Farrow
-]
+# Coding contributors — hardcoded, unioned into the all-supporters pack.
+# Empty for YATA (2026-12-16, Josh): Local Bitcoiners' Chad Farrow removed,
+# and YATA's site keeps no such list. An empty list adds no one.
+CODING_CONTRIBUTORS = []
 
 # Co-hosts (Reed + Rev). They host every episode, so they're never episode
 # "[guests: …]" in the RSS — but they belong in the Show Guests pack. Added via
@@ -103,8 +102,7 @@ TIER_PACKS = [
 
 GUESTS_PACK = ("lb-supporters-guests", "YATA — Show Guests")
 # Also retired 2026-08 as a published pack. CODING_CONTRIBUTORS still feeds
-# ALL_PACK, so Reed and Chad stay in the supporter set even though no coder
-# pack ships any more.
+# ALL_PACK (empty for YATA), though no coder pack ships any more.
 CODERS_PACK = ("lb-supporters-coders", "YATA — Coding Contributors")
 # Combined pack: the union of every category above — one-click "follow every
 # YATA supporter". Built from the same sources, deduped by hex, so

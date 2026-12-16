@@ -101,9 +101,8 @@ episodes' RSS shownotes. Same parse as `functions/api/guests.js` /
 `functions/_middleware.js` `parseGuests` (regex `\[guests:\s*([^\]]+)\]`,
 comma-split, validate `^npub1[02-9ac-hj-np-z]{58}$`).
 
-**Coding Contributors** — hardcoded, must match `CODING_CONTRIBUTORS` in
-`assets/js/supporters.js`:
-- Chad Farrow: `npub177fz5zkm87jdmf0we2nz7mm7uc2e7l64uzqrv6rvdrsg8qkrg7yqx0aaq7`
+**Coding Contributors** — hardcoded `CODING_CONTRIBUTORS`: none for YATA
+(2026-12-16; Local Bitcoiners' Chad Farrow removed).
 
 ## Cadence
 
