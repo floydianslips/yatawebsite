@@ -320,7 +320,10 @@
 //   page's nav is cached HTML.
 // lb-v131 (2026-12-16): "Support the Algorithm", the show's partners (data/partners.json),
 //   is the homepage's last section. index.html is cached; partners.css/.js are precached.
-const VERSION = 'lb-v131';
+// lb-v132 (2026-12-16): the /friends page is gone (its partners are the homepage's
+//   Support the Algorithm section); the nav's Show group is back to Merch. Every page's nav
+//   is cached HTML.
+const VERSION = 'lb-v132';
 const STATIC_CACHE = `${VERSION}-static`;
 const HTML_CACHE = `${VERSION}-html`;
 const WIDGET_CACHE = `${VERSION}-widgets`;

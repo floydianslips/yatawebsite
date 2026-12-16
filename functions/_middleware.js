@@ -726,7 +726,7 @@ function renderEpisodePage(ep) {
               <h4>Show</h4>
               <a href="/episodes.html"><span aria-hidden="true">🎧</span> Episodes</a>
               <a href="/stats.html"><span aria-hidden="true">📊</span> Stats</a>
-              <a href="/friends"><span aria-hidden="true">🤝</span> Friends of the Show</a>
+              <a href="/market"><span aria-hidden="true">👕</span> Merch</a>
             </div>
             <div class="nav-explore-group">
               <h4>Community</h4>
