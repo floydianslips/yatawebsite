@@ -1399,11 +1399,42 @@ def _item_episode_tag(item_xml):
             return m.group(1).lstrip("0").zfill(3)
     return None
 
+# YATA's Fountain episode page ids whose number the feed cannot give: the
+# Podhome feed's <link>s point at youarethealgo.com, so `fid_to_rss_item` is
+# empty, and a boost whose page scrape fails has no title either. Read off
+# fountain.fm/episode/<id> (2026-12-16). Add an id here when a boost on it
+# lands unnumbered.
+FOUNTAIN_EPISODE_NUMBERS = {
+    "YcBjwqiomMmXBJyzuqhP": "022",   # #22 Biochar with Normie
+}
+
+_FEED_TITLE_PREFIX_RE = re.compile(r'^\s*(?:YATA\s*-\s*You Are The Algorithm\s*•\s*)?(?:#\s*\d+\s+)?', re.I)
+
+def _norm_episode_title(title):
+    """A title compared to the feed's: Fountain's show prefix and a leading
+    "#N " cut, entities decoded, whitespace collapsed, casefolded."""
+    t = _rss_text(title or "")
+    t = _FEED_TITLE_PREFIX_RE.sub("", t)
+    return " ".join(t.split()).casefold()
+
+def _episode_number_by_feed_title(cache, title):
+    """The number of the ONE feed item whose title, "#N " stripped, equals
+    `title` (also stripped). None when no item, or more than one, matches."""
+    want = _norm_episode_title(title)
+    if len(want) < MIN_TITLE_MATCH_CHARS or is_junk_episode_title(title):
+        return None
+    index = build_rss_item_index(cache) or {}
+    nums = {e.get("episode_number") for e in index.values()
+            if e.get("episode_number") and _norm_episode_title(e.get("title")) == want}
+    return nums.pop() if len(nums) == 1 else None
+
 def episode_number_for(cache, item_guid=None, fountain_id=None, title=None):
     """An episode's zero-padded number, from the feed by identity first: the
     item <guid>, else the Fountain page id, looked up in the RSS index (whose
-    numbers come from the feed's episode tags). The title regex is the
-    fallback for a payment that names neither, or one the feed does not list."""
+    numbers come from the feed's episode tags), then FOUNTAIN_EPISODE_NUMBERS
+    and the ids the bots have learned (lb_episode_ids.json). The title regex
+    is next, then the title matched against the feed's titles with "#N "
+    stripped (a keysend that sends "Abominable Farewell" for #4)."""
     if item_guid or fountain_id:
         index = build_rss_item_index(cache)
         entry = index.get(item_guid) if item_guid else None
@@ -1411,7 +1442,13 @@ def episode_number_for(cache, item_guid=None, fountain_id=None, title=None):
             entry = (cache.get("fid_to_rss_item") or {}).get(fountain_id)
         if entry and entry.get("episode_number"):
             return entry["episode_number"]
-    return _extract_episode_number(title)
+    if fountain_id:
+        if fountain_id in FOUNTAIN_EPISODE_NUMBERS:
+            return FOUNTAIN_EPISODE_NUMBERS[fountain_id]
+        learned = [n for n, fid in (_ensure_episode_id_map(cache) or {}).items() if fid == fountain_id]
+        if len(learned) == 1:
+            return learned[0]
+    return _extract_episode_number(title) or _episode_number_by_feed_title(cache, title)
 
 # ── Unrouted payments ────────────────────────────────────────────────────────
 # Every path that decides a payment is NOT ours used to say so only as a
@@ -2015,7 +2052,10 @@ def _classify_fountain_boost(tx, desc, payment_hash, settled_at, our_msats, cach
         title_pair  = cache["title_cache"].get(episode_id) if episode_id else None
         if title_pair is None and episode_url:
             title_pair = scrape_fountain_episode(episode_url)
-            if episode_id:
+            # A failed scrape is not remembered for the run: one timeout used
+            # to leave every later boost on that episode untitled (#22's six,
+            # 2026-12-16 rebuild).
+            if episode_id and title_pair[0]:
                 cache["title_cache"][episode_id] = title_pair
         episode_title, guests = title_pair or (None, [])
 
@@ -2394,7 +2434,8 @@ def _classify_fountain_stream(tx, desc, payment_hash, settled_at, our_msats, cac
         title_pair  = cache["title_cache"].get(episode_id)
         if title_pair is None:
             title_pair = scrape_fountain_episode(episode_url)
-            cache["title_cache"][episode_id] = title_pair
+            if title_pair[0]:
+                cache["title_cache"][episode_id] = title_pair
         episode_title = title_pair[0]
     elif show_match:
         show_level = True

@@ -264,6 +264,49 @@ check("the era guard sits at the show's start",
       bf.SPLIT_CUTOFF_V3 == "2026-02-02T05:00:00Z"
       and bf.get_divisor("2026-03-25T12:00:00Z") == bf.DIVISOR_V3)
 
+# ── Episode numbers the feed's guid cannot give (2026-12-16 rebuild) ───────
+print()
+print("episode numbers by Fountain id and by feed title")
+def _titled_cache():
+    c = bf.make_cache()
+    items = {"g4": {"title": "#4 Abominable Farewell", "episode_number": "004"},
+             "g22": {"title": "#22 Biochar with Normie", "episode_number": "022"},
+             "g1": {"title": "#1 Decentralize Everything: Our YATA Origin Story", "episode_number": "001"}}
+    c["guid_to_fountain"] = items
+    c["num_to_rss_item"] = {v["episode_number"]: v for v in items.values()}
+    c["fid_to_rss_item"] = {}
+    c["episode_id_map"] = {"021": "LearnedId21xxxxxxxxx"}
+    return c
+check("#22's Fountain id gives 022 with no title",
+      bf.episode_number_for(_titled_cache(), fountain_id="YcBjwqiomMmXBJyzuqhP") == "022")
+check("an id the bots learned gives its number",
+      bf.episode_number_for(_titled_cache(), fountain_id="LearnedId21xxxxxxxxx") == "021")
+check("a keysend's bare 'Abominable Farewell' matches #4 by the feed's title",
+      bf.episode_number_for(_titled_cache(), title="Abominable Farewell") == "004")
+check("...case and spacing aside",
+      bf.episode_number_for(_titled_cache(), title="  abominable   FAREWELL ") == "004")
+check("Fountain's prefixed title without the number still matches",
+      bf.episode_number_for(_titled_cache(), title="YATA - You Are The Algorithm • Biochar with Normie") == "022")
+check("the '#N' in a title still wins", bf.episode_number_for(_titled_cache(), title="#4 Something Else") == "004")
+check("a part of a title is not a match", bf.episode_number_for(_titled_cache(), title="Abominable") is None)
+check("an unknown title is no number", bf.episode_number_for(_titled_cache(), title="Some Other Show Episode") is None)
+check("Fountain's generic page title is no number",
+      bf.episode_number_for(_titled_cache(), fountain_id="0VPv2LzBVts8tfLcVrJE",
+                            title="Fountain: Podcasts & Music") is None)
+
+import nostr_utils as _nu
+class _Page:
+    def __init__(self, t): self.text = t
+_real_get = safe_fetch.safe_get
+safe_fetch.safe_get = lambda url, **kw: _Page('<meta property="og:title" content="Fountain: Podcasts &amp; Music"/>')
+check("the scraper reads Fountain's generic page title as no title",
+      _nu.scrape_fountain_episode("https://fountain.fm/episode/0VPv2LzBVts8tfLcVrJE")[0] is None)
+safe_fetch.safe_get = lambda url, **kw: _Page('<meta property="og:title" content="YATA - You Are The Algorithm • #22 Biochar with Normie • Listen on Fountain"/>')
+check("...and a real one as its title",
+      _nu.scrape_fountain_episode("https://fountain.fm/episode/YcBjwqiomMmXBJyzuqhP")[0]
+      == "YATA - You Are The Algorithm • #22 Biochar with Normie")
+safe_fetch.safe_get = _real_get
+
 print()
 if FAILURES:
     print(f"{len(FAILURES)} FAILURE(S)")

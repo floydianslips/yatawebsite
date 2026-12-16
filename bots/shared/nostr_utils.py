@@ -133,7 +133,9 @@ def scrape_fountain_episode(episode_url, timeout=10):
             t = re.sub(r'\s*•\s*Listen on Fountain$', '', t)
             t = (t.replace('&amp;', '&').replace('&lt;', '<').replace('&gt;', '>')
                   .replace('&quot;', '"').replace('&#x27;', "'"))
-            title = t
+            # Fountain's generic page title (an episode it no longer serves,
+            # or a page that did not render) names no episode.
+            title = None if t.strip().casefold() == "fountain: podcasts & music" else t
         g = re.search(r'\[guests:\s*([^\]]*)\]', resp.text) if host_is(episode_url, "fountain.fm") else None
         if g and g.group(1).strip():
             guests = [n.strip() for n in g.group(1).split(",")
