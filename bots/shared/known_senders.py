@@ -8,7 +8,10 @@ somebody else until someone says otherwise. An npub the boost carries itself
 always wins.
 
 Applied where a sender_npub is filled: sats-log's apply_manual_overrides (every
-sats.csv row, every run) and boost_wall.build_record (both wall writers).
+boost row, every run), its stream aggregates (build_node_stream_rows for
+keysend and Castamatic, supporter_to_row for Fountain) and their split-snapshot
+key (_row_split_key), and boost_wall.build_record (both wall writers). Zap rows
+always carry an npub and no name, so they need nothing.
 """
 
 KNOWN_SENDER_NPUBS = {
@@ -18,6 +21,9 @@ KNOWN_SENDER_NPUBS = {
     "ChadF and 33 others": "npub177fz5zkm87jdmf0we2nz7mm7uc2e7l64uzqrv6rvdrsg8qkrg7yqx0aaq7",
     # The ₿ is U+20BF, as the boosts spell it.
     "The Bullish ₿itcoiner": "npub15ypxpg429uyjmp0zczuza902chuvvr4pn35wfzv8rx6cej4z8clq6jmpcx",
+    # The exact spelling the boosts carry was still being confirmed
+    # (2026-12-16): if it differs, correct the key here; nothing else changes.
+    "Wrathful T":          "npub1u6h46jatm7dwdxtef3lr6nu37wuwjhu98wazgkdv870k7rag9dnqscckn9",
 }
 
 

@@ -1085,9 +1085,12 @@ def _row_split_key(row):
     ph = row.get("payment_hash") or ""
     if ph:
         return ("hash", ph)
+    # The npub as known_senders fills it, so a name-only aggregate recorded
+    # before its name was mapped keeps its snapshot after.
+    name = row.get("sender_name", "") or ""
     return ("agg", row.get("source", "") or "", row.get("episode_id", "") or "",
-            row.get("show_level", "") or "", row.get("sender_npub", "") or "",
-            row.get("sender_name", "") or "")
+            row.get("show_level", "") or "",
+            known_sender_npub(row.get("sender_npub", "") or "", name) or "", name)
 
 
 def snapshot_existing_splits(existing_rows):
@@ -1617,7 +1620,10 @@ def build_node_stream_rows(stream_recs, ep_num_to_meta):
             continue
         eid, num, title, show_level = resolved
         bucket = "__show__" if show_level else eid
-        npub, name = rec["sender_npub"], rec["sender_name"]
+        name = rec["sender_name"]
+        # A known supporter's name-only streams join their npub's bucket
+        # (known_senders.py), so the wall shows one card, with the picture.
+        npub = known_sender_npub(rec["sender_npub"], name) or ""
         sender_key = ("npub", npub) if npub else (("name", name) if name else ("anon", ""))
         key = (bucket, sender_key, rec["source"])
 
@@ -1755,6 +1761,8 @@ def supporter_to_row(supporter, ep_id, ep_num, ep_title, show_level):
         sender_npub, sender_name = "", name
     else:
         sender_npub, sender_name = "", ""
+    # A known supporter's Fountain name gets their npub (known_senders.py).
+    sender_npub = known_sender_npub(sender_npub, sender_name) or ""
 
     meta     = supporter.get("meta") or {}
     lastseen = meta.get("lastseen") or ""

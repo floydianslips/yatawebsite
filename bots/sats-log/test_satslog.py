@@ -303,9 +303,10 @@ def test_known_senders():
     bull = "npub15ypxpg429uyjmp0zczuza902chuvvr4pn35wfzv8rx6cej4z8clq6jmpcx"
     check("every npub in the map decodes",
           all(npub_to_hex(n) for n in ks.KNOWN_SENDER_NPUBS.values()))
-    check("the three names are mapped",
+    check("the four names are mapped",
           ks.KNOWN_SENDER_NPUBS == {"ChadF": chad, "ChadF and 33 others": chad,
-                                    "The Bullish \u20bfitcoiner": bull})
+                                    "The Bullish \u20bfitcoiner": bull,
+                                    "Wrathful T": "npub1u6h46jatm7dwdxtef3lr6nu37wuwjhu98wazgkdv870k7rag9dnqscckn9"})
 
     def ledger(name, npub=""):
         return sl.apply_manual_overrides({"payment_hash": "ph-ks", "sender_name": name,
@@ -321,6 +322,41 @@ def test_known_senders():
     check("idempotent on a filled row", sl.apply_manual_overrides(
         {"payment_hash": "ph-ks", "sender_name": "ChadF", "sender_npub": chad,
          "episode_title": ""})["sender_npub"] == chad)
+
+    wrath = "npub1u6h46jatm7dwdxtef3lr6nu37wuwjhu98wazgkdv870k7rag9dnqscckn9"
+    check("Wrathful T -> its npub", ledger("Wrathful T") == wrath)
+
+    # Streams: Castamatic carries no npub, so ChadF's streams were their own
+    # nameless-picture card. Mapped, they join the npub's bucket.
+    ep_meta = {"020": ("fid020", "#20 Leaking Cookies")}
+    def stream(ph, npub="", source="castamatic_stream", sats=100):
+        return _rec("YATA", ph * 64, source=source, sender_name="ChadF",
+                    sender_npub=npub, ep_title="#20 Leaking Cookies",
+                    our_sats=sats, total_sats=sats)
+    real_index = sl.build_rss_item_index
+    sl.build_rss_item_index = lambda cache: {}   # offline
+    try:
+        rows, _ = sl.build_node_stream_rows([stream("1")], ep_meta)
+        check("a name-only ChadF Castamatic stream aggregates under Chad's npub",
+              len(rows) == 1 and rows[0]["sender_npub"] == chad and rows[0]["sender_name"] == "ChadF")
+        rows, _ = sl.build_node_stream_rows(
+            [stream("2", source="keysend_stream"), stream("3", npub=chad, source="keysend_stream")], ep_meta)
+        check(f"ChadF streams with and without his npub merge into one bucket "
+              f"({[(r['sender_npub'][:12], r['total_sats']) for r in rows]})",
+              len(rows) == 1 and rows[0]["sender_npub"] == chad and rows[0]["total_sats"] == 200)
+    finally:
+        sl.build_rss_item_index = real_index
+
+    fountain = {"_npub": "", "info": {"username": "ChadF"},
+                "stats": {"btc": {"TOTAL": {"streams": 50}}}, "meta": {}}
+    frow = sl.supporter_to_row(fountain, "fid020", "020", "t", False)
+    check("a Fountain stream from 'ChadF' carries Chad's npub", frow and frow["sender_npub"] == chad)
+
+    old_key = sl._row_split_key({"source": "castamatic_stream", "episode_id": "fid020",
+                                 "show_level": "false", "sender_npub": "", "sender_name": "ChadF"})
+    new_key = sl._row_split_key({"source": "castamatic_stream", "episode_id": "fid020",
+                                 "show_level": "false", "sender_npub": chad, "sender_name": "ChadF"})
+    check("a name-only aggregate keeps its split snapshot once its npub is filled", old_key == new_key)
 
     ev = {"id": "e" * 64, "content": "x"}
     rec = boost_wall.build_record(ev, info={"payment_hash": "ph", "sender_name": "ChadF"})
