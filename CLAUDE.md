@@ -1,15 +1,24 @@
-# Local Bitcoiners — Claude Code Notes
+# YATA (You Are The Algo) — Claude Code Notes
 
 This repo holds two related things:
 
-- **Website** (root): the public localbitcoiners.com site — `index.html`,
+- **Website** (root): the public youarethealgo.com site — `index.html`,
   `boosts.html`, `assets/`, `functions/`, `transcripts/`, etc.
 - **Bots** (`bots/`): automated Nostr publishing bots that monitor incoming
   Lightning payments via Alby Hub and publish kind-1 notes to Nostr.
 
+**This is a fork of the Local Bitcoiners site** (localbitcoiners.com),
+rebranded for YATA, hosted by Permanerd (Oshi left the show 2026-12-16).
+The dated notes below keep their upstream history: "Reed" and "Rev" are
+Local Bitcoiners' hosts, and an "lb-vNN" is a service-worker version (the
+`lb-` prefix was kept). Where a note names Reed as the person to ask, ask
+Josh. Code identifiers still say `lb` / `reed_sats` / `rev_sats` in places;
+`reed_sats` is Permanerd's column and `rev_sats` Oshi's. When a note here
+disagrees with the code, the code is the YATA truth and the note is LB's.
+
 ## Working in this repo
 
-Reed manages both the website and the bots from this directory. When asked
+Josh manages both the website and the bots from this directory. When asked
 to make changes, look at the file paths in the request to figure out which
 side you're on. Website changes don't need to know about the bots, and bot
 changes don't need to know about the website — but you're free to work on
@@ -21,7 +30,7 @@ You can freely edit bot code, configs, and refactors. The hard line is at
 *execution that can't be undone*: the bots sign with real Nostr keys and
 publish irreversible events to public relays, and they move real sats.
 
-**Confirm with Reed before running anything that signs/publishes Nostr
+**Confirm with Josh before running anything that signs/publishes Nostr
 events or sends payments** — that includes live bot runs, publish/send
 commands, and the weekly leaderboard publish path. Code edits, dry runs,
 and read-only inspection don't need a check-in.
@@ -62,7 +71,7 @@ The boost flow was ported back from the OnlyBoosts fork in 2026-08 (merge
   site's note is theirs. Change the bot's note format and
   `buildShowSiteNoteTemplate` in `login-widget/src/lib/boostagram.js`
   together, or the texts drift apart on the show's own profile. Since
-  2026-11-25 (lb-v105) both sides' 🔗 line is `https://localbitcoiners.com/ep###`,
+  2026-11-25 (lb-v105) both sides' 🔗 line is `https://youarethealgo.com/ep###`,
   never the Fountain page, so the feed's `<link>` is free to point here.
 
 Two payment-path rules ported from OnlyBoosts on 2026-09-04 (their 1f673bd5
@@ -183,8 +192,12 @@ Since 2026-11-07 (Reed, after the OnlyBoosts homepage's feedback: "nobody
 likes the tabs") `index.html` is the hero, the latest-episode card, the
 Episodes / Boosts / Stats row, then one sideways row of tiles per
 community section, the OnlyBoosts discovery homepage's shape: "Meet the Community" (the top ten supporters, round tiles, name alone, on the white
-full-width band `#community-band`), then under `#feeds` "Find Upcoming Events", "Shop with Local Bitcoiners", "Discover New Podcasts" and "Read Articles from the Community", each heading linking its own page: `events.html`, `market.html`,
-`podcasts.html`, `articles.html` (`/events` …). **Every rail heading is a
+full-width band `#community-band`), then under `#feeds` "Shop with YATA", "What Our Listeners Are Boosting" and "Read Articles from the Community", each heading linking its own page: `market.html`,
+`podcasts.html`, `articles.html`. **YATA (Josh, 2026-12-15, lb-v124):** the
+"Find Upcoming Events" rail is off the homepage (LB was a meetup show; `/events`
+still works and `RAILS.events` in `home-rails.js` is unused), and the podcasts
+rail (was "Discover New Podcasts") has `hideWhenEmpty`: no snapshot or no boosted
+episodes hides the whole section instead of an empty or error row. **Every rail heading is a
 call to action, not a label, in Title Case** (Rev on the 2026-11-08 call, Reed agreed; the wording is Reed's own, 2026-11-09:
 the site's purpose is discovery and "Community Events" told a first-time
 visitor nothing about what to do there; it replaced the one-day "Community
@@ -212,8 +225,9 @@ place parsed from the title by `episodeTileParts`: after the colon in the
 "Meetups", else episode 1's "| <Place>" tail; Reed does NOT want
 per-episode art, "the same background with the location on it"), the rank
 chip (`#1`, `T#1` on a tie) on its corner, the title cut at " w/", ": " and
-" | Ep.", the sub line "w/ <name>" ("&" between two names) or "Solo rip"
-(Reed's words, keep both), a tile is a LINK to `/ep###`, the heading links
+" | Ep.", the sub line "w/ <name>" ("&" between two names) or nothing
+(YATA, Josh 2026-12-15: LB's "Solo rip" fallback is gone, and the caption
+on the art is "Ep. N" alone, no city; YATA titles are "#14 Microwave Me"), a tile is a LINK to `/ep###`, the heading links
 `/stats#episode-leaderboard`; the inline RSS script publishes the parsed
 items as `window.__lbEpisodeItems` + the `lb:episodes` event, and
 `supporters.js` publishes the ledger rows it fetched for the Community
@@ -286,7 +300,7 @@ fail silently if missed:
   `_redirects`: `/feeds` → `/#feeds` (the rails), `/meetups`, `/newevent` →
   `/events`, `/merch` → `/market`. The note templates (three
   `FEATURE_TEMPLATE`s, `PROMOTE_TEMPLATE`, the three in the widget's
-  `eventAnnouncement.js`) print `https://localbitcoiners.com/<page>`.
+  `eventAnnouncement.js`) print `https://youarethealgo.com/<page>`.
   `nav.js`'s cart rule keys on `/market` (and the old homepage test for
   cached copies); the nav partial's Community group links the four pages.
 - **Every column is `--feed-track`** (defined in `feeds.css`): 60rem, and
@@ -312,7 +326,7 @@ filters that one file to its kind (`assets/js/featured-*.js`, shared parts in
 `featured-shared.js`). Two things fail silently if missed:
 
 - **The Feature boost pays the maker the show's reassignable leg** (34%,
-  the show's V4V wallet `lb_v4v@getalby.com`; 32% until the Podhome feed of
+  the show's wallet, YATA's `yatapermanerd@getalby.com`; 32% until the Podhome feed of
   2026-11-25 dropped Fountain's 2%) via `openShowBoost({ feature })`; see
   `login-widget/src/lib/featureSplit.js` and `BoostModal.splitsForFeature`.
   Host legs are never reassignable. A podcast episode's leg becomes the
@@ -350,10 +364,11 @@ wall (podium of 5, 21 visible, Show more / fewer); `/boosts.html` has a
 Sort + 1W/1M/All head. Things that fail silently if missed:
 
 - **`COSTS` in `assets/js/stats.js` is hand-maintained.** One entry per
-  monthly bill (Fountain + Riverside). The Rev (Net) / Reed (Net) tiles
-  subtract half of it each, prorated across the bill's calendar month, so a
-  missing month quietly overstates both hosts. Reed supplies the numbers;
-  Aug and Sep 2026 were entered at July's figure (74,700 sats).
+  monthly bill. YATA has none entered yet (LB's Fountain/Riverside rows were
+  removed 2026-12-13); while it is empty the host tile drops "(Net)". Once
+  bills exist they are subtracted from the host's tile, prorated across the
+  bill's calendar month, so a missing month quietly overstates the host.
+  Josh supplies the numbers.
 - **Sat tiers are retired.** No 100k/69k/21k buckets, rings or labels
   anywhere; `supporter-set.js` unions every kind-39089 pack the show
   publishes, so a stale tier or coders pack left on relays re-adds its
@@ -440,7 +455,7 @@ note embeds it. Things that fail silently if missed:
   same reason as `boost-record.js`, whose `metaStripParts` stays for stale
   importers and is no longer read), tested by
   `scripts/test-boost-card-meta.mjs`. The title is the record's
-  `episode_title` with the `Local Bitcoiners •` prefix cut; the number alone
+  `episode_title` with the `YATA •` prefix cut; the number alone
   is the fallback, "Show boost" for show-level records. The episode's own
   page passes `hideEpisode: true` (sats and app only; the title would restate
   the heading).
@@ -491,7 +506,7 @@ anything else stays an anchor. Things that fail silently if missed:
   `renderContentInto`, the embed snippet and the Podcast Boosts feed): a
   listen link ALONE on its line (the bot's `🔗 https://fountain.fm/episode/…`,
   Fountain's donor-note footer, BoostMeBuddy / BoostMeBitch `?podcast=`,
-  Podcast Index, pod.link, OnlyBoosts, this site's bare `localbitcoiners.com`
+  Podcast Index, pod.link, OnlyBoosts, this site's bare domain
   and `/ep###`), a share-card image (`/og/boost.png`) and the three app
   banners anywhere. A link inside the booster's sentence stays, and so do
   the 📅 / 📄 / 🛒 feature lines. Measured 2026-11-07: 597 of 616 wall
@@ -613,17 +628,17 @@ Things that fail silently if missed:
   `message` on the meta is the ledger's clean copy for the site to use under
   a Fountain note; the signed `donor_event.content` is never rewritten.
 
-## Transcripts: repo .txt for ep001–ep020, the feed's SRT after that
+## Transcripts: the feed's SRT, or a repo .txt if one is posted
 
-Since 2026-10-25 nobody hand-posts transcripts. `transcripts/` keeps the 20
-Riverside exports (15 of them with speaker labels; ep001–004 and ep006 are
-plain paragraphs) and the Download Transcript button, in all three places
+`transcripts/` holds no YATA transcripts yet (the 20 inherited
+`localbitcoiners-ep###.txt` files were LB's and were deleted 2026-12-15).
+The Download Transcript button, in all three places
 (`functions/_middleware.js` for `/ep###`, the inline episode script in
-`index.html` and `episodes.html`), uses the repo `.txt` when it exists and
-otherwise the item's `<podcast:transcript>` SRT from the feed, fetched to a
-blob and saved as `local-bitcoiners-ep###.srt` (`[data-lb-download-file]`
+`index.html` and `episodes.html`), uses `transcripts/yata-ep###.txt` when it
+exists and otherwise the item's `<podcast:transcript>` SRT from the feed,
+fetched to a blob and saved as `yata-ep###.srt` (`[data-lb-download-file]`
 in `episode-enhance.js`, the MP3 button's trick; the host ignores `download`
-cross-origin but allows CORS). Two things that fail silently if missed:
+cross-origin but allows CORS). The MP3 saves as `yata-ep###.mp3`. Two things that fail silently if missed:
 
 - **There is no `404.html`, so a missing path is the homepage with a 200.**
   "Does the .txt exist" must test for `text/plain`, never `res.ok` alone;

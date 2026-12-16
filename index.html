@@ -964,24 +964,9 @@
 </div>
 
 <div id="feeds" aria-label="Community feeds">
-  <section class="rail" data-rail="events" aria-labelledby="rail-events-title">
-    <div class="rail-head">
-      <h2 class="home-module-title" id="rail-events-title"><a href="/events">Find Upcoming Events</a></h2>
-      <a class="rail-more" href="/events">See all events →</a>
-    </div>
-    <p class="rail-cta"><a class="rail-feature" href="/events"><span class="rail-feature-bolt" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg></span><span>Feature an event</span></a></p>
-    <div class="rail-track">
-      <ol class="rail-list rail-list--skeleton" aria-hidden="true">
-      <li class="rail-tile"><span class="rt"><span class="rt-media"></span><span class="rt-title"></span><span class="rt-sub"></span></span></li>
-      <li class="rail-tile"><span class="rt"><span class="rt-media"></span><span class="rt-title"></span><span class="rt-sub"></span></span></li>
-      <li class="rail-tile"><span class="rt"><span class="rt-media"></span><span class="rt-title"></span><span class="rt-sub"></span></span></li>
-      <li class="rail-tile"><span class="rt"><span class="rt-media"></span><span class="rt-title"></span><span class="rt-sub"></span></span></li>
-      <li class="rail-tile"><span class="rt"><span class="rt-media"></span><span class="rt-title"></span><span class="rt-sub"></span></span></li>
-      <li class="rail-tile"><span class="rt"><span class="rt-media"></span><span class="rt-title"></span><span class="rt-sub"></span></span></li>
-      </ol>
-    </div>
-  </section>
-
+  <!-- The Upcoming Events rail was taken off the homepage (Josh,
+       2026-12-15: LB was a meetup show, YATA is not); /events still
+       works and RAILS.events in home-rails.js is unused until it returns. -->
   <section class="rail" data-rail="market" aria-labelledby="rail-market-title">
     <div class="rail-head">
       <h2 class="home-module-title" id="rail-market-title"><a href="/market">Shop with YATA</a></h2>
@@ -1002,7 +987,7 @@
 
   <section class="rail" data-rail="podcasts" aria-labelledby="rail-podcasts-title">
     <div class="rail-head">
-      <h2 class="home-module-title" id="rail-podcasts-title"><a href="/podcasts">Discover New Podcasts</a></h2>
+      <h2 class="home-module-title" id="rail-podcasts-title"><a href="/podcasts">What Our Listeners Are Boosting</a></h2>
       <a class="rail-more" href="/podcasts">See all boosted episodes →</a>
     </div>
     <p class="rail-cta"><a class="rail-feature" href="/podcasts"><span class="rail-feature-bolt" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg></span><span>Feature an episode</span></a></p>
@@ -1468,7 +1453,7 @@
       if (!isSafeMp3) {
         dl.disabled = true;
       } else {
-        const filename = `local-bitcoiners-ep${pad(epNum)}.mp3`;
+        const filename = `yata-ep${pad(epNum)}.mp3`;
         dl.addEventListener('click', async () => {
           const prev = dl.textContent;
           dl.disabled = true;
@@ -1500,7 +1485,7 @@
 
     // Transcript: button instead of a plain anchor so a missing file
     // can degrade gracefully. On click we HEAD-check the repo's .txt
-    // (episodes 1 to 20, hand-posted); if it exists we download it.
+    // (transcripts/yata-ep###.txt, none posted yet); if it exists we download it.
     // Otherwise we fetch the feed's SRT and hand it over as a real
     // download (the host ignores `download` cross-origin but allows
     // CORS, the MP3 button's trick). Only an episode with neither
@@ -1536,7 +1521,7 @@
             return r.blob();
           });
           const blobUrl = URL.createObjectURL(blob);
-          triggerDownload(blobUrl, `local-bitcoiners-ep${pad(epNum)}.srt`);
+          triggerDownload(blobUrl, `yata-ep${pad(epNum)}.srt`);
           setTimeout(() => URL.revokeObjectURL(blobUrl), 200);
         } else {
           // Neither a repo .txt nor a feed transcript yet. Replace the

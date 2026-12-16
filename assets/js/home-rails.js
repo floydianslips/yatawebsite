@@ -297,13 +297,18 @@ const RAILS = {
         const parts = episodeTileParts(ep.title)
         return {
           title: parts.title || ep.title || `Episode ${pad3(e.num)}`,
-          sub: parts.guest ? `w/ ${parts.guest}` : 'Solo rip',
+          // YATA titles ("#14 Microwave Me") rarely name a guest: the line
+          // is "w/ <Guest>" when one does, else empty (no "Solo rip", LB's
+          // word for a guestless episode; Josh, 2026-12-15).
+          sub: parts.guest ? `w/ ${parts.guest}` : '',
           img: ep.image || cover,
           glyph: '🎙️',
           badge: rankChip(e),
           // An episode's own cover prints its number and place; the caption
           // is for the shared show cover only (Reed, 2026-11-27).
-          cap: ep.ownArt ? null : { eyebrow: `Ep. ${e.num}`, text: parts.place },
+          // The episode number alone: LB printed the episode's city from
+          // the title, YATA has no places (Josh, 2026-12-15).
+          cap: ep.ownArt ? null : { eyebrow: `Ep. ${e.num}`, text: '' },
           href: ep.href || `/ep${pad3(e.num)}`,
         }
       })
@@ -372,7 +377,10 @@ const RAILS = {
   // boosters over the narrowest air-date window with something in it); the
   // line is the show. A featured episode the community snapshot lacks is
   // fetched from OnlyBoosts like the page's box does.
+  // hideWhenEmpty: no snapshot or nothing boosted yet hides the whole rail
+  // rather than showing an empty or error row (Josh, 2026-12-15).
   podcasts: {
+    hideWhenEmpty: true,
     empty: 'No boosted episodes yet.',
     error: 'Couldn’t load podcast boosts right now.',
     async load() {
@@ -482,9 +490,11 @@ async function loadRail(section) {
   loaded.add(key)
   try {
     const tiles = await rail.load()
+    if (rail.hideWhenEmpty && !tiles.length) { section.hidden = true; return }
     paintRail(section, tiles, rail.empty)
   } catch (e) {
     console.error(`[rails] ${key} failed`, e)
+    if (rail.hideWhenEmpty) { section.hidden = true; return }
     paintError(section, rail.error)
   }
 }

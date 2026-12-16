@@ -106,10 +106,10 @@ export async function onRequest(context) {
 }
 
 // Whether the repo ships a hand-posted transcript for this episode
-// (/transcripts/yata-ep###.txt). Episodes 1 to 20 have one, most
-// with speaker labels from the Riverside export; from ep021 on there is
-// none and the Download Transcript button links the feed's
-// <podcast:transcript> SRT instead (transcripts decision, 2026-10-25). The
+// (/transcripts/yata-ep###.txt). None ship yet (the 20 inherited from
+// the Local Bitcoiners clone were LB's and were removed, 2026-12-15), so
+// the Download Transcript button links the feed's <podcast:transcript>
+// SRT; drop a yata-ep###.txt into transcripts/ to override one. The
 // static asset binding answers from the deploy itself, so this is a local
 // lookup, not a network round trip. Without the binding (a unit harness)
 // the answer is "no", which makes the button fall through to the feed.
@@ -558,7 +558,7 @@ function renderEpisodePage(ep) {
   const transcriptBtn = ep.hasLocalTranscript
     ? `<a class="btn btn-outline" href="${htmlEscape(localTranscriptPath(ep.number))}" download>↓ Download Transcript</a>`
     : ep.transcriptUrl
-      ? `<button type="button" class="btn btn-outline" data-lb-download-file data-file-url="${htmlEscape(ep.transcriptUrl)}" data-file-name="${htmlEscape(`local-bitcoiners-ep${epPad}.srt`)}">↓ Download Transcript</button>`
+      ? `<button type="button" class="btn btn-outline" data-lb-download-file data-file-url="${htmlEscape(ep.transcriptUrl)}" data-file-name="${htmlEscape(`yata-ep${epPad}.srt`)}">↓ Download Transcript</button>`
       : "";
   const ogTitle = `Ep. ${ep.number} — ${ep.title} | YATA`;
   const ogDesc = truncate(ep.description, 200) ||
@@ -812,7 +812,7 @@ function renderEpisodePage(ep) {
       <div class="ep-overflow">
         <button type="button" class="ep-overflow-btn" aria-label="More options" aria-expanded="false">⋮</button>
         <div class="ep-overflow-menu">
-          ${ep.enclosureUrl ? `<button type="button" class="btn btn-primary" data-lb-download-mp3 data-mp3-url="${htmlEscape(ep.enclosureUrl)}" data-mp3-filename="${htmlEscape(`local-bitcoiners-ep${epPad}.mp3`)}">↓ Download MP3</button>` : ""}
+          ${ep.enclosureUrl ? `<button type="button" class="btn btn-primary" data-lb-download-mp3 data-mp3-url="${htmlEscape(ep.enclosureUrl)}" data-mp3-filename="${htmlEscape(`yata-ep${epPad}.mp3`)}">↓ Download MP3</button>` : ""}
           ${transcriptBtn}
         </div>
       </div>
