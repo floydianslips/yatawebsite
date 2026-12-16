@@ -1,4 +1,4 @@
-// The homepage's tail: the boost wall, newest first, 25 cards at a time
+// The homepage's tail: the boost wall, newest first, 5 cards at a time
 // behind a Load more button (Reed, 2026-11-08: the boosts page without its
 // sort and range, "that way the homepage kind of never ends"). The cards
 // are boosts-thread.js's (the booster's own note when the wall record has
@@ -9,7 +9,7 @@ import { fetchBoostThread, renderChildCards, getBoostMeta } from '/assets/js/boo
 import { boostTimeOf } from '/assets/js/boost-record.js'
 import { configureBoostActions } from '/assets/js/boost-actions.js'
 
-const PAGE = 25
+const PAGE = 5
 
 const $section = document.getElementById('home-boosts')
 const $loading = document.getElementById('home-boosts-loading')

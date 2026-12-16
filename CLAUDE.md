@@ -186,6 +186,19 @@ fixes, ported to YATA on 2026-12-15. Things that fail silently if missed:
 - It re-maps the widget tokens too but never touches `theme.css` or the
   widget's `var()` fallbacks, so the mirror test is unaffected.
 
+## The sticky nav and its icons (lb-v138, 2026-12-16)
+
+- **The bar is sticky only because of `overflow-x: clip`.** Every page sets
+  `html, body { overflow-x: hidden }`, which made `<body>` a scroll container
+  and the bar scrolled away. `nav.css` overrides it with `:root, :root > body
+  { overflow-x: clip }` under `@supports` (Safari < 16 keeps a scrolling
+  bar), plus `scroll-padding-top: 76px` for anchors. Put `hidden` back on
+  html/body anywhere and the bar silently stops sticking.
+- **The Explore menu's icons are inline SVG line icons** in
+  `partials/nav.html` (24px grid, 1.8 stroke, `currentColor`), not emoji;
+  run `node scripts/sync-partials.js` after editing them (it also updates
+  the `/ep###` nav in `functions/_middleware.js`).
+
 ## The linocut print look (yata-print, lb-v125, 2026-12-16)
 
 To stop the homepage reading as Local Bitcoiners, `assets/css/yata-print.css`
@@ -250,7 +263,7 @@ so the rail fetches neither twice (it fetches `/api/sats` itself only when
 no `lb:sats` comes inside 15 s). Latest Boosts keeps its name (Rev: the
 endless boost feed is right as it is). The page ends in Latest Boosts
 (`#home-boosts`, `home-boosts.js`, 2026-11-08):
-the boost wall's cards newest first, 25 per "Load more boosts", in the
+the boost wall's cards newest first, 5 per "Load more boosts" (Josh, 2026-12-16, lb-v138; was 25), in the
 page's own `--feed-track` column, without the boosts page's sort and
 range and without the New Member badge; `fetchBoostThread` +
 `renderChildCards` + `configureBoostActions` exactly as `boosts.html`, and

@@ -4,6 +4,21 @@
  * rules left over from before unification. Uses the page-level CSS vars
  * (--navy, --cream, etc.) defined in each page's :root. */
 
+/* ── Sticky bar ──
+   Every page sets `html, body { overflow-x: hidden }` (inline or in
+   feed-page.css / episode.css), and with both set, <body> becomes a scroll
+   container of its own that never scrolls, so `position: sticky` on the bar
+   stuck to it and scrolled away with the page. `clip` cuts the overflow
+   the same way without making a scroll container. :root outranks the
+   pages' `html, body`, whatever order the sheets load in. Browsers without
+   `clip` (Safari < 16) keep `hidden` and a bar that scrolls away.
+   scroll-padding keeps anchor targets (#site-footer, #episode-leaderboard,
+   …) from landing under the 64px bar. */
+@supports (overflow-x: clip) {
+  :root, :root > body { overflow-x: clip; }
+}
+:root { scroll-padding-top: 76px; }
+
 /* ── Bar ── */
 #top-nav {
   position: sticky;
@@ -69,7 +84,12 @@
   color: var(--green-d);
   border-color: var(--green);
 }
-.nav-explore-glyph { font-size: 0.95em; line-height: 1; }
+.nav-explore-glyph { display: inline-flex; line-height: 1; }
+/* The menu's icons: one hand-drawn line set (nav.html), stroked in
+   currentColor so they follow the link's colour, light or dark. */
+.nav-ico { width: 1.05em; height: 1.05em; display: block; }
+.nav-explore-glyph .nav-ico { width: 1.1em; height: 1.1em; }
+.nav-ico-wrap { display: inline-flex; }
 .nav-explore .caret { font-size: 0.7em; transition: transform 0.15s; }
 .nav-explore[open] .caret { transform: rotate(180deg); }
 
@@ -125,7 +145,9 @@
   padding: 0.4rem 0;
   transition: color 0.12s;
 }
-.nav-explore-group a span { width: 1.2rem; text-align: center; flex-shrink: 0; }
+.nav-explore-group a .nav-ico-wrap { width: 1.2rem; justify-content: center; flex-shrink: 0; }
+.nav-explore-group a .nav-ico { width: 1.15rem; height: 1.15rem; }
+.nav-explore-home .nav-ico { width: 1.1rem; height: 1.1rem; }
 .nav-explore-group a:hover { color: var(--green-d); }
 .nav-explore-close {
   background: rgba(255,255,255,0.08);
@@ -269,10 +291,11 @@
   .nav-explore .caret { display: none; }
   #lb-boost-slot { flex-shrink: 0; }
   /* Swap the compass for a hamburger so it clearly reads as a menu, not a
-     link. It morphs to ✕ while the full-screen overlay is open. The 🧭 emoji
-     in the markup is hidden and replaced via a pseudo-element (CSS-only so it
-     applies to every page's inlined nav at once). */
+     link. It morphs to ✕ while the full-screen overlay is open. The compass
+     icon in the markup is hidden and replaced via a pseudo-element (CSS-only
+     so it applies to every page's inlined nav at once). */
   .nav-explore-glyph { font-size: 0; }
+  .nav-explore-glyph .nav-ico { display: none; }
   .nav-explore-glyph::before {
     content: '\2630';   /* ☰ */
     font-size: 1.15rem;
@@ -305,7 +328,7 @@
   .nav-explore-groups { grid-template-columns: 1fr; gap: 1.5rem; }
   .nav-explore-group h4 { font-size: 0.8rem; margin-bottom: 0.65rem; }
   .nav-explore-group a { font-size: 1.05rem; padding: 0.55rem 0; }
-  body.nav-explore-open { overflow: hidden; }
+  :root > body.nav-explore-open { overflow: hidden; }
 }
 @media (max-width: 420px) {
   .nav-logo { width: 36px; height: 36px; }
