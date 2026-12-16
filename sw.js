@@ -304,7 +304,9 @@
 // lb-v122 (2026-12-16): stats page Sat Splits under YATA names: the Samourai Devs tile and the
 //   "(Net)"/costs tooltip (no bills) gone, V4V Budget is Nostr Zaps, tiles with no sats hidden,
 //   a * note on each split. stats.js and stats.html are cached.
-const VERSION = 'lb-v122';
+// lb-v123 (2026-12-16): Oshi has left the show: footer, meta descriptions and JSON-LD say
+//   "Hosted by Permanerd" (the /ep### pages still list Oshi among HOSTS). HTML is cached.
+const VERSION = 'lb-v123';
 const STATIC_CACHE = `${VERSION}-static`;
 const HTML_CACHE = `${VERSION}-html`;
 const WIDGET_CACHE = `${VERSION}-widgets`;
