@@ -177,6 +177,12 @@ EXTRA_WALLETS = {int(sys.argv[i + 1]) for i, a in enumerate(sys.argv[:-1])
 # it re-attributes past sats at TODAY's split of that episode.
 RESPLIT_EPISODES = {str(int(sys.argv[i + 1])).zfill(3)
                     for i, a in enumerate(sys.argv[:-1]) if a == "--resplit-episode"}
+# `--resplit-before ISO` (one run only): the same for every row settled before
+# ISO, show-level rows included. For the rows booked at LB's 49/49/2 rules
+# before ERA3_CUTOFF moved to the show's start (2026-12-16): pass LB's old
+# boundary, 2026-04-20T20:23:25Z.
+RESPLIT_BEFORE = next((sys.argv[i + 1] for i, a in enumerate(sys.argv[:-1])
+                       if a == "--resplit-before"), "")
 
 # Deliver the website-facing JSON to the VPS (Caddy-served at relay.mynostr.app,
 # read by the site via /api/*) and back up the derived CSVs + zap-note cache
@@ -1134,6 +1140,21 @@ def forget_splits_for_episodes(snapshot, existing_rows, episode_nums):
     dropped = 0
     for row in existing_rows:
         if (row.get("episode_num") or "") in episode_nums:
+            if snapshot.pop(_row_split_key(row), None) is not None:
+                dropped += 1
+    return dropped
+
+
+def forget_splits_before(snapshot, existing_rows, before_iso):
+    """Drop from `snapshot` the entries of every row settled before
+    `before_iso` (an ISO timestamp, compared as text like every settled_at
+    here). Returns how many were dropped. The `--resplit-before` path."""
+    if not before_iso:
+        return 0
+    dropped = 0
+    for row in existing_rows:
+        settled = row.get("settled_at") or ""
+        if settled and settled < before_iso:
             if snapshot.pop(_row_split_key(row), None) is not None:
                 dropped += 1
     return dropped
@@ -2674,6 +2695,10 @@ def main():
         n_resplit = forget_splits_for_episodes(split_snapshot, existing_rows, RESPLIT_EPISODES)
         print(f"[resplit-episode] {sorted(RESPLIT_EPISODES)}: {n_resplit} recorded "
               f"split(s) forgotten, resolved again at the current split")
+    if RESPLIT_BEFORE:
+        n_resplit = forget_splits_before(split_snapshot, existing_rows, RESPLIT_BEFORE)
+        print(f"[resplit-before] {RESPLIT_BEFORE}: {n_resplit} recorded split(s) "
+              f"forgotten, resolved again at the current split")
     split_matched, split_unmatched, unmatched_nums, split_frozen = apply_value_splits(
         all_rows, rss_blocks, splits_rules, split_snapshot,
     )

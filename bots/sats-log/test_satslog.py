@@ -259,6 +259,26 @@ def test_feed_splits_from_the_start():
           f"(got {sh['reed_sats']}/{sh['app_fee_sats']}, {sh['split_source']})",
           (sh["reed_sats"], sh["app_fee_sats"], sh["fountain_sats"]) == (990, 10, 0))
 
+    # --resplit-before: an early row booked at LB's 49/49/2 resolves again.
+    lb_booked = {**row("2026-03-25T12:00:00Z", ph="ph-lb"), "reed_sats": "490",
+                 "rev_sats": "490", "aquafox_sats": "0", "guests_sats": "0",
+                 "fountain_sats": "20", "app_fee_sats": "0", "split_source": "csv"}
+    late = {**row("2026-05-01T12:00:00Z", ph="ph-late"), "reed_sats": "1000",
+            "rev_sats": "0", "aquafox_sats": "0", "guests_sats": "0",
+            "fountain_sats": "0", "app_fee_sats": "0", "split_source": "manual"}
+    existing = [lb_booked, late]
+    snap = sl.snapshot_existing_splits(existing)
+    n = sl.forget_splits_before(snap, existing, "2026-04-20T20:23:25Z")
+    redone = [dict(x) for x in existing]
+    sl.apply_value_splits(redone, rss, rules, snap)
+    check(f"--resplit-before forgets only the early row and re-books it at #1's split "
+          f"(n={n}, got {redone[0]['reed_sats']}/{redone[0]['rev_sats']}/{redone[0]['fountain_sats']})",
+          n == 1 and (redone[0]["reed_sats"], redone[0]["rev_sats"], redone[0]["guests_sats"],
+                      redone[0]["fountain_sats"]) == (480, 480, 40, 0)
+          and redone[1]["reed_sats"] == 1000 and redone[1]["split_source"] == "manual")
+    check("no date given, nothing forgotten",
+          sl.forget_splits_before(sl.snapshot_existing_splits(existing), existing, "") == 0)
+
     check("value-splits.csv holds no LB era rules",
           sorted({r["scope"] for r in rules}) == ["lb_donation"])
     blank = [row("2026-03-25T12:00:00Z")]
