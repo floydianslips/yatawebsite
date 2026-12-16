@@ -1337,13 +1337,18 @@ def _unknown_host_feed(episode_url, cache):
     return verdict
 
 def _extract_episode_number(title):
-    """Pull a zero-padded episode number from an LB title string. None if absent.
-    Matches the convention used by episodesats / topboosts."""
+    """Pull a zero-padded episode number from a title string. None if absent.
+    Matches the convention used by episodesats / topboosts. LB's forms
+    ("001." at the start, "Ep. NNN") first, then YATA's "#14 Title" (also
+    after Fountain's "YATA - You Are The Algorithm • " prefix)."""
     if not title:
         return None
     if title.startswith("001."):
         return "001"
     m = re.search(r'Ep\.\s*(\d+)', title)
+    if m:
+        return m.group(1).zfill(3)
+    m = re.search(r'#\s*(\d+)\b', title)
     if m:
         return m.group(1).zfill(3)
     return None

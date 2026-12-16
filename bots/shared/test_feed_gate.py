@@ -469,12 +469,30 @@ def test_episode_page_link():
     check("unknown episode with no URL prints no 🔗 line", "🔗" not in note)
 
 
+# ── YATA titles carry "#N", LB's "Ep. N" / "001." ───────────────────────────
+def test_extract_episode_number():
+    print("_extract_episode_number")
+    cases = [
+        ("#14 Microwave Me", "014"),
+        ("YATA - You Are The Algorithm \u2022 #14 Microwave Me", "014"),
+        ("# 7 Title", "007"),
+        ("#123 Three digits", "123"),
+        ("Local Bitcoiners \u2022 Austin w/Guest | Ep. 042", "042"),
+        ("001. The first one", "001"),
+        ("A title with no number", None),
+        ("", None),
+    ]
+    for title, want in cases:
+        got = bf._extract_episode_number(title)
+        check(f"{title!r} -> {want!r} (got {got!r})", got == want)
+
+
 def main():
     for t in (test_feed_verdict, test_host_matching, test_unknown_host_feed,
               test_classify_dispatch, test_no_substring_host_dispatch,
               test_registry, test_wallet_gate, test_unrouted_records,
               test_boost_session, test_podhome_move,
-              test_episode_page_link):
+              test_episode_page_link, test_extract_episode_number):
         t()
         print()
     if FAILURES:
