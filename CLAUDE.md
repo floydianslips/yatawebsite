@@ -326,12 +326,13 @@ fail silently if missed:
   and 10 from 1100px (OB's counts), scrolling for the rest. `/supporters`
   keeps its own 60rem wall.
 
-## The weekly mixtape on /podcasts (lb-v128, 2026-12-16)
+## The weekly mixtape (lb-v128, homepage lb-v129, 2026-12-16)
 
-Josh's ask: "This Week's Mixtape" heads `podcasts.html`, five episodes the
-community boosted most, each with one booster's own words as its liner
-notes. Off the homepage on purpose (the "What Our Producers Are Listening
-To" rail already reads the same data). The rules are `assets/js/mixtape.js`
+Josh's ask: "This Week's Mixtape", five episodes the community boosted
+most, each with one booster's own words as its liner notes. It heads
+`podcasts.html` and sits on the homepage right under "What Our Producers
+Are Listening To" (Josh, 2026-12-16); the two pages carry the same markup
+(`#mixtape`), change both. The rules are `assets/js/mixtape.js`
 (pure, `scripts/test-mixtape.mjs`); `mixtape-section.js` draws them and
 opens the feed's own `openEpisodeCard` in a dialog. Things that fail
 silently if missed:

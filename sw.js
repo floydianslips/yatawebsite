@@ -315,7 +315,7 @@
 // lb-v126 (2026-12-16): the podcasts rail is "What Our Producers Are Listening To" (was
 //   "What Our Listeners Are Boosting"), its See-all link "See everything they have boosted".
 //   index.html is cached.
-const VERSION = 'lb-v128';
+const VERSION = 'lb-v129';
 const STATIC_CACHE = `${VERSION}-static`;
 const HTML_CACHE = `${VERSION}-html`;
 const WIDGET_CACHE = `${VERSION}-widgets`;
@@ -356,6 +356,9 @@ const PRECACHE_URLS = [
   '/assets/css/feed-page.css',
   '/assets/css/home-rails.css',
   '/assets/css/yata-print.css',
+  '/assets/css/mixtape.css',
+  '/assets/js/mixtape.js',
+  '/assets/js/mixtape-section.js',
   '/assets/js/home-rails.js',
   '/assets/js/home-boosts.js',
   '/assets/js/episode-rank.js',
