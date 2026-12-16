@@ -331,7 +331,9 @@
 //   data/partners.json and partners-section.js); the homepage section links it.
 // lb-v136 (2026-12-16): the nav's Show group links /support. Every page's nav is
 //   cached HTML.
-const VERSION = 'lb-v136';
+// lb-v137 (2026-12-16): /api/sats fills in the npub on known people's name-only
+//   rows (functions/_shared/supporter-aliases.js): Reed's cards merge, Havok gets a picture.
+const VERSION = 'lb-v137';
 const STATIC_CACHE = `${VERSION}-static`;
 const HTML_CACHE = `${VERSION}-html`;
 const WIDGET_CACHE = `${VERSION}-widgets`;

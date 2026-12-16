@@ -1,3 +1,5 @@
+import { applySupporterAliases } from "../_shared/supporter-aliases.js";
+
 const UPSTREAM_URL = "https://data.youarethealgo.com/sats.json";
 
 // Bound the upstream fetch: 10s wall-clock, 2 MB body cap. Same rationale
@@ -23,6 +25,16 @@ function pickCorsOrigin(originHeader) {
     return originHeader;
   }
   return "https://youarethealgo.com";
+}
+
+// Fill in the npub on known people's name-only rows (supporter-aliases.js).
+// A body that does not parse passes through untouched, as before.
+function withAliases(text) {
+  try {
+    return JSON.stringify(applySupporterAliases(JSON.parse(text)));
+  } catch {
+    return text;
+  }
 }
 
 export async function onRequest(context) {
@@ -81,7 +93,7 @@ export async function onRequest(context) {
           headers: corsHeaders,
         });
       }
-      return new Response(text, {
+      return new Response(withAliases(text), {
         status: 200,
         headers: {
           ...corsHeaders,
@@ -113,7 +125,7 @@ export async function onRequest(context) {
     for (const c of chunks) { buf.set(c, off); off += c.byteLength; }
     const json = new TextDecoder("utf-8").decode(buf);
 
-    return new Response(json, {
+    return new Response(withAliases(json), {
       status: 200,
       headers: {
         ...corsHeaders,

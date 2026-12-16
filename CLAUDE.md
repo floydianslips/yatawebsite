@@ -362,6 +362,19 @@ group since lb-v136 (Josh); no Nostr feed (a `/friends` page was tried in lb-v13
 is dropped by `assets/js/partners.js`, and the test fails on that. Links
 carry `rel="sponsored"`; keep the disclosure line.
 
+## Known names on name-only boosts (lb-v137, 2026-12-16)
+
+Josh's ask: Havok's and Reed's keysend boosts (OnlyBoosts, BoostMeBuddy,
+BoostMeBitch) reach the ledger with a typed name and no npub, so the wall had
+no picture for them and Reed showed twice. `/api/sats` now fills in
+`sender_npub` on rows whose npub is empty and whose `sender_name` matches a
+name in `functions/_shared/supporter-aliases.js` (trimmed, case ignored),
+never overwriting an npub; `scripts/test-supporter-aliases.mjs` holds it.
+Every page that reads `/api/sats` sees the filled npub, so this also moves
+the "New Member" rule's "name-only never counts" for these names. List only
+people Josh has confirmed: anyone can type a name. The bots' ledger and follow
+packs are unchanged.
+
 ## Featured sections on the feeds (lb-v71 → lb-v75)
 
 Every tab has the same gold Featured box (`featuredHead()` and the credit
