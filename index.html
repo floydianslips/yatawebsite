@@ -963,24 +963,6 @@
   <!-- The Upcoming Events rail was taken off the homepage (Josh,
        2026-12-15: LB was a meetup show, YATA is not); /events still
        works and RAILS.events in home-rails.js is unused until it returns. -->
-  <section class="rail" data-rail="market" aria-labelledby="rail-market-title">
-    <div class="rail-head">
-      <h2 class="home-module-title" id="rail-market-title"><a href="/market">Shop with YATA</a></h2>
-      <a class="rail-more" href="/market">See the marketplace →</a>
-    </div>
-    <p class="rail-cta"><a class="rail-feature" href="/market"><span class="rail-feature-bolt" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg></span><span>Feature an item</span></a></p>
-    <div class="rail-track">
-      <ol class="rail-list rail-list--skeleton" aria-hidden="true">
-      <li class="rail-tile"><span class="rt"><span class="rt-media"></span><span class="rt-title"></span><span class="rt-sub"></span></span></li>
-      <li class="rail-tile"><span class="rt"><span class="rt-media"></span><span class="rt-title"></span><span class="rt-sub"></span></span></li>
-      <li class="rail-tile"><span class="rt"><span class="rt-media"></span><span class="rt-title"></span><span class="rt-sub"></span></span></li>
-      <li class="rail-tile"><span class="rt"><span class="rt-media"></span><span class="rt-title"></span><span class="rt-sub"></span></span></li>
-      <li class="rail-tile"><span class="rt"><span class="rt-media"></span><span class="rt-title"></span><span class="rt-sub"></span></span></li>
-      <li class="rail-tile"><span class="rt"><span class="rt-media"></span><span class="rt-title"></span><span class="rt-sub"></span></span></li>
-      </ol>
-    </div>
-  </section>
-
   <section class="rail" data-rail="podcasts" aria-labelledby="rail-podcasts-title">
     <div class="rail-head">
       <h2 class="home-module-title" id="rail-podcasts-title"><a href="/podcasts">What Our Producers Are Listening To</a></h2>
@@ -1067,6 +1049,29 @@
   </div>
 </section>
 
+
+<!-- SHOP (Josh, 2026-12-16): the marketplace rail moved from the
+     top of #feeds to the bottom of the page, just above the footer. -->
+<div class="yata-rule" aria-hidden="true"><div class="yata-rule-inner"><svg viewBox="0 0 30 28"><path class="cap line" d="M2.5 14.5C3.5 6.5 9 2.5 15 2.5s11.5 4 12.5 12z"/><circle class="dot" cx="9" cy="9.5" r="1.7"/><circle class="dot" cx="16.5" cy="6.6" r="1.4"/><circle class="dot" cx="22" cy="10.5" r="1.6"/><path class="stem line" d="M11.5 14.5h7l1 11h-9z"/></svg></div></div>
+<div id="shop-band" aria-label="Shop with YATA">
+  <section class="rail" data-rail="market" aria-labelledby="rail-market-title">
+    <div class="rail-head">
+      <h2 class="home-module-title" id="rail-market-title"><a href="/market">Shop with YATA</a></h2>
+      <a class="rail-more" href="/market">See the marketplace →</a>
+    </div>
+    <p class="rail-cta"><a class="rail-feature" href="/market"><span class="rail-feature-bolt" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg></span><span>Feature an item</span></a></p>
+    <div class="rail-track">
+      <ol class="rail-list rail-list--skeleton" aria-hidden="true">
+      <li class="rail-tile"><span class="rt"><span class="rt-media"></span><span class="rt-title"></span><span class="rt-sub"></span></span></li>
+      <li class="rail-tile"><span class="rt"><span class="rt-media"></span><span class="rt-title"></span><span class="rt-sub"></span></span></li>
+      <li class="rail-tile"><span class="rt"><span class="rt-media"></span><span class="rt-title"></span><span class="rt-sub"></span></span></li>
+      <li class="rail-tile"><span class="rt"><span class="rt-media"></span><span class="rt-title"></span><span class="rt-sub"></span></span></li>
+      <li class="rail-tile"><span class="rt"><span class="rt-media"></span><span class="rt-title"></span><span class="rt-sub"></span></span></li>
+      <li class="rail-tile"><span class="rt"><span class="rt-media"></span><span class="rt-title"></span><span class="rt-sub"></span></span></li>
+      </ol>
+    </div>
+  </section>
+</div>
 
 <!-- ══════════════════════════════ RICH FOOTER ══════════════════════════════
      Folds the former About / Hosts / Resources / Links sections so the

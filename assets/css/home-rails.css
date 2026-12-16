@@ -91,8 +91,8 @@
    #home-boosts is the page's tail.
    #feeds is the section's address (/feeds 301s to /#feeds) and lands under
    the sticky nav. */
-#community-band, #feeds, #home-boosts { background: var(--white); }
-#feeds { padding: 0.5rem 0 1rem; scroll-margin-top: 64px; }
+#community-band, #feeds, #home-boosts, #shop-band { background: var(--white); }
+#feeds, #shop-band { padding: 0.5rem 0 1rem; scroll-margin-top: 64px; }
 #community { padding-bottom: 0.5rem; }
 
 /* ── The track: a sideways scroller at every width ──
