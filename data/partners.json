@@ -5,14 +5,14 @@
       "name": "RackNerd",
       "url": "https://my.racknerd.com/aff.php?aff=4057",
       "code": "",
-      "blurb": "Budget VPS hosting, for when you want your own little corner of the internet.",
+      "blurb": "Cheap VPS boxes for sovereign builders: spin up an Umbrel or Start9, run your own Nostr relay, host your website. Your node, your rules.",
       "payment": ""
     },
     {
       "name": "TakeMySats",
       "url": "https://takemysats.com/login?ref=YATA",
       "code": "",
-      "blurb": "Shops that take sats over Lightning, with a Nostr login. The name does the rest of the explaining.",
+      "blurb": "Shops that take sats over Lightning, with a Nostr login. Our link gets you 50% off.",
       "payment": "Bitcoin"
     },
     {
@@ -26,22 +26,22 @@
       "name": "pCloud",
       "url": "https://partner.pcloud.com/r/160082",
       "code": "",
-      "blurb": "Cloud storage for the files you would rather not lose.",
+      "blurb": "Affordable lifetime storage. Pay once, keep your node backups and media archive for good, no monthly bill.",
       "payment": ""
     },
     {
       "name": "Oshi Good",
       "url": "https://oshigood.us",
       "code": "YATA",
-      "blurb": "Small-batch nut butters, date bars and chocolate. Real food, paid in sats.",
+      "blurb": "Small-batch nut butters, date bars and chocolate, paid in sats. Use code YATA for a discount.",
       "payment": "Bitcoin"
     },
     {
       "name": "Sats4Snacks",
       "url": "https://sats4snacks.com",
       "code": "YATA",
-      "blurb": "Worth a click. Bring the code.",
-      "payment": ""
+      "blurb": "Snacks for sats: pay in bitcoin, stack flavor. Use code YATA for a discount.",
+      "payment": "Bitcoin"
     }
   ]
 }

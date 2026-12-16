@@ -323,7 +323,9 @@
 // lb-v132 (2026-12-16): the /friends page is gone (its partners are the homepage's
 //   Support the Algorithm section); the nav's Show group is back to Merch. Every page's nav
 //   is cached HTML.
-const VERSION = 'lb-v132';
+// lb-v133 (2026-12-16): Support the Algorithm's copy: bitcoin/Nostr blurbs in
+//   data/partners.json and a "bug them to take bitcoin" line. index.html is cached.
+const VERSION = 'lb-v133';
 const STATIC_CACHE = `${VERSION}-static`;
 const HTML_CACHE = `${VERSION}-html`;
 const WIDGET_CACHE = `${VERSION}-widgets`;
