@@ -327,7 +327,9 @@
 //   data/partners.json and a "bug them to take bitcoin" line. index.html is cached.
 // lb-v134 (2026-12-16): Postify's blurb in data/partners.json (stale-while-revalidate
 //   otherwise shows the old copy for one more visit).
-const VERSION = 'lb-v134';
+// lb-v135 (2026-12-16): /support, a page of its own for the partners (same
+//   data/partners.json and partners-section.js); the homepage section links it.
+const VERSION = 'lb-v135';
 const STATIC_CACHE = `${VERSION}-static`;
 const HTML_CACHE = `${VERSION}-html`;
 const WIDGET_CACHE = `${VERSION}-widgets`;

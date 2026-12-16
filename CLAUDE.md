@@ -353,7 +353,9 @@ silently if missed:
 
 Josh's ask: the show's partners, with their referral links and promo
 codes, as the homepage's last section (`#support-band`, just above the
-footer), no page of its own and no Nostr feed. Edit `data/partners.json`
+footer) and, since lb-v135, its own page `/support` (`support.html`), both
+drawn by `partners-section.js` from the one list; no nav entry and no Nostr
+feed (a `/friends` page was tried in lb-v130 and removed in lb-v132). Edit `data/partners.json`
 (name, https url, optional code, blurb, payment: "Bitcoin" / "Fiat" /
 "Fiat or Bitcoin" or empty for no tag), then run
 `node scripts/test-partners.mjs`: an entry without a name or an https URL

@@ -1,5 +1,6 @@
-// Draws the homepage's "Support the Algorithm" list from data/partners.json
-// through the rules in partners.js.
+// Draws the "Support the Algorithm" list (the homepage's #support-band and
+// /support, both an #partners-list) from data/partners.json through the
+// rules in partners.js.
 // Text goes in through textContent only.
 import { normalizePartners } from '/assets/js/partners.js'
 
