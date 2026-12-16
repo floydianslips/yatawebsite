@@ -149,15 +149,42 @@ check("a redirect on the same public host is followed",
       safe_fetch.safe_get("https://a.example/", session=s, resolve=pub).text == "ok")
 
 
+# YATA's value blocks, offline (the live feed's #1, and its channel block,
+# which #24 repeats). Since 2026-12-16 every YATA boost is sized from these.
+EP1_VB = ('<podcast:value type="lightning" method="keysend">'
+          '<podcast:valueRecipient name="yatapermanerd@getalby.com" type="node" address="0255fd18fde07f369aa31be4ca28cd3db47bab921745d99c6a931e8dd19d37b471" split="48" fee="false" customKey="696969" customValue="9" />'
+          '<podcast:valueRecipient name="oshigood@rizful.com" type="lnaddress" address="oshigood@rizful.com" split="48" fee="false" customKey="lnurl_callback" customValue="https://rizful.com/lnurl_two/oshigood/get_invoice" />'
+          '<podcast:valueRecipient name="awkwardbase95@walletofsatoshi.com" type="lnaddress" address="awkwardbase95@walletofsatoshi.com" split="4" fee="false" />'
+          '</podcast:value>')
+CHAN_VB = ('<podcast:value type="lightning" method="lnaddress">'
+           '<podcast:valueRecipient name="Permanerd" type="lnaddress" address="yatapermanerd@getalby.com" split="99" fee="false" />'
+           '<podcast:valueRecipient name="boostr@getalby.com" type="node" address="032870511bfa0309bab3ca1832ead69eed848a4abddbc4d50e55bb2157f9525e51" split="1" fee="false" customKey="696969" customValue="273" />'
+           '</podcast:value>')
+EP24_VB = CHAN_VB
+
+def _yata_cache():
+    c = bf.make_cache()
+    ep1 = {"value_all": bf._parse_value_recipients(EP1_VB)}
+    ep24 = {"value_all": bf._parse_value_recipients(EP24_VB)}
+    c["guid_to_fountain"] = {"g1": ep1, "g24": ep24}
+    c["num_to_rss_item"] = {"001": ep1, "024": ep24}
+    c["fountain_id_to_rss_item"] = {}
+    c["channel_value_all"] = bf._parse_value_recipients(CHAN_VB)
+    return c
+
+
 print("\nclaimed totals")
 def boost(total_sats, our_sats, at="2026-04-01T00:00:00Z", source="keysend"):
+    # A show-level boost against the channel block: our share is 0.99.
     i = bf._new_info(source, "ef" * 32, at, our_sats * 1000, total_sats * 1000, 1.0)
-    return bf.bound_claimed_total(i, bf.make_cache())
+    return bf.bound_claimed_total(i, _yata_cache())
 r = boost(5_000_000, 1)
 check("a 1-sat payment claiming 5,000,000 is refused", r["total_sats"] < 10 and r["claimed_total_refused"])
 check("…and says so in amount_method", "refused" in r["amount_method"])
-check("an honest total stands", boost(1000, 490)["total_sats"] == 1000)
-check("a total three times our share still stands", boost(6000, 1000)["total_sats"] == 6000)
+check("an honest total stands", boost(1000, 990)["total_sats"] == 1000)
+check("a total three times our share still stands", boost(3000, 1000)["total_sats"] == 3000)
+check("a total over three times our share is rebuilt from our leg",
+      boost(3100, 1000)["total_sats"] == round(1000 / 0.99))
 check("a zap is never touched", boost(5_000_000, 1, source="zap")["total_sats"] == 5_000_000)
 check("a stream total over the bound is rebuilt",
       bf.claimed_stream_total_sats(1, 5_000_000_000) == round(1 / bf.DIVISOR_V3))
@@ -209,6 +236,33 @@ check("the booster, the guests and the show, once each, nothing else", seen[-1] 
 nu.build_zap_splits_for_boost(None, None, pk.bech32())
 check("an anonymous boost with no guests: the show alone", seen[-1] == [me])
 nu.build_zap_split_tags = real
+
+# ── YATA's totals from the feed from the show's start (2026-12-16) ──────────
+print()
+print("totals from YATA's value blocks, #1's keysend leg ours")
+ALBY = "0255fd18fde07f369aa31be4ca28cd3db47bab921745d99c6a931e8dd19d37b471"
+check("the custom record is parsed off #1's node leg",
+      bf._parse_value_recipients(EP1_VB)[0].get("custom_key") == "696969"
+      and bf._parse_value_recipients(EP1_VB)[0].get("custom_value") == "9")
+check("#1's keysend leg (node + 696969/9) is ours",
+      bf.is_our_value_recipient({"address": ALBY.upper(), "custom_key": "696969", "custom_value": "9"}))
+check("the bare Alby node is not ours", not bf.is_our_value_recipient({"address": ALBY}))
+check("the Alby node with another user's custom value is not ours",
+      not bf.is_our_value_recipient({"address": ALBY, "custom_key": "696969", "custom_value": "10"}))
+check("the bare node pubkey is not an OUR_VALUE_ADDRESS", ALBY not in bf.OUR_VALUE_ADDRESSES)
+
+d, m = bf.resolve_divisor("2026-03-25T12:00:00Z", _yata_cache(), item_guid="g1", episode_number="001")
+check(f"an early #1 boost: divisor 0.48 from the feed (got {d}, {m})",
+      abs(d - 0.48) < 1e-9 and m == "rss split")
+check("...so a 480-sat Permanerd leg sizes a 1000-sat boost", round(480 / d) == 1000)
+d, m = bf.resolve_divisor("2026-03-25T12:00:00Z", _yata_cache(), show_level=True)
+check(f"an early show boost: divisor 0.99 (got {d}, {m})", abs(d - 0.99) < 1e-9 and m == "rss split")
+check("...so a 990-sat leg sizes a 1000-sat boost", round(990 / d) == 1000)
+d, m = bf.resolve_divisor("2026-12-14T12:00:00Z", _yata_cache(), item_guid="g24", episode_number="024")
+check(f"a current #24 boost is unchanged: 0.99 (got {d}, {m})", abs(d - 0.99) < 1e-9 and m == "rss split")
+check("the era guard sits at the show's start",
+      bf.SPLIT_CUTOFF_V3 == "2026-02-02T05:00:00Z"
+      and bf.get_divisor("2026-03-25T12:00:00Z") == bf.DIVISOR_V3)
 
 print()
 if FAILURES:

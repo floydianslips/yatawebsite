@@ -261,7 +261,12 @@ def record_reply_event(events, payment_hash, reply_id):
 FOUNTAIN_VIEWER = "f6233f6479197f161e1491859993f82e09a4cc381d773c74888e123a5c78bc5c"
 RSS_FEED        = LB.feed_url
 SPLIT_CUTOFF_V2 = "2026-03-29T13:10:00Z"   # 98% → 49%
-SPLIT_CUTOFF_V3 = "2026-04-20T20:23:25Z"   # 49% → 33%
+# YATA (2026-12-16, Josh): the show's start (sats-log's FETCH_START), so every
+# YATA boost is sized from the feed's own value blocks (resolve_divisor). LB's
+# 2026-04-20 boundary sized YATA's early boosts at LB's flat 0.98 / 0.49, which
+# were never YATA's. V2 is unreachable from here on (get_divisor tests V3
+# first); the flat V3 is only the fallback when the feed names none of our legs.
+SPLIT_CUTOFF_V3 = "2026-02-02T05:00:00Z"   # LB: "2026-04-20T20:23:25Z", 49% → 33%
 DIVISOR_V1      = 0.98
 DIVISOR_V2      = 0.49
 DIVISOR_V3      = 0.33
@@ -284,6 +289,26 @@ OUR_VALUE_ADDRESSES = frozenset({
     # YATA has one Lightning address for the show and its host leg (2026-12-13).
     "yatapermanerd@getalby.com",
 })
+
+# Our legs paid as a keysend to a SHARED node, matched on the node pubkey AND
+# the recipient's customKey/customValue (never the bare pubkey, which any user
+# of that custodial node is paid through). Keys: (pubkey lowercased,
+# customKey, customValue). Keep in step with BUCKET_BY_NODE_CUSTOM in sats-log.
+OUR_VALUE_NODE_CUSTOM = frozenset({
+    # #1's Permanerd leg (2026-12-16): yatapermanerd@getalby.com as a keysend
+    # to Alby's node, customKey 696969 / customValue 9.
+    ("0255fd18fde07f369aa31be4ca28cd3db47bab921745d99c6a931e8dd19d37b471", "696969", "9"),
+})
+
+
+def is_our_value_recipient(r):
+    """True when a parsed value recipient ({address, custom_key?,
+    custom_value?}) is one of our legs."""
+    addr = (r.get("address") or "").lower()
+    if addr in OUR_VALUE_ADDRESSES:
+        return True
+    ck = r.get("custom_key") or ""
+    return bool(ck) and (addr, ck, r.get("custom_value") or "") in OUR_VALUE_NODE_CUSTOM
 
 # Below this, a back-calculated total is dominated by sat-granularity rounding
 # on our own leg rather than by the split: at a 1-sat quantum, a leg of N sats
@@ -339,8 +364,7 @@ def resolve_divisor(settled_at, cache, item_guid=None, episode_number=None,
         print(f"  [warn] {label} — RSS divisor lookup failed ({e}); using flat divisor")
 
     total_weight = sum(r["split"] for r in recips)
-    our_weight   = sum(r["split"] for r in recips
-                       if r["address"].lower() in OUR_VALUE_ADDRESSES)
+    our_weight   = sum(r["split"] for r in recips if is_our_value_recipient(r))
 
     if total_weight <= 0 or our_weight <= 0:
         # No block, or the block names none of our addresses — the flat
@@ -1119,7 +1143,13 @@ def _parse_value_recipients(value_block_xml):
             continue
         if weight <= 0:
             continue
-        out.append({"address": a.group(1).strip(), "split": weight})
+        rec = {"address": a.group(1).strip(), "split": weight}
+        ck = re.search(r'\bcustomKey=["\']([^"\']*)["\']', attrs)
+        cv = re.search(r'\bcustomValue=["\']([^"\']*)["\']', attrs)
+        if ck and ck.group(1).strip():
+            rec["custom_key"] = ck.group(1).strip()
+            rec["custom_value"] = cv.group(1).strip() if cv else ""
+        out.append(rec)
     return out
 
 
