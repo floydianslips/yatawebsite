@@ -329,7 +329,9 @@
 //   otherwise shows the old copy for one more visit).
 // lb-v135 (2026-12-16): /support, a page of its own for the partners (same
 //   data/partners.json and partners-section.js); the homepage section links it.
-const VERSION = 'lb-v135';
+// lb-v136 (2026-12-16): the nav's Show group links /support. Every page's nav is
+//   cached HTML.
+const VERSION = 'lb-v136';
 const STATIC_CACHE = `${VERSION}-static`;
 const HTML_CACHE = `${VERSION}-html`;
 const WIDGET_CACHE = `${VERSION}-widgets`;
