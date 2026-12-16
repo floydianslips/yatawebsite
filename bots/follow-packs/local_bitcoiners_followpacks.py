@@ -61,7 +61,6 @@ PACK_IMAGE = "https://youarethealgo.com/assets/yata-logo.png"
 # Coding contributors — hardcoded, mirrors CODING_CONTRIBUTORS in supporters.js.
 # Reed maintains this by hand; keep in sync with the website list.
 CODING_CONTRIBUTORS = [
-    "YATA_HOST1_NPUB",  # Reed
     "npub177fz5zkm87jdmf0we2nz7mm7uc2e7l64uzqrv6rvdrsg8qkrg7yqx0aaq7",  # Chad Farrow
 ]
 
@@ -70,9 +69,9 @@ CODING_CONTRIBUTORS = [
 # this hand-maintained list, unioned with the RSS-derived guests (co-hosts
 # first). Mirror any co-host handling the website adds to its guests display so
 # the /supporters page and this pack stay in sync.
+# YATA (2026-12-16): Permanerd alone; Oshi has left the show.
 CO_HOSTS = [
-    "YATA_HOST1_NPUB",  # Reed
-    "YATA_HOST2_NPUB",  # Rev
+    "npub1zqdpzty2mshxncqqxy2078qax6mlehsxmpx5095wtxw4tpepkr0s2ce6fj",  # Permanerd
 ]
 
 # Minimum lifetime sats to enter the bottom tier — and therefore to appear in

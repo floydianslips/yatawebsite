@@ -88,8 +88,8 @@ survive only as the definition of who belongs in `lb-supporters-all`.
 **Booster tiers** — from `data/sats.json` rows:
 - Group by `sender_npub`; sum `total_sats` (boosts **and** streams).
 - Exclude hosts (same two npubs the page/stats use):
-  - Reed: `YATA_HOST1_NPUB`
-  - Rev Hodl: `YATA_HOST2_NPUB`
+  - Permanerd: `npub1zqdpzty2mshxncqqxy2078qax6mlehsxmpx5095wtxw4tpepkr0s2ce6fj`
+  - Oshi (left the show 2026-12-16): `npub1uzt238htjzpq39dxmltlx60vxym9fetk9czz6kddq6fhvkf4z3usy9qtrh`
 - Each supporter lands in exactly one tier by lifetime total (≥100k, ≥69k,
   ≥21k, else ≥1).
 - **Only supporters with an `sender_npub`** go in packs. Name-only
@@ -103,7 +103,6 @@ comma-split, validate `^npub1[02-9ac-hj-np-z]{58}$`).
 
 **Coding Contributors** — hardcoded, must match `CODING_CONTRIBUTORS` in
 `assets/js/supporters.js`:
-- Reed: `YATA_HOST1_NPUB`
 - Chad Farrow: `npub177fz5zkm87jdmf0we2nz7mm7uc2e7l64uzqrv6rvdrsg8qkrg7yqx0aaq7`
 
 ## Cadence

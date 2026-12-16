@@ -164,9 +164,10 @@ def build_note_tags(note_text, nsec):
 # Change the rule on the site (stats.js + supporters.js) and change it here.
 
 EPS_TOP_N = 5
+# The "Hosted by" line of the weekly episode note: Permanerd alone since
+# Oshi left the show (2026-12-16), for every episode in the note.
 EPS_HOST_NPUBS = [
-    "YATA_HOST1_NPUB",  # Reed
-    "YATA_HOST2_NPUB",  # Rev
+    "npub1zqdpzty2mshxncqqxy2078qax6mlehsxmpx5095wtxw4tpepkr0s2ce6fj",  # Permanerd
 ]
 
 
@@ -418,9 +419,11 @@ def run_episodesats(rows, nsec):
 # take the 🥇 line). Tiers past the three medals fall back to ▪️, matching
 # the episodesats and top-boosts notes.
 BL_TOP_TIERS = 5
+# Kept off the booster leaderboard, as the site's HOST_NPUBS (stats.js):
+# Permanerd, and Oshi, who has left the show but stays out like on the site.
 BL_EXCLUDED_NPUBS = {
-    "YATA_HOST1_NPUB",  # reed
-    "YATA_HOST2_NPUB",  # rev
+    "npub1zqdpzty2mshxncqqxy2078qax6mlehsxmpx5095wtxw4tpepkr0s2ce6fj",  # Permanerd
+    "npub1uzt238htjzpq39dxmltlx60vxym9fetk9czz6kddq6fhvkf4z3usy9qtrh",  # Oshi
 }
 
 
