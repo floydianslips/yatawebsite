@@ -169,6 +169,15 @@ AUTOPUSH = False  # git pull/add/commit/push at end of a real run. Off for YATA
 EXTRA_WALLETS = {int(sys.argv[i + 1]) for i, a in enumerate(sys.argv[:-1])
                  if a == "--extra-wallet"}
 
+# `--resplit-episode N` (repeatable, one run only): forget the recorded split of
+# every sats.csv row on episode N, so this run resolves those rows again against
+# the current feed and bucket map (snapshot_existing_splits otherwise keeps the
+# breakdown each row was first recorded with). For a bucket-map correction such
+# as Oshi's address (2026-12-16, episodes 1 and 2), not for a changed split:
+# it re-attributes past sats at TODAY's split of that episode.
+RESPLIT_EPISODES = {str(int(sys.argv[i + 1])).zfill(3)
+                    for i, a in enumerate(sys.argv[:-1]) if a == "--resplit-episode"}
+
 # Deliver the website-facing JSON to the VPS (Caddy-served at relay.mynostr.app,
 # read by the site via /api/*) and back up the derived CSVs + zap-note cache
 # there too. This is now the primary path — git no longer carries this data, so
@@ -736,6 +745,13 @@ BUCKET_BY_ADDRESS = {
     # doesn't error, it silently pays out as a guest.
     "yatapermanerd@getalby.com":     "reed_sats",
     "boostbot@fountain.fm":          "fountain_sats",
+    # Oshi, YATA's former co-host (2026-12-16): a leg in the item blocks of
+    # #1 and #2, labelled "Oshi" on #2. His sats go to his own wallet, never
+    # ours, so he stays out of OUR_VALUE_ADDRESSES; this only books his share
+    # of a boost's total in the second host column (rev_sats, which the stats
+    # page labels Oshi) instead of the guests'. Rows already recorded keep
+    # their snapshot: re-split them with --resplit-episode (below).
+    "oshigood@rizful.com":           "rev_sats",
     # The feed's app-fee leg: the boostr node (1%), a keysend node pubkey.
     "032870511bfa0309bab3ca1832ead69eed848a4abddbc4d50e55bb2157f9525e51": "app_fee_sats",
 }
@@ -1062,6 +1078,20 @@ def snapshot_existing_splits(existing_rows):
             "source":  row.get("split_source", "") or "snapshot",
         }
     return snap
+
+
+def forget_splits_for_episodes(snapshot, existing_rows, episode_nums):
+    """Drop from `snapshot` the entries of every row on one of `episode_nums`
+    (zero-padded), so apply_value_splits() resolves those rows afresh. Returns
+    how many entries were dropped. The `--resplit-episode` path."""
+    if not episode_nums:
+        return 0
+    dropped = 0
+    for row in existing_rows:
+        if (row.get("episode_num") or "") in episode_nums:
+            if snapshot.pop(_row_split_key(row), None) is not None:
+                dropped += 1
+    return dropped
 
 
 def apply_value_splits(rows, rss_blocks, csv_rules, snapshot=None):
@@ -2595,6 +2625,10 @@ def main():
     rss_blocks   = load_rss_value_blocks()
     splits_rules = load_value_splits()
     split_snapshot = snapshot_existing_splits(existing_rows)
+    if RESPLIT_EPISODES:
+        n_resplit = forget_splits_for_episodes(split_snapshot, existing_rows, RESPLIT_EPISODES)
+        print(f"[resplit-episode] {sorted(RESPLIT_EPISODES)}: {n_resplit} recorded "
+              f"split(s) forgotten, resolved again at the current split")
     split_matched, split_unmatched, unmatched_nums, split_frozen = apply_value_splits(
         all_rows, rss_blocks, splits_rules, split_snapshot,
     )

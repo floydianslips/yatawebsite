@@ -147,6 +147,68 @@ def test_channel_block_bucket_map():
           and "yatapermanerd@getalby.com" in bf.OUR_VALUE_ADDRESSES)
 
 
+def test_oshi_bucket():
+    """Oshi's leg (episodes 1 and 2) books in rev_sats, the column the stats
+    page labels Oshi, both for a fresh row and for a row whose recorded split
+    put it with the guests once --resplit-episode forgets that split."""
+    print("Oshi's address -> rev_sats")
+    check("oshigood@rizful.com buckets to rev_sats",
+          sl.BUCKET_BY_ADDRESS.get("oshigood@rizful.com") == "rev_sats")
+    check("...case-insensitively",
+          sl._buckets_from_recipients([{"address": "OshiGood@Rizful.com", "weight": 1}])
+          == {**{c: 0.0 for c in sl.SPLIT_COLUMNS}, "rev_sats": 100.0})
+    check("Oshi's leg is not ours (stays out of the divisor addresses)",
+          "oshigood@rizful.com" not in bf.OUR_VALUE_ADDRESSES)
+
+    # #2's item block as the feed publishes it.
+    ep2 = sl._parse_value_block_xml(
+        '<podcast:value type="lightning" method="lnaddress">'
+        '<podcast:valueRecipient name="Permanerd" type="lnaddress" address="yatapermanerd@getalby.com" split="45" />'
+        '<podcast:valueRecipient name="Oshi" type="lnaddress" address="oshigood@rizful.com" split="45" />'
+        '<podcast:valueRecipient name="TIP_NZ" type="lnaddress" address="02682b7c86f474d082fa9d274c3751291225448468691784c6f112187de975a8c2" split="10" />'
+        '</podcast:value>')
+    rss = {"002": ep2, "__channel__": [{"address": "yatapermanerd@getalby.com", "weight": 100}]}
+
+    def row(ph="ph-oshi-1", ep="002", total="1000"):
+        return {"payment_hash": ph, "kind": "boost", "source": "fountain_boost",
+                "settled_at": "2026-05-01T12:00:00Z", "show_level": "false",
+                "episode_num": ep, "total_sats": total}
+
+    fresh = [row()]
+    sl.apply_value_splits(fresh, rss, [], {})
+    r = fresh[0]
+    check(f"a rebuild from scratch splits #2 45/45/10 reed/rev/guests "
+          f"(got {r['reed_sats']}/{r['rev_sats']}/{r['guests_sats']})",
+          (r["reed_sats"], r["rev_sats"], r["guests_sats"]) == (450, 450, 100))
+
+    # A row recorded before the mapping: Oshi's 45% sat in guests_sats.
+    old = {**row(), "reed_sats": "450", "rev_sats": "0", "aquafox_sats": "0",
+           "guests_sats": "550", "fountain_sats": "0", "app_fee_sats": "0",
+           "split_source": "rss(episode_002)"}
+    other = {**row(ph="ph-other", ep="003"), "reed_sats": "0", "rev_sats": "0",
+             "aquafox_sats": "0", "guests_sats": "1000", "fountain_sats": "0",
+             "app_fee_sats": "0", "split_source": "rss(channel)"}
+    existing = [old, other]
+
+    kept = [dict(x) for x in existing]
+    sl.apply_value_splits(kept, rss, [], sl.snapshot_existing_splits(existing))
+    check("without --resplit-episode the recorded split stands",
+          kept[0]["guests_sats"] == 550 and kept[0]["rev_sats"] == 0)
+
+    snap = sl.snapshot_existing_splits(existing)
+    n = sl.forget_splits_for_episodes(snap, existing, {"002"})
+    check("--resplit-episode 2 forgets exactly #2's one row", n == 1)
+    redone = [dict(x) for x in existing]
+    sl.apply_value_splits(redone, rss, [], snap)
+    check(f"...which resolves again into rev_sats "
+          f"(got {redone[0]['reed_sats']}/{redone[0]['rev_sats']}/{redone[0]['guests_sats']})",
+          (redone[0]["reed_sats"], redone[0]["rev_sats"], redone[0]["guests_sats"]) == (450, 450, 100))
+    check("...and another episode's row keeps its recorded split",
+          redone[1]["guests_sats"] == 1000 and redone[1]["split_source"] == "rss(channel)")
+    check("no episodes named, nothing forgotten",
+          sl.forget_splits_for_episodes(sl.snapshot_existing_splits(existing), existing, set()) == 0)
+
+
 # ── 4. the website redirect mirror ───────────────────────────────────────────
 def _js_override_sources(js, const):
     """Source addresses (the keys) of one `export const <const> = { … }` map in
@@ -266,6 +328,7 @@ def test_reconcile_episode_ids():
 
 def main():
     for t in (test_stream_gate, test_write_unrouted, test_channel_block_bucket_map,
+              test_oshi_bucket,
               test_website_override_mirror, test_hub_guard,
               test_reconcile_episode_ids):
         t()
