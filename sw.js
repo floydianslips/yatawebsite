@@ -301,7 +301,10 @@
 //   CORS proxies; the untrusted-text rule on everything the show key signs; window.LBLogin no
 //   longer hands out the signer; activation deletes every cache not named by this version.
 //   Also (still lb-v121, nothing shipped yet): the stats page's App Fee tile (app_fee_sats). stats.js and stats.html are cached.
-const VERSION = 'lb-v121';
+// lb-v122 (2026-12-16): stats page Sat Splits under YATA names: the Samourai Devs tile and the
+//   "(Net)"/costs tooltip (no bills) gone, V4V Budget is Nostr Zaps, tiles with no sats hidden,
+//   a * note on each split. stats.js and stats.html are cached.
+const VERSION = 'lb-v122';
 const STATIC_CACHE = `${VERSION}-static`;
 const HTML_CACHE = `${VERSION}-html`;
 const WIDGET_CACHE = `${VERSION}-widgets`;

@@ -46,20 +46,14 @@
   };
 
   // Operating costs — billed monthly, dollar-denominated, converted to
-  // sats at the time of the bill. Split 50/50 between Reed and Rev:
-  // each host's bucket eats their half before any "profit" appears.
+  // sats at the time of the bill. Split 50/50 between the two host
+  // columns (reed_sats = Permanerd, rev_sats = Oshi): each host's bucket
+  // eats their half before any "profit" appears. While this list is empty
+  // the host tiles drop the "(Net)" and its * tooltip.
   // Add a new entry each month after the bill clears.
   // YATA (2026-12-13): no bills entered yet; LB's Fountain/Riverside rows removed.
   var COSTS = [
   ];
-
-  // Ep 015 was donated in full to the Samourai Wallet devs: the guest set his
-  // value split to billandkeonne@getalby.com, and Reed + Rev committed their
-  // host shares (plus the V4V-budget/aquafox leg, with Reed covering the
-  // Fountain leg manually) to the same cause. So 100% of Ep 015's sats route to
-  // a dedicated "Samourai Devs" split bucket rather than the usual recipients.
-  // LB's Ep 15 fundraiser; YATA has none, so no episode matches.
-  var SAMOURAI_EP = null;
 
   var canvas = document.querySelector('[data-stats-dist]');
   var subEl = document.querySelector('[data-stats-sub]');
@@ -169,7 +163,8 @@
     }
     var title = tagText(item, 'title') || '';
     var t = title.match(/\bEp(?:isode)?\.?\s*0*(\d+)/i) ||
-            title.match(/(?:^|\s|•\s)0*(\d+)\.\s/);
+            title.match(/(?:^|\s|•\s)0*(\d+)\.\s/) ||
+            title.match(/#\s*0*(\d+)\b/);   // YATA: "#14 Microwave Me"
     if (t) {
       var tn = parseInt(t[1], 10);
       if (isFinite(tn) && tn > 0) return tn;
@@ -192,11 +187,15 @@
   // One tile per category for the chosen range (1W / 1M / ALL, measured
   // back from now on settled_at) and view:
   //
-  //   Sat Splits: Rev (Net), Reed (Net), Guests, V4V Budget, Fountain,
-  //     Samourai Devs. Each host's tile is their share minus half of the
-  //     production costs (the * carries that explanation as a tooltip), so
-  //     the six tiles sum to received minus costs. Ep 015 routes
-  //     entirely to Samourai Devs (see SAMOURAI_EP). Costs accrue evenly
+  //   Sat Splits: one tile per sats.json split column, under YATA names
+  //     (the columns keep their Local Bitcoiners names: reed_sats is
+  //     Permanerd, rev_sats is Oshi, aquafox_sats holds the show's share
+  //     of Nostr zaps). A tile whose column is 0 across ALL rows is left
+  //     out (Permanerd's always shows), so a bucket YATA's value block
+  //     never pays doesn't sit on the page at 0; the test is all-time so
+  //     the grid doesn't reshuffle between 1W / 1M / All. When COSTS has
+  //     bills, each host's tile is their share minus half of the costs
+  //     (the * explains it) and reads "(Net)". Costs accrue evenly
   //     across each bill's calendar month (COSTS), so a 1W window carries
   //     about a quarter of a month's bill and a bill dated in the future
   //     adds nothing until its month starts.
@@ -208,15 +207,20 @@
   // Every row counts (boosts, streams, zaps), as the old chart did.
   var RANGE_OPTIONS = [['1w', '1W'], ['1m', '1M'], ['all', 'All']];
   var VIEW_OPTIONS = [['splits', 'Sat Splits'], ['apps', 'By App']];
-  var HOST_NET_TIP = 'Total less production costs';
+  var HAS_COSTS = COSTS.length > 0;
+  var HOST_NET_TIP = HAS_COSTS ? 'Total less half of the production costs' : '';
+  var HOST_SUFFIX = HAS_COSTS ? ' (Net)' : '';
   var SPLIT_TILES = [
-    { k: 'rev',      label: 'Oshi (Net)',     c: '--bucket-rev',  tip: HOST_NET_TIP },
-    { k: 'reed',     label: 'Permanerd (Net)',    c: '--bucket-reed', tip: HOST_NET_TIP },
-    { k: 'guests',   label: 'Guests',        c: '--bucket-guests' },
-    { k: 'aquafox',  label: 'V4V Budget',    c: '--bucket-adbudget' },
-    { k: 'fountain', label: 'Fountain',      c: '--bucket-fountain' },
-    { k: 'appfee',   label: 'App Fee',       c: '--bucket-appfee' },
-    { k: 'samourai', label: 'Samourai Devs', c: '--bucket-samourai' },
+    { k: 'reed',     label: 'Permanerd' + HOST_SUFFIX, c: '--bucket-reed', tip: HOST_NET_TIP, always: true },
+    { k: 'rev',      label: 'Oshi' + HOST_SUFFIX,      c: '--bucket-rev',  tip: HOST_NET_TIP },
+    { k: 'guests',   label: 'Guests',     c: '--bucket-guests',
+      tip: 'Guest legs of episode value blocks. Boosts recorded before Dec 15, 2026 also count the 1% app fee here' },
+    { k: 'aquafox',  label: 'Nostr Zaps', c: '--bucket-adbudget',
+      tip: "The show's share of zaps to its Nostr notes" },
+    { k: 'fountain', label: 'Fountain',   c: '--bucket-fountain',
+      tip: "Fountain's fee leg in the show's value block" },
+    { k: 'appfee',   label: 'App Fee',    c: '--bucket-appfee',
+      tip: "The value block's 1% app fee to the boostr node" },
   ];
   var APP_LABELS = { 'nostr zaps': 'Nostr Zaps' };
 
@@ -229,6 +233,12 @@
     }
 
     var state = { range: 'all', view: 'splits' };
+
+    // Split tiles worth showing: any column with sats in it across all rows.
+    var allTime = compute('all').splits;
+    var splitTiles = SPLIT_TILES.filter(function (def) {
+      return def.always || allTime[def.k] > 0;
+    });
 
     function rangePhrase(key) {
       if (key === 'all') return isFinite(firstMs) ? 'since ' + fmtDate(firstMs) : 'all time';
@@ -254,7 +264,7 @@
 
     function compute(rangeKey) {
       var start = rangeStart(rangeKey);
-      var splits = { reed: 0, rev: 0, guests: 0, aquafox: 0, fountain: 0, appfee: 0, samourai: 0 };
+      var splits = { reed: 0, rev: 0, guests: 0, aquafox: 0, fountain: 0, appfee: 0 };
       var apps = Object.create(null);
       var appCounts = Object.create(null);   // boosts (or zaps) per app; stream rows are aggregates, not counted
       var gross = 0;
@@ -262,16 +272,12 @@
         var row = rows[r];
         if (Date.parse(row.settled_at) < start) continue;
         gross += row.total_sats;
-        if (parseInt(row.episode_num, 10) === SAMOURAI_EP) {
-          splits.samourai += row.total_sats;
-        } else {
-          splits.reed     += row.reed_sats     || 0;
-          splits.rev      += row.rev_sats      || 0;
-          splits.guests   += row.guests_sats   || 0;
-          splits.aquafox  += row.aquafox_sats  || 0;
-          splits.fountain += row.fountain_sats || 0;
-          splits.appfee   += row.app_fee_sats  || 0;   // the feed's boostr-node leg; absent on older rows
-        }
+        splits.reed     += row.reed_sats     || 0;
+        splits.rev      += row.rev_sats      || 0;
+        splits.guests   += row.guests_sats   || 0;
+        splits.aquafox  += row.aquafox_sats  || 0;
+        splits.fountain += row.fountain_sats || 0;
+        splits.appfee   += row.app_fee_sats  || 0;   // the feed's boostr-node leg; absent on older rows
         var app = row.app || 'Other';
         apps[app] = (apps[app] || 0) + row.total_sats;
         if (row.kind === 'boost' || row.kind === 'zap') appCounts[app] = (appCounts[app] || 0) + 1;
@@ -330,8 +336,8 @@
           reed: Math.max(0, Math.round(data.splits.reed - half)),
           rev:  Math.max(0, Math.round(data.splits.rev - half)),
         };
-        for (var t = 0; t < SPLIT_TILES.length; t++) {
-          var def = SPLIT_TILES[t];
+        for (var t = 0; t < splitTiles.length; t++) {
+          var def = splitTiles[t];
           var val = def.k in shown ? shown[def.k] : (data.splits[def.k] || 0);
           grid.appendChild(tile(def.label, val, def.c, def.tip || ''));
         }
@@ -368,7 +374,7 @@
       }));
     }
     draw();
-    setupChartTooltip(canvas);   // the * on the host tiles
+    setupChartTooltip(canvas);   // the * on the split tiles
   }
 
   // Range keys shared by every 1W / 1M / All control on the page.
@@ -656,7 +662,7 @@
   // when the feed did not load.
   function episodeName(num, rssTitle) {
     var t = (rssTitle || '').replace(/\s*\|\s*Ep(?:isode)?\.?\s*\d+\s*$/i, '')
-      .replace(/^\s*\d{1,3}\.\s+/, '').trim();
+      .replace(/^\s*\d{1,3}\.\s+/, '').replace(/^\s*#\s*\d+\s+/, '').trim();
     return t || ('Episode ' + String(num).padStart(3, '0'));
   }
 
