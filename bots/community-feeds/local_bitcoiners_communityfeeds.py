@@ -2,9 +2,9 @@
 """YATA — community feeds collector.
 
 Read-only research/data bot — never signs or publishes anything to Nostr.
-Scans Nostr for addressable content authored by everyone in the LB community
-(the union of every follow pack in bots/follow-packs/state.json — the same set
-community-boosts uses and feeds.js resolves live) and caches the FULL raw
+Scans Nostr for addressable content authored by everyone in the YATA community
+(the membership the follow-packs bot writes to bots/follow-packs/members.json —
+the same set community-boosts uses; state.json is the fallback) and caches the FULL raw
 events into per-kind JSON files the website reads, so the community feeds load
 from one static fetch instead of a live relay crawl on every page load.
 
@@ -112,6 +112,9 @@ KIND_PROFILE = 0
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 CREDENTIALS_FILE = Path.home() / ".config/nostr-bots/credentials.env"
 FOLLOWPACKS_STATE = Path(__file__).resolve().parent.parent / "follow-packs" / "state.json"
+# Written by every follow-packs run (dry run included), so these feeds do not
+# depend on the packs having been published.
+FOLLOWPACKS_MEMBERS = Path(__file__).resolve().parent.parent / "follow-packs" / "members.json"
 STATE_FILE = Path(__file__).resolve().parent / "state.json"
 DATA_DIR = REPO_ROOT / "data"
 
@@ -262,7 +265,8 @@ def due_for_daily_reconcile(last_reconcile_ts, now=None):
 # is fetched in a single (parallel) author-chunked scan, then split by kind —
 # so the expensive relay work is paid once, not once per feed.
 def main():
-    members = load_community_npubs(FOLLOWPACKS_STATE)
+    members = load_community_npubs(
+        FOLLOWPACKS_MEMBERS if FOLLOWPACKS_MEMBERS.exists() else FOLLOWPACKS_STATE)
     print(f"{len(members)} unique community members (all follow packs)")
 
     state = load_state()

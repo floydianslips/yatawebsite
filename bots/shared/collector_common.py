@@ -343,6 +343,9 @@ def load_community_npubs(followpacks_state_file):
     state file — the single source of truth for 'the community'. Same set
     community-boosts uses and feeds.js resolves live from kind-39089."""
     state = json.loads(Path(followpacks_state_file).read_text())
+    # follow-packs/members.json: {"generated_at": …, "members": [hex, …]}.
+    if isinstance(state.get("members"), list):
+        return sorted(set(state["members"]))
     # The file also carries non-pack bookkeeping (e.g. the follow-packs bot's
     # `entry_grandfathered` roster, a plain list) — only dict values are packs.
     packs = [v for v in state.values() if isinstance(v, dict)]
