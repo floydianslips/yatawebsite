@@ -126,7 +126,7 @@ export default function EventComposer({
     if (!rawEvent) return
     const snapshot = eventToForm(rawEvent)
     if (!snapshot) {
-      setNaddrError('Could not copy that meetup.')
+      setNaddrError('Could not copy that event.')
       return
     }
     setForm({ ...snapshot, dTag: '' })
@@ -234,9 +234,9 @@ export default function EventComposer({
     const manageUrl = sessionUser?.npub ? `https://mynostr.app/${sessionUser.npub}/events` : null
     return (
       <div className="lb-card">
-        <h2 className="lb-card-heading" style={{ marginBottom: '0.5rem' }}>Meetup posted</h2>
+        <h2 className="lb-card-heading" style={{ marginBottom: '0.5rem' }}>Event posted</h2>
         <p style={{ color: 'var(--muted,#6b5a3e)', marginBottom: '1rem' }}>
-          Your meetup is live on Nostr. Anyone with a Nostr client can find and RSVP to it.
+          Your event is live on Nostr. Anyone with a Nostr client can find and RSVP to it.
         </p>
         <div className="lb-inset" style={{ marginBottom: '1rem' }}>
           <div style={{ fontSize: '0.72rem', color: 'var(--muted,#6b5a3e)', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: '0.3rem' }}>
@@ -253,7 +253,7 @@ export default function EventComposer({
             </a>
           )}
           <button onClick={resetForNewEvent} className="lb-btn lb-btn-primary">
-            Post another meetup
+            Post another event
           </button>
         </div>
       </div>
@@ -268,7 +268,7 @@ export default function EventComposer({
   return (
     <div className="lb-card relative space-y-5">
       <PasswordManagerHoneypot />
-      <h2 className="lb-card-heading">List your meetup on Nostr</h2>
+      <h2 className="lb-card-heading">List your event on Nostr</h2>
 
       <ImportExportDisclosure
         summaryLabel="Import from Template"
@@ -297,7 +297,7 @@ export default function EventComposer({
           type="search"
           value={form.title}
           onChange={e => updateForm({ title: e.target.value })}
-          placeholder="e.g. Western Mass Bitcoin Meetup"
+          placeholder="e.g. Soil and mycelium workshop"
           className="lb-input"
           maxLength={140}
           {...NO_AUTOFILL}
@@ -310,7 +310,7 @@ export default function EventComposer({
         <textarea
           value={form.description}
           onChange={e => updateForm({ description: e.target.value })}
-          placeholder="What is this meetup about? Markdown OK."
+          placeholder="What is this event about? Markdown OK."
           className="lb-input"
           style={{ minHeight: '120px', resize: 'vertical', lineHeight: 1.55 }}
           {...NO_AUTOFILL}
@@ -515,7 +515,7 @@ export default function EventComposer({
           ) : loggedOut ? (
             'Sign in to publish'
           ) : (
-            'Publish Meetup'
+            'Publish Event'
           )}
         </button>
         <button

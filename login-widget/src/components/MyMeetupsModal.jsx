@@ -76,12 +76,12 @@ export default function MyMeetupsModal({ user, onClose, onBoostMeetup, onRequest
   if (!user?.pubkey) {
     return (
       <MeetupModalChrome
-        ariaLabel="Boost one of your meetups"
+        ariaLabel="Boost one of your events"
         onClose={onClose}
         maxWidth="34rem"
       >
         <div className="lb-card text-center">
-          <h2 className="lb-card-heading">Your meetups on Nostr</h2>
+          <h2 className="lb-card-heading">Your events on Nostr</h2>
           <p className="lb-muted" style={{ margin: '0.5rem 0 1.1rem' }}>
             Sign in with Nostr to see the meetups you’ve published and boost them.
           </p>
@@ -95,12 +95,12 @@ export default function MyMeetupsModal({ user, onClose, onBoostMeetup, onRequest
 
   return (
     <MeetupModalChrome
-      ariaLabel="Boost one of your meetups"
+      ariaLabel="Boost one of your events"
       onClose={onClose}
       maxWidth="34rem"
     >
       <div className="lb-card">
-        <h2 className="lb-card-heading">Your meetups on Nostr</h2>
+        <h2 className="lb-card-heading">Your events on Nostr</h2>
         <p className="lb-muted" style={{ marginTop: '0.25rem', marginBottom: '1rem' }}>
           Pick one to boost — your event’s naddr is included with the boost message.
         </p>
@@ -160,7 +160,7 @@ function Row({ p, onBoost, boostLabel = 'Boost' }) {
   return (
     <div className="lb-meetup-row">
       <div className="lb-meetup-row-body">
-        <div className="lb-meetup-row-title">{p.title || 'Untitled meetup'}</div>
+        <div className="lb-meetup-row-title">{p.title || 'Untitled event'}</div>
         <div className="lb-meetup-row-meta">
           {formatMeetupWhen(p)}{p.location ? ` · ${p.location}` : ''}
         </div>

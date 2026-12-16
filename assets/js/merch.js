@@ -1345,7 +1345,7 @@ async function processMerchantOrder(group, st, shared) {
   //    bug where one coffee order settled four times.
   setStatus(status, 'working', `Fetching Lightning invoice from ${sellerName}…`)
   const itemList = group.lines.map(l => `${l.qty}× ${l.product.title}`).join(', ')
-  const { pr: invoice, verify } = await fetchInvoice(payLud16, totalSats, `LB merch order ${orderId.slice(0, 8)} — ${itemList}`)
+  const { pr: invoice, verify } = await fetchInvoice(payLud16, totalSats, `YATA merch order ${orderId.slice(0, 8)} — ${itemList}`)
 
   setStatus(status, 'working', `Approve the payment to ${sellerName} in your wallet…`)
   // NO_WALLET / WALLET_UNRESPONSIVE still throw (handled up in runCheckout);

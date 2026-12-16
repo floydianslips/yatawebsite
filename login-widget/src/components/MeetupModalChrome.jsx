@@ -49,7 +49,7 @@ export default function MeetupModalChrome({
       <div
         className="fixed inset-0 z-[201] flex items-center justify-center p-3 sm:p-4 overflow-hidden"
         role="dialog"
-        aria-label={ariaLabel || title || 'Meetup dialog'}
+        aria-label={ariaLabel || title || 'Event dialog'}
       >
         <div
           className={`lb-modal-shell w-full transition-[opacity,transform] duration-200 ${visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2'}`}

@@ -804,7 +804,7 @@ function renderEvents(panel, allItems, range = '1m', type = 'inperson', featured
     grid.appendChild(skeletonCard())
     box.appendChild(grid)
   } else {
-    box.appendChild(featuredEmptyEl(featRange, anyFeatured, { noun: 'events', verb: 'boost a meetup to feature it here' }))
+    box.appendChild(featuredEmptyEl(featRange, anyFeatured, { noun: 'events', verb: 'boost an event to feature it here' }))
   }
   list.appendChild(box)
 

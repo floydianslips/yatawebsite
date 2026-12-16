@@ -43,7 +43,7 @@ export default function MyEventsCopyList({ pubkey, enabled, onCopy, manageUrl })
           fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.05em',
           color: 'var(--muted,#6b5a3e)', fontWeight: 600,
         }}>
-          Import from your meetups
+          Import from your events
         </span>
         {manageUrl && (
           <a
@@ -71,7 +71,7 @@ export default function MyEventsCopyList({ pubkey, enabled, onCopy, manageUrl })
 
       {sorted && sorted.length === 0 && !error && (
         <p style={{ color: 'var(--muted,#6b5a3e)', fontSize: '0.82rem', fontStyle: 'italic', margin: 0 }}>
-          No meetups published under your npub yet.
+          No events published under your npub yet.
         </p>
       )}
 
@@ -80,14 +80,14 @@ export default function MyEventsCopyList({ pubkey, enabled, onCopy, manageUrl })
           {sorted.map(p => (
             <div key={p.naddr || p.id} className="lb-meetup-row lb-meetup-row--compact">
               <div className="lb-meetup-row-body">
-                <div className="lb-meetup-row-title">{p.title || 'Untitled meetup'}</div>
+                <div className="lb-meetup-row-title">{p.title || 'Untitled event'}</div>
                 <div className="lb-meetup-row-meta">{formatMeetupWhen(p)}</div>
               </div>
               <button
                 type="button"
                 className="lb-meetup-row-copy"
                 onClick={() => onCopy?.(p.raw)}
-                title="Import this meetup into the form"
+                title="Import this event into the form"
               >
                 Import
               </button>

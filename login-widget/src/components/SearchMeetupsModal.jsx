@@ -197,7 +197,7 @@ export default function SearchMeetupsModal({ onClose, onBoostMeetup, embedded = 
           const list = await fetchAuthorEvents(cls.pubkey, ac.signal)
           if (reqId !== reqIdRef.current) return
           if (list.length === 0) {
-            setPhase('error'); setErrorMsg('That account hasn’t published any meetups (kind 31922 / 31923).')
+            setPhase('error'); setErrorMsg('That account hasn’t published any events (kind 31922 / 31923).')
           } else {
             setSelectedAuthor({ pubkey: cls.pubkey })
             setEvents(list); setPhase('events')
@@ -247,7 +247,7 @@ export default function SearchMeetupsModal({ onClose, onBoostMeetup, embedded = 
       const list = await fetchAuthorEvents(a.pubkey, ac.signal)
       if (reqId !== reqIdRef.current) return
       if (list.length === 0) {
-        setPhase('error'); setErrorMsg('This account hasn’t published any meetups yet.')
+        setPhase('error'); setErrorMsg('This account hasn’t published any events yet.')
       } else {
         setEvents(list); setPhase('events')
       }
@@ -356,12 +356,12 @@ export default function SearchMeetupsModal({ onClose, onBoostMeetup, embedded = 
               fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.05em',
               color: 'var(--muted,#6b5a3e)', fontWeight: 600, marginBottom: '0.5rem',
             }}>
-              {events.length === 1 ? '1 meetup' : `${events.length} meetups`}
+              {events.length === 1 ? '1 event' : `${events.length} events`}
             </div>
             {events.map(p => (
               <div key={p.naddr || p.id} className="lb-meetup-row">
                 <div className="lb-meetup-row-body">
-                  <div className="lb-meetup-row-title">{p.title || 'Untitled meetup'}</div>
+                  <div className="lb-meetup-row-title">{p.title || 'Untitled event'}</div>
                   <div className="lb-meetup-row-meta">
                     {formatWhen(p)}{p.location ? ` · ${p.location}` : ''}
                   </div>
@@ -387,12 +387,12 @@ export default function SearchMeetupsModal({ onClose, onBoostMeetup, embedded = 
 
   return (
     <MeetupModalChrome
-      ariaLabel="Search Nostr for a meetup to boost"
+      ariaLabel="Search Nostr for an event to boost"
       onClose={onClose}
       maxWidth="34rem"
     >
       <div className="lb-card">
-        <h2 className="lb-card-heading">Search Nostr for a meetup</h2>
+        <h2 className="lb-card-heading">Search Nostr for an event</h2>
         <p className="lb-muted" style={{ marginTop: '0.25rem', marginBottom: '1rem' }}>
           Search by account name, npub, or paste an naddr.
         </p>

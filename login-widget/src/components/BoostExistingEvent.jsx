@@ -100,7 +100,7 @@ export default function BoostExistingEvent({
     <div className="lb-card relative space-y-3">
       <PasswordManagerHoneypot />
       <h2 className="lb-card-heading">
-        Boost an existing meetup
+        Boost an existing event
       </h2>
       <p className="lb-muted" style={{ fontSize: '0.85rem' }}>
         Paste a Nostr calendar event (naddr1…) or any external URL — meetup.com,
@@ -147,7 +147,7 @@ export default function BoostExistingEvent({
         <svg viewBox="0 0 24 24" fill="currentColor" className="lb-btn-publish-bolt" aria-hidden="true">
           <path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z" />
         </svg>
-        Boost this meetup
+        Boost this event
       </button>
     </div>
   )

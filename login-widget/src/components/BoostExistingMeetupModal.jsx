@@ -17,7 +17,7 @@ export default function BoostExistingMeetupModal({
 }) {
   return (
     <MeetupModalChrome
-      ariaLabel="Boost a meetup by its naddr or external URL"
+      ariaLabel="Boost an event by its naddr or external URL"
       onClose={onClose}
       maxWidth="34rem"
     >

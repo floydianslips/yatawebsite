@@ -18,7 +18,7 @@ export default function CreateMeetupModal({
 }) {
   return (
     <MeetupModalChrome
-      ariaLabel="Create a new meetup on Nostr"
+      ariaLabel="Create a new event on Nostr"
       onClose={onClose}
       maxWidth="40rem"
     >
