@@ -194,9 +194,12 @@ fixes, ported to YATA on 2026-12-15. Things that fail silently if missed:
   { overflow-x: clip }` under `@supports` (Safari < 16 keeps a scrolling
   bar), plus `scroll-padding-top: 76px` for anchors. Put `hidden` back on
   html/body anywhere and the bar silently stops sticking.
-- **The Explore menu's icons are inline SVG linocut prints** (lb-v139) in
-  `partials/nav.html`: a block in one print colour (`.f`/`.s`), gouged in the
-  panel colour (`.c`/`.cf`), bone highlights (`.b`); colours in `nav.css`;
+- **The Explore menu's icons are inline SVG linocut prints from the show's
+  world** (lb-v140, Josh: "make them more unique"): a hut under a cap, a
+  mushroom-cap mic, a tree-ring pie chart, mycelium, a fairy ring, a spore
+  print, a bolt that roots, a toadstool beetle. Each shape takes a print
+  colour class (`.r .o .b .m .p .n`) and is gouged in the panel colour
+  (`.c`/`.cf`); the colours are in `nav.css`. They live in `partials/nav.html`;
   run `node scripts/sync-partials.js` after editing them (it also updates
   the `/ep###` nav in `functions/_middleware.js`).
 

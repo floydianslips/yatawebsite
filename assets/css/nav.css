@@ -85,12 +85,15 @@
   border-color: var(--green);
 }
 .nav-explore-glyph { display: inline-flex; line-height: 1; }
-/* The menu's icons are small linocut prints, the homepage's look
-   (yata-print.css): a solid block in one print colour (.f, heavy strokes
-   .s), gouged with lines in the panel's own colour (.c / .cf) and lit with
-   bone (.b); Supporters is the dividers' mushroom. The print colours are
-   restated here because yata-print.css is on the homepage only; they are
-   its dark-mode values, since the panel is dark in both themes. */
+/* The menu's icons are small linocut prints from the show's world, the
+   homepage's look (yata-print.css): a hut under a cap, a mushroom-cap mic,
+   a tree-ring pie chart, mycelium, a fairy ring, a spore print, a bolt
+   that roots. Each shape is a block (.f) or heavy stroke (.s) in one print
+   colour (.r vermilion, .o ochre, .b print blue, .m moss, .p plum, .n
+   bone), gouged with lines in the panel's own colour (.c / .cf). The
+   colours are restated here because yata-print.css is on the homepage
+   only; they are its dark-mode values, since the panel is dark in both
+   themes. */
 .nav-explore-panel, .nav-explore-glyph {
   --ni-red: #e0654a; --ni-ochre: #d9a24a; --ni-blue: #7b9ccf;
   --ni-moss: #8fb06c; --ni-plum: #c27fa2; --ni-bone: #efe6cf;
@@ -98,17 +101,16 @@
 }
 :root[data-theme="dark"] .nav-explore-panel { --ni-cut: #221b14; } /* dark.css's panel */
 .nav-ico { width: 1.05em; height: 1.05em; display: block; overflow: visible; }
-.nav-ico.red   { --ic: var(--ni-red); }
-.nav-ico.ochre { --ic: var(--ni-ochre); }
-.nav-ico.blue  { --ic: var(--ni-blue); }
-.nav-ico.moss  { --ic: var(--ni-moss); }
-.nav-ico.plum  { --ic: var(--ni-plum); }
+.nav-ico .r { --ic: var(--ni-red); }
+.nav-ico .o { --ic: var(--ni-ochre); }
+.nav-ico .b { --ic: var(--ni-blue); }
+.nav-ico .m { --ic: var(--ni-moss); }
+.nav-ico .p { --ic: var(--ni-plum); }
+.nav-ico .n { --ic: var(--ni-bone); }
 .nav-ico .f  { fill: var(--ic); }
-.nav-ico .s  { fill: none; stroke: var(--ic); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
-.nav-ico .c  { fill: none; stroke: var(--ni-cut); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.nav-ico .s  { fill: none; stroke: var(--ic); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.nav-ico .c  { fill: none; stroke: var(--ni-cut); stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
 .nav-ico .cf { fill: var(--ni-cut); }
-.nav-ico .b  { fill: var(--ni-bone); }
-.nav-ico .cap { fill: var(--ni-red); }
 /* The Explore button's compass: a bone ring cut by hand, a red needle. */
 .nav-ico.compass .ring { fill: none; stroke: currentColor; stroke-width: 2.3; }
 .nav-ico.compass .needle { fill: var(--ni-red); }
@@ -173,9 +175,9 @@
   padding: 0.4rem 0;
   transition: color 0.12s;
 }
-.nav-explore-group a .nav-ico-wrap { width: 1.4rem; justify-content: center; flex-shrink: 0; }
-.nav-explore-group a .nav-ico { width: 1.3rem; height: 1.3rem; }
-.nav-explore-home .nav-ico { width: 1.25rem; height: 1.25rem; }
+.nav-explore-group a .nav-ico-wrap { width: 1.55rem; justify-content: center; flex-shrink: 0; }
+.nav-explore-group a .nav-ico { width: 1.45rem; height: 1.45rem; }
+.nav-explore-home .nav-ico { width: 1.4rem; height: 1.4rem; }
 .nav-explore-group a:hover { color: var(--green-d); }
 .nav-explore-close {
   background: rgba(255,255,255,0.08);
