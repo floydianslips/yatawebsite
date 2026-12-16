@@ -206,7 +206,7 @@ Since 2026-11-07 (Reed, after the OnlyBoosts homepage's feedback: "nobody
 likes the tabs") `index.html` is the hero, the latest-episode card, the
 Episodes / Boosts / Stats row, then one sideways row of tiles per
 community section, the OnlyBoosts discovery homepage's shape: "Meet the Community" (the top ten supporters, round tiles, name alone, on the white
-full-width band `#community-band`), then under `#feeds` "Shop with YATA", "What Our Listeners Are Boosting" and "Read Articles from the Community", each heading linking its own page: `market.html`,
+full-width band `#community-band`), then under `#feeds` "Shop with YATA", "What Our Producers Are Listening To" (Josh, 2026-12-16, lb-v126; was "What Our Listeners Are Boosting") and "Read Articles from the Community", each heading linking its own page: `market.html`,
 `podcasts.html`, `articles.html`. **YATA (Josh, 2026-12-15, lb-v124):** the
 "Find Upcoming Events" rail is off the homepage (LB was a meetup show; `/events`
 still works and `RAILS.events` in `home-rails.js` is unused), and the podcasts

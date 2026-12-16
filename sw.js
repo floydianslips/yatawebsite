@@ -312,7 +312,10 @@
 // lb-v125 (2026-12-16): copy in YATA's own voice: footer about, meta descriptions, the
 //   stats / supporters / boosts headers, two rail headings, a few empty states. HTML and
 //   home-boosts.js, supporters.js are cached.
-const VERSION = 'lb-v125';
+// lb-v126 (2026-12-16): the podcasts rail is "What Our Producers Are Listening To" (was
+//   "What Our Listeners Are Boosting"), its See-all link "See everything they have boosted".
+//   index.html is cached.
+const VERSION = 'lb-v126';
 const STATIC_CACHE = `${VERSION}-static`;
 const HTML_CACHE = `${VERSION}-html`;
 const WIDGET_CACHE = `${VERSION}-widgets`;
