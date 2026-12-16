@@ -194,8 +194,9 @@ fixes, ported to YATA on 2026-12-15. Things that fail silently if missed:
   { overflow-x: clip }` under `@supports` (Safari < 16 keeps a scrolling
   bar), plus `scroll-padding-top: 76px` for anchors. Put `hidden` back on
   html/body anywhere and the bar silently stops sticking.
-- **The Explore menu's icons are inline SVG line icons** in
-  `partials/nav.html` (24px grid, 1.8 stroke, `currentColor`), not emoji;
+- **The Explore menu's icons are inline SVG linocut prints** (lb-v139) in
+  `partials/nav.html`: a block in one print colour (`.f`/`.s`), gouged in the
+  panel colour (`.c`/`.cf`), bone highlights (`.b`); colours in `nav.css`;
   run `node scripts/sync-partials.js` after editing them (it also updates
   the `/ep###` nav in `functions/_middleware.js`).
 
