@@ -1,0 +1,154 @@
+/* "This Week's Mixtape" on /podcasts (assets/js/mixtape-section.js).
+ * A cassette J-card: a dark spine with the title, then five numbered tracks,
+ * each with a booster's words as its liner notes. Theme tokens only, so
+ * dark.css re-maps it; the spine is a literal dark band with its own dark
+ * override in dark.css. */
+
+.mixtape-wrap {
+  max-width: var(--feed-track, 60rem);
+  margin: 0 auto 1.5rem;
+  padding: 0 1.25rem;
+}
+.mixtape-wrap:has(> .mixtape[hidden]) { display: none; }
+.mixtape {
+  border: 1px solid var(--border, #d4c4a0);
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--surface, #fffdf7);
+}
+
+.mix-spine {
+  /* Literal on purpose: --navy turns light in dark mode. Dark override at
+     the bottom of dark.css. */
+  background: #3a3125;
+  color: #f5eedc;
+  padding: 1rem 1.25rem 0.95rem;
+  border-bottom: 4px solid var(--podcasts-accent, #5e7d3a);
+}
+.mix-side {
+  display: block;
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+.mix-heading {
+  margin: 0.15rem 0 0.2rem;
+  font-size: 1.45rem;
+  line-height: 1.2;
+  color: inherit;
+}
+.mix-sub { margin: 0; font-size: 0.95rem; opacity: 0.88; max-width: 40rem; }
+
+.mix-list { list-style: none; margin: 0; padding: 0.35rem 0; }
+.mix-track {
+  display: grid;
+  grid-template-columns: 2.4rem 1fr;
+  gap: 0.35rem;
+  padding: 0.8rem 1.25rem;
+  border-top: 1px dashed var(--border, #d4c4a0);
+}
+.mix-track:first-child { border-top: 0; }
+.mix-num {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: var(--podcasts-accent-d, #46602c);
+  padding-top: 0.15rem;
+}
+.mix-body { min-width: 0; }
+
+.mix-open {
+  display: flex;
+  gap: 0.8rem;
+  align-items: flex-start;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.mix-open[aria-busy="true"] { opacity: 0.6; cursor: progress; }
+.mix-open:focus-visible { outline: 2px solid var(--podcasts-accent, #5e7d3a); outline-offset: 3px; border-radius: 6px; }
+.mix-art {
+  flex: 0 0 56px;
+  width: 56px;
+  height: 56px;
+  border-radius: 8px;
+  object-fit: cover;
+  background: var(--cream-d, #ede3c8);
+}
+.mix-art--none { display: grid; place-items: center; font-size: 1.4rem; }
+.mix-what { display: flex; flex-direction: column; min-width: 0; gap: 0.1rem; }
+.mix-title { font-weight: 700; color: var(--text, #2d2010); line-height: 1.3; }
+.mix-open:hover .mix-title { color: var(--podcasts-accent-d, #46602c); text-decoration: underline; text-underline-offset: 3px; }
+.mix-show { color: var(--muted, #6b5a3e); font-size: 0.9rem; }
+.mix-meta { color: var(--muted, #6b5a3e); font-size: 0.82rem; }
+
+.mix-notes {
+  margin: 0.55rem 0 0 calc(56px + 0.8rem);
+  padding: 0 0 0 0.75rem;
+  border-left: 3px solid var(--podcasts-tint, #eef3e2);
+  color: var(--text, #2d2010);
+  font-size: 0.95rem;
+}
+.mix-notes p { margin: 0; font-style: italic; overflow-wrap: anywhere; }
+.mix-notes footer { margin-top: 0.2rem; font-size: 0.85rem; color: var(--muted, #6b5a3e); }
+.mix-who { font-style: normal; }
+.mix-notes--none { font-style: italic; color: var(--muted, #6b5a3e); }
+
+.mix-foot {
+  margin: 0;
+  padding: 0.6rem 1.25rem 0.9rem;
+  font-size: 0.8rem;
+  color: var(--muted, #6b5a3e);
+  border-top: 1px solid var(--border, #d4c4a0);
+}
+
+@media (max-width: 560px) {
+  .mix-track { grid-template-columns: 1.8rem 1fr; padding: 0.75rem 1rem; }
+  .mix-notes { margin-left: 0; }
+}
+
+/* The episode dialog (the feed's own card). */
+.mix-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(45, 32, 16, 0.62);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 4vh 1rem 6vh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.mix-modal {
+  position: relative;
+  width: 100%;
+  max-width: 640px;
+  background: var(--cream, #f5eedc);
+  border: 1px solid var(--border, #d4c4a0);
+  border-radius: 14px;
+  padding: 2.6rem 1.25rem 1.25rem;
+  box-shadow: 0 18px 50px rgba(45, 32, 16, 0.35);
+}
+.mix-modal-close {
+  position: absolute;
+  top: 0.55rem;
+  right: 0.6rem;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--border, #d4c4a0);
+  border-radius: 50%;
+  background: var(--white, #fffdf7);
+  color: var(--text, #2d2010);
+  font-size: 1.3rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.mix-modal-body { min-width: 0; }
+.mix-modal-body > .pcast-card { margin: 0; max-width: none; box-shadow: none; }

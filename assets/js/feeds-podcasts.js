@@ -1177,7 +1177,7 @@ export async function openEpisodeCard(item, opts = {}) {
     .catch(() => {})
   return episodeCard(item, opts)
 }
-export { itemFromRecords, fetchProfilesInto }
+export { itemFromRecords, fetchProfilesInto, profileFor, buildEpisodes }
 
 // ── Air-date range filter ────────────────────────────────────────────
 // Scopes the feed to episodes that *aired* recently (ep.published), which is

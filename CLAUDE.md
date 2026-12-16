@@ -326,6 +326,28 @@ fail silently if missed:
   and 10 from 1100px (OB's counts), scrolling for the rest. `/supporters`
   keeps its own 60rem wall.
 
+## The weekly mixtape on /podcasts (lb-v128, 2026-12-16)
+
+Josh's ask: "This Week's Mixtape" heads `podcasts.html`, five episodes the
+community boosted most, each with one booster's own words as its liner
+notes. Off the homepage on purpose (the "What Our Producers Are Listening
+To" rail already reads the same data). The rules are `assets/js/mixtape.js`
+(pure, `scripts/test-mixtape.mjs`); `mixtape-section.js` draws them and
+opens the feed's own `openEpisodeCard` in a dialog. Things that fail
+silently if missed:
+
+- **The window is BOOST time, the last 7 days rolling**, not air date
+  (the feed's 1W is air date). Rank: distinct boosters, then sats, then
+  latest boost. An episode with no episode record is skipped before the cut.
+- **One boost can arrive twice** (Boostr_Bot and BoostMeBuddy relay the same
+  payment minutes apart): people are counted by pubkey, and sats drop a
+  same-booster, same-sats, same-comment repeat inside 30 minutes.
+- **The blurb is the comment only** (`boostComment`): each app's template
+  ("⚡ Boost ⚡ … X boosted N sats", "💬", the site's "Just boosted" note)
+  comes off; a new app's template shows up as junk in the liner notes, so
+  add its shape with a test. No comment at all prints "No liner notes.
+  Just sats.", never an invented line. Text goes in through textContent.
+
 ## Featured sections on the feeds (lb-v71 → lb-v75)
 
 Every tab has the same gold Featured box (`featuredHead()` and the credit
