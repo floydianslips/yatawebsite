@@ -487,12 +487,49 @@ def test_extract_episode_number():
         check(f"{title!r} -> {want!r} (got {got!r})", got == want)
 
 
+# ── the episode number comes from the feed by guid, the title is the fallback ─
+def test_episode_number_by_guid():
+    print("episode_number_for")
+    check("<itunes:episode> read and padded",
+          bf._item_episode_tag("<title>x</title><itunes:episode>14</itunes:episode>") == "014")
+    check("<podcast:episode> when there is no itunes tag",
+          bf._item_episode_tag('<podcast:episode display="x">7</podcast:episode>') == "007")
+    check("no episode tag -> None", bf._item_episode_tag("<title>#14 x</title>") is None)
+    # The feed's tag wins over a title that says something else.
+    rss = ("<rss><channel><title>YATA</title>"
+           "<item><title>#14 Microwave Me</title><guid>g-14</guid>"
+           "<link>https://fountain.fm/episode/FID14</link>"
+           "<itunes:episode>14</itunes:episode></item>"
+           "<item><title>Odd title #99</title><guid>g-15</guid>"
+           "<link>https://fountain.fm/episode/FID15</link>"
+           "<itunes:episode>15</itunes:episode></item>"
+           "<item><title>#3 No tag</title><guid>g-3</guid></item>"
+           "</channel></rss>")
+    real_get = bf.requests.get
+    bf.requests.get = lambda url, **kw: _Resp(rss)
+    try:
+        cache = bf.make_cache()
+        f = bf.episode_number_for
+        check("guid -> the feed's tag", f(cache, item_guid="g-14") == "014")
+        check("guid's tag beats a title naming another number",
+              f(cache, item_guid="g-15", title="Odd title #99") == "015")
+        check("Fountain id -> the feed's tag", f(cache, fountain_id="FID15") == "015")
+        check("item without a tag -> its title", f(cache, item_guid="g-3") == "003")
+        check("guid the feed does not list -> title fallback",
+              f(cache, item_guid="nope", title="#21 Later") == "021")
+        check("no guid, no id -> title", f(cache, title="#8 Eight") == "008")
+        check("nothing at all -> None", f(cache) is None)
+    finally:
+        bf.requests.get = real_get
+
+
 def main():
     for t in (test_feed_verdict, test_host_matching, test_unknown_host_feed,
               test_classify_dispatch, test_no_substring_host_dispatch,
               test_registry, test_wallet_gate, test_unrouted_records,
               test_boost_session, test_podhome_move,
-              test_episode_page_link, test_extract_episode_number):
+              test_episode_page_link, test_extract_episode_number,
+              test_episode_number_by_guid):
         t()
         print()
     if FAILURES:

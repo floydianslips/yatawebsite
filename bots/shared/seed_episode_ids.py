@@ -47,6 +47,9 @@ def parse_episode_number(title):
     m = re.search(r"Ep\.\s*(\d+)", title)
     if m:
         return m.group(1).zfill(3)
+    m = re.search(r"#\s*(\d+)\b", title)      # YATA: "#14 Microwave Me"
+    if m:
+        return m.group(1).zfill(3)
     return None
 
 

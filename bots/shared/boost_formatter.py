@@ -1185,6 +1185,7 @@ def build_rss_item_index(cache):
         return cache["guid_to_fountain"]
     index = {}
     num_index = {}
+    fid_index = {}
     try:
         rss = requests.get(RSS_FEED, timeout=10).text
         for item_xml in re.findall(r'<item>(.*?)</item>', rss, re.DOTALL):
@@ -1205,7 +1206,10 @@ def build_rss_item_index(cache):
             vb_xml = vb.group(0) if vb else ""
             tm    = re.search(r'<title[^>]*>([^<]*)</title>', item_xml)
             title = _rss_text(tm.group(1)) if tm else None
-            num   = _extract_episode_number(title) if title else None
+            # The feed's own number first (YATA's Podhome feed carries
+            # <itunes:episode> and <podcast:episode> on every item); the
+            # title only when it has neither.
+            num   = _item_episode_tag(item_xml) or (_extract_episode_number(title) if title else None)
             index[guid] = {
                 "guid":            guid,
                 "fountain_id":     fountain_id,
@@ -1219,6 +1223,8 @@ def build_rss_item_index(cache):
             # number (off the title) but not always the RSS <guid>.
             if num:
                 num_index.setdefault(num, index[guid])
+            if fountain_id:
+                fid_index.setdefault(fountain_id, index[guid])
         # Channel-level value block (outside any <item>) for show-level boosts.
         chan_xml = re.sub(r'<item>.*?</item>', '', rss, flags=re.DOTALL)
         chan_vb  = re.search(r'<podcast:value\b.*?</podcast:value>', chan_xml, re.DOTALL)
@@ -1232,6 +1238,7 @@ def build_rss_item_index(cache):
         cache["rss_index_failed"] = True
     cache["guid_to_fountain"] = index
     cache["num_to_rss_item"]  = num_index
+    cache["fid_to_rss_item"]  = fid_index
     return index
 
 _FOUNTAIN_SHOW_RE = re.compile(r'fountain\.fm/show/([A-Za-z0-9_-]+)')
@@ -1352,6 +1359,29 @@ def _extract_episode_number(title):
     if m:
         return m.group(1).zfill(3)
     return None
+
+def _item_episode_tag(item_xml):
+    """Zero-padded number from an RSS item's <itunes:episode> or
+    <podcast:episode>, None when it has neither (or it is not a number)."""
+    for tag in ("itunes:episode", "podcast:episode"):
+        m = re.search(r'<' + tag + r'\b[^>]*>\s*(\d+)\s*</' + tag + '>', item_xml or "")
+        if m and int(m.group(1)) > 0:
+            return m.group(1).lstrip("0").zfill(3)
+    return None
+
+def episode_number_for(cache, item_guid=None, fountain_id=None, title=None):
+    """An episode's zero-padded number, from the feed by identity first: the
+    item <guid>, else the Fountain page id, looked up in the RSS index (whose
+    numbers come from the feed's episode tags). The title regex is the
+    fallback for a payment that names neither, or one the feed does not list."""
+    if item_guid or fountain_id:
+        index = build_rss_item_index(cache)
+        entry = index.get(item_guid) if item_guid else None
+        if not entry and fountain_id:
+            entry = (cache.get("fid_to_rss_item") or {}).get(fountain_id)
+        if entry and entry.get("episode_number"):
+            return entry["episode_number"]
+    return _extract_episode_number(title)
 
 # ── Unrouted payments ────────────────────────────────────────────────────────
 # Every path that decides a payment is NOT ours used to say so only as a
@@ -1996,7 +2026,7 @@ def _classify_fountain_boost(tx, desc, payment_hash, settled_at, our_msats, cach
     # Fall back to the divisor estimate for anonymous / no-comment boosts
     # where no comment matched (and for show-level boosts, whose comment
     # lookup keys on the show id and returns nothing).
-    episode_number = _extract_episode_number(episode_title)
+    episode_number = episode_number_for(cache, fountain_id=episode_id, title=episode_title)
     if fountain_sats and int(fountain_sats) > 0:
         total_msats = int(fountain_sats) * 1000
         divisor     = 1.0
@@ -2114,7 +2144,7 @@ def _classify_castamatic_boost(tx, parsed, payment_hash, settled_at, our_msats, 
     # Fallback: lb_episode_ids.json keyed on the episode number extracted
     # from the title (covers fresh episodes where Fountain hasn't yet
     # populated <podcast:contentLink>).
-    episode_number = _extract_episode_number(item_title)
+    episode_number = episode_number_for(cache, item_guid=item_guid, title=item_title)
     if not fountain_id and episode_number:
         fallback_map = _ensure_episode_id_map(cache)
         fountain_id  = fallback_map.get(episode_number)
@@ -2371,7 +2401,7 @@ def _classify_fountain_stream(tx, desc, payment_hash, settled_at, our_msats, cac
                 print(f"  [review] Fountain stream {payment_hash[:12]}… episode "
                       f"{episode_id!r} not in LB RSS and feed unconfirmed — accepting")
 
-    episode_number = _extract_episode_number(episode_title)
+    episode_number = episode_number_for(cache, fountain_id=episode_id, title=episode_title)
     divisor, amount_method = resolve_divisor(
         settled_at, cache, episode_number=episode_number, show_level=show_level,
         our_msats=our_msats, label=f"fountain stream {payment_hash[:12]}...")
@@ -2492,7 +2522,8 @@ def _classify_keysend(tx, boostagram, payment_hash, settled_at, our_msats, cache
         "episode_id":     episode_id,
         "episode_title":  episode_title_raw or None,
         "episode_url":    episode_url or None,
-        "episode_number": _extract_episode_number(episode_title_raw),
+        "episode_number": episode_number_for(cache, item_guid=item_guid, fountain_id=episode_id,
+                                             title=episode_title_raw),
         "item_guid":      item_guid or None,
         "guests":         guests or [],
         "app_name":       app_name,
@@ -2685,8 +2716,10 @@ def episode_page_url(info):
         fid = info.get("episode_id") or ""
         num = next((n for n, v in load_episode_id_map().items() if fid and v == fid), "")
         if not num:
-            m = re.match(r"(?:YATA\s*•\s*)?(\d{3})\.\s", info.get("episode_title") or "")
-            num = m.group(1) if m else ""
+            title = info.get("episode_title") or ""
+            m = (re.match(r"(?:YATA\s*•\s*)?(\d{3})\.\s", title)
+                 or re.search(r"#\s*(\d+)\b", title))      # YATA: "#14 Title"
+            num = m.group(1).zfill(3) if m else ""
     if not num.isdigit() or int(num) <= 0:
         return None
     return f"{LB_EPISODE_PAGE}{int(num):03d}"

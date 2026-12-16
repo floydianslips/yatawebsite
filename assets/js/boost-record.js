@@ -93,10 +93,11 @@ export function boostTimeOf(showEvent, meta) {
 // Fountain title. Most episodes read `… | Ep. NNN`; episode 1 is the lone
 // exception (`YATA • 001. …`), caught by the second alternative,
 // anchored to the show-name prefix so a stray bullet list in a message body
-// does not match.
+// does not match. YATA's titles are "#14 Microwave Me", caught by the third,
+// anchored to the 🎙️ line so a "#14" in a message body does not match.
 export function episodePattern(epNum) {
   return new RegExp(
-    `\\bEp\\.?\\s*0*${epNum}\\b|YATA\\s*•\\s*0*${epNum}\\.`,
+    `\\bEp\\.?\\s*0*${epNum}\\b|YATA\\s*•\\s*0*${epNum}\\.|🎙️?\\s*(?:[^\\n]*•\\s*)?#\\s*0*${epNum}\\b`,
     'i',
   )
 }

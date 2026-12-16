@@ -201,7 +201,8 @@ def _ts(settled_at):
         return None
 
 
-_EP_NUM_RE = re.compile(r"\bEp\.?\s*(\d{1,3})\b", re.IGNORECASE)
+# LB's "Ep. 42" or YATA's "#14 Microwave Me".
+_EP_NUM_RE = re.compile(r"\bEp\.?\s*(\d{1,3})\b|#\s*(\d{1,3})\b", re.IGNORECASE)
 
 
 def _episode_of(record):
@@ -211,7 +212,7 @@ def _episode_of(record):
     num = ep.get("num")
     if num is None:
         m = _EP_NUM_RE.search(ep.get("title") or "")
-        num = m.group(1) if m else None
+        num = (m.group(1) or m.group(2)) if m else None
     return guid, (str(num).zfill(3) if num is not None else None)
 
 

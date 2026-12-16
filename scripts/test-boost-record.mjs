@@ -125,6 +125,14 @@ ok('episode: the 🎙️ regex only for events without a record', () => {
   assert.equal(episodeNumMatches(showEvent({ content: '• 1. not the show' }), null, 1), false)
   assert.equal(episodeNumMatches(showEvent(), null, 0), false)
 })
+ok("episode: YATA's '#14 Title' on the 🎙️ line, not in a message", () => {
+  const ev = (content) => showEvent({ content })
+  assert.equal(episodeNumMatches(ev('💬 hi\n🎙️ #14 Microwave Me'), null, 14), true)
+  assert.equal(episodeNumMatches(ev('🎙️ YATA - You Are The Algorithm • #14 Microwave Me'), null, 14), true)
+  assert.equal(episodeNumMatches(ev('🎙️ #14 Microwave Me'), null, 1), false)
+  assert.equal(episodeNumMatches(ev('🎙️ #14 Microwave Me'), null, 4), false)
+  assert.equal(episodeNumMatches(ev('💬 loved #14!\n🎙️ #22 Biochar'), null, 14), false)
+})
 
 console.log('Fountain trailer')
 ok('neventKind decodes the kind TLV', () => {

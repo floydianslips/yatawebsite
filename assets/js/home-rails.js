@@ -224,7 +224,7 @@ export function episodeTileParts(title) {
     // Episode 1's form: the place after the bar, the number before the title.
     const bar = t.indexOf(' | ')
     if (bar > 0) { place = t.slice(bar + 3).trim(); t = t.slice(0, bar).trim() }
-    t = t.replace(/^\d{1,3}\.\s+/, '')
+    t = t.replace(/^\d{1,3}\.\s+/, '').replace(/^#\s*\d+\s+/, '')  // YATA: "#14 Microwave Me"
   }
   let guest = ''
   const g = EP_GUEST_RE.exec(t)

@@ -326,7 +326,8 @@ import { rangeControl, sortControl, rangeStartMs, rangeWindow } from '/assets/js
         var num = numEl ? numEl.textContent.trim() : '';
         if (!num) {
           var t = item.querySelector('title');
-          var tm = (t ? t.textContent : '').match(/Ep\.?\s*(\d+)/i);
+          var tt = t ? t.textContent : '';
+          var tm = tt.match(/Ep\.?\s*(\d+)/i) || tt.match(/#\s*(\d+)\b/);
           if (tm) num = tm[1];
         }
         if (!num) continue;

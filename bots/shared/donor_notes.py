@@ -618,7 +618,8 @@ def note_episode(event, guid_index):
                 fid = entry.get("fountain_id") or None
                 title = entry.get("title") or ""
                 lead = re.match(r"\s*(\d{3})\.", title)      # "002. Title" — the feed's shape
-                ep_guid = (lead.group(1) if lead else _extract_episode_number(title)) or None
+                ep_guid = (entry.get("episode_number")         # the feed's own episode tag
+                           or (lead.group(1) if lead else _extract_episode_number(title)) or None)
             break
     m = _FOR_EP_RE.search(event.get("content") or "")
     ep_text = m.group(1).zfill(3) if m else None

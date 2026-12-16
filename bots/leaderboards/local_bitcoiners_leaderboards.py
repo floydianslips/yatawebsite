@@ -69,7 +69,15 @@ def get_episode_number(title):
     m = re.search(r'Ep\.\s*(\d+)', title)
     if m:
         return m.group(1).zfill(3)
+    m = re.search(r'#\s*(\d+)\b', title)      # YATA: "#14 Microwave Me"
+    if m:
+        return m.group(1).zfill(3)
     return None
+
+
+def ep_number(ep):
+    """An aggregated episode's number: the ledger's, else its title's."""
+    return ep.get('num') or get_episode_number(ep.get('title'))
 
 
 def is_show_level(row):
@@ -83,6 +91,7 @@ def normalize_title(title):
 def title_without_number(title):
     t = re.sub(r'\s*\|\s*Ep\.\s*\d+\s*$', '', title or '')
     t = re.sub(r'^\d{3}\.\s*', '', t)
+    t = re.sub(r'^#\s*\d+\s+', '', t)          # YATA: "#14 Microwave Me"
     return t.strip()
 
 
@@ -184,8 +193,12 @@ def eps_aggregate(rows):
         title = normalize_title(r.get('episode_title') or '')
         bucket = eps.setdefault(eid, {
             'title': title or eid, 'total_sats': 0, 'boosts': 0,
-            'keys': set(), 'anon': 0,
+            'keys': set(), 'anon': 0, 'num': '',
         })
+        # The ledger's episode_num (sats-log reads it off the feed by guid)
+        # beats re-parsing the title.
+        if not bucket['num'] and (r.get('episode_num') or '').strip():
+            bucket['num'] = r['episode_num'].strip()
         # Prefer the longest title seen for this episode (most descriptive).
         if title and len(title) > len(bucket['title']):
             bucket['title'] = title
@@ -231,7 +244,7 @@ def eps_rank(eps):
 
     items.sort(key=lambda x: (
         x[1]['score'], -x[1]['supporters'], -x[1]['total_sats'], -x[1]['boosts'],
-        get_episode_number(x[1]['title']) or '999', x[0],
+        ep_number(x[1]) or '999', x[0],
     ))
     rank = 1
     for i, (_, ep) in enumerate(items):
@@ -286,7 +299,7 @@ def eps_format_note(ranked, guest_cache, default_npub):
     ]
 
     for ep_id, ep in ranked:
-        ep_num   = get_episode_number(ep["title"])
+        ep_num   = ep_number(ep)
         ep_label = f"Ep. {ep_num}" if ep_num else ep["title"]
         guests   = guest_cache.get(ep_id, []) or [default_npub]
         guest_str = " & ".join(f"nostr:{n}" for n in guests)
@@ -298,7 +311,7 @@ def eps_format_note(ranked, guest_cache, default_npub):
 
 
 def eps_format_episode_reply(ep_id, ep, guests):
-    ep_num   = get_episode_number(ep["title"])
+    ep_num   = ep_number(ep)
     ep_label = f"Ep. {ep_num}" if ep_num else ep["title"]
     title    = title_without_number(ep["title"])
     ep_url   = f"https://fountain.fm/episode/{ep_id}"
@@ -368,7 +381,7 @@ def run_episodesats(rows, nsec):
 
         for i, ep_id, ep, reply_text in reversed(replies):
             reply_tags = build_note_tags(reply_text, nsec)
-            ep_num = get_episode_number(ep["title"]) or "xxx"
+            ep_num = ep_number(ep) or "xxx"
             suffix = f"reply-rank{i + 1}-ep{ep_num}"
             reply_path, _ = write_dry_run_event(
                 reply_text, nsec, prefix="episodesats",

@@ -85,7 +85,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "shared"))
 from boost_formatter import (
     classify_lb_tx, make_cache, persist_cache,
-    build_rss_item_index, _extract_episode_number,
+    build_rss_item_index, _extract_episode_number, _item_episode_tag,
     FEATURABLE_KINDS, _NADDR_RE, _OB_EPISODE_URL_RE, decode_naddr,
     is_boost_shaped, record_unrouted, UNROUTED_COLUMNS, load_episode_id_map,
     claimed_stream_total_sats,
@@ -832,7 +832,7 @@ def load_rss_value_blocks():
     for item_xml in re.findall(r'<item>([\s\S]*?)</item>', rss):
         title_m = re.search(r'<title[^>]*>([^<]*)</title>', item_xml)
         title = title_m.group(1).strip() if title_m else ""
-        num = _extract_episode_number(title)
+        num = _item_episode_tag(item_xml) or _extract_episode_number(title)
         if not num:
             # Title regex doesn't catch "001. ..." titles like fallback_episode_num does.
             num = fallback_episode_num(title)
@@ -1481,9 +1481,11 @@ def resolve_stream_episode(rec, rss_index, ep_num_to_meta):
     # Castamatic: item_guid → fountain id via the RSS index.
     item_guid = rec.get("item_guid")
     if item_guid:
-        fid = (rss_index.get(item_guid) or {}).get("fountain_id")
+        entry = rss_index.get(item_guid) or {}
+        fid = entry.get("fountain_id")
         if fid:
-            num = _extract_episode_number(rec.get("ep_title") or "") or ""
+            num = (entry.get("episode_number")
+                   or _extract_episode_number(rec.get("ep_title") or "") or "")
             return fid, num, rec.get("ep_title") or "", False
 
     # keysend (or Castamatic without a usable guid): episode-number title match.

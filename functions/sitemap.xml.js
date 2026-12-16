@@ -134,7 +134,8 @@ function itemEpisodeNumber(itemXml) {
     if (Number.isFinite(n) && n > 0) return n;
   }
   const title = matchTag(itemXml, "title") || "";
-  const t = title.match(/\bEp(?:isode)?\.?\s*0*(\d+)/i);
+  // LB's "… | Ep. 010", else YATA's "#14 Microwave Me".
+  const t = title.match(/\bEp(?:isode)?\.?\s*0*(\d+)/i) || title.match(/#\s*0*(\d+)\b/);
   if (t) {
     const n = parseInt(t[1], 10);
     if (Number.isFinite(n) && n > 0) return n;
