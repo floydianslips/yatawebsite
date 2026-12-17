@@ -156,7 +156,7 @@ window.addEventListener('resize', syncArrows, { passive: true })
 // steady SPEED px/s, the pace of the old one card every 3 s (80 since the
 // cards were drawn 20% smaller, lb-v148; 64 since Josh's "slow the
 // slider down 20%", lb-v149; 51
-// at "20% slower again", lb-v150), with snap held
+// at "20% slower again", lb-v150; 41 at the same again, lb-v151), with snap held
 // off while it moves. A mouse resting over the row slows it to HOVER_SPEED
 // (never a stop: a stop under a resting mouse read as broken, lb-v144) so a
 // button can be hit; speed changes ease in, never jump. It holds for
@@ -167,8 +167,8 @@ window.addEventListener('resize', syncArrows, { passive: true })
 // boost drawn, the card that has left at the front moves to the back and
 // the scroll shifts by its width in the same frame: an endless loop with
 // no rewind.
-const SPEED = 51
-const HOVER_SPEED = 10
+const SPEED = 41
+const HOVER_SPEED = 8
 const RESUME_MS = 8000
 const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)')
 const auto = { typing: false, stopped: false, pausedUntil: 0, hover: false }
