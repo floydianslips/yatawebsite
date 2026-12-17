@@ -60,7 +60,7 @@ body {
   background: var(--white);
   color: var(--text);
   line-height: 1.65;
-  font-size: 17px;
+  font-size: 19px;
   color-scheme: light;
 }
 a { color: var(--green-d); text-decoration: underline; text-underline-offset: 3px; }

@@ -4,6 +4,17 @@
  * rules left over from before unification. Uses the page-level CSS vars
  * (--navy, --cream, etc.) defined in each page's :root. */
 
+/* ── Base text size (lb-v161, Josh 2026-12-17: "some of the text is still
+   too small") ──
+   18px instead of the browser's 16px: IM Fell reads about a tenth smaller
+   than an ordinary face, so every rem on the site (and in the login
+   widget's modals) grows by an eighth with headings and labels in the same
+   proportion. A percentage, so a reader's own browser setting still
+   scales it. The pages' body text is 19px (their inline `body` rule,
+   feed-page.css, episode.css). nav.css is on every page and the /ep###
+   and 404 templates, which is why this lives here. */
+:root { font-size: 112.5%; }
+
 /* ── Sticky bar ──
    Every page sets `html, body { overflow-x: hidden }` (inline or in
    feed-page.css / episode.css), and with both set, <body> becomes a scroll
@@ -377,6 +388,10 @@
   :root > body.nav-explore-open { overflow: hidden; }
 }
 @media (max-width: 420px) {
+  /* lb-v161: the 18px base made the bar's buttons wider, and the market
+     page's row (menu, theme, Boost, cart, Log in) wrapped to two lines at
+     390px. Fixed px spacing here buys the room back. */
+  .nav-inner { gap: 6px; padding: 0.6rem 12px; }
   .nav-logo { width: 36px; height: 36px; }
   .nav-site-name { font-size: 0.94rem; }
 }
