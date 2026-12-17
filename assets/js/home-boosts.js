@@ -90,19 +90,25 @@ $arrows?.addEventListener('click', (e) => {
 window.addEventListener('resize', syncArrows, { passive: true })
 
 // Auto-advance (Josh, 2026-12-17): one card every AUTO_MS while the row is
-// on screen and nobody is using it. It stops while the pointer is over the
-// section or focus is inside it (a reply being typed), for RESUME_MS after
-// any touch, wheel, key or arrow press, in a hidden tab, and never runs
-// under prefers-reduced-motion. It never scrolls into the Load more / See
-// all tile: at the last card it goes back to the newest.
+// on screen. It holds for RESUME_MS after someone uses the row (a tap, a
+// swipe, a sideways wheel, a key, an arrow), stops while a reply is being
+// typed in it, in a hidden tab, and for good once the Pause button is
+// pressed. It does NOT pause on hover: a mouse left over the section after
+// scrolling down to it kept it still forever (Josh: "it doesn't auto
+// move"). Under prefers-reduced-motion it still advances, but as a cut, not
+// a slide. It never scrolls into the Load more / See all tile: from the
+// last card it goes back to the newest.
 const AUTO_MS = 6000
 const RESUME_MS = 12000
 const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)')
-const auto = { hovering: false, focused: false, visible: false, pausedUntil: 0 }
+const auto = { typing: false, visible: false, stopped: false, pausedUntil: 0 }
 const holdAuto = () => { auto.pausedUntil = Date.now() + RESUME_MS }
+const $toggle = document.getElementById('home-boosts-autoplay')
+const PAUSE_SVG = '<svg viewBox="0 0 12 12" width="11" height="11" fill="currentColor" aria-hidden="true"><path d="M2.2 1.6h2.7v8.8H2.2zM7.1 1.6h2.7v8.8H7.1z"/></svg>'
+const PLAY_SVG = '<svg viewBox="0 0 12 12" width="11" height="11" fill="currentColor" aria-hidden="true"><path d="M3 1.4l7.4 4.6L3 10.6z"/></svg>'
 
 function autoAdvance() {
-  if (reduceMotion?.matches || auto.hovering || auto.focused || !auto.visible) return
+  if (auto.stopped || auto.typing || !auto.visible) return
   if (document.hidden || Date.now() < auto.pausedUntil) return
   const t = track()
   if (!t || t.scrollWidth <= t.clientWidth + 4) return
@@ -113,22 +119,38 @@ function autoAdvance() {
   const stop = Math.max(0, t.scrollLeft + last.getBoundingClientRect().right - t.getBoundingClientRect().left - t.clientWidth)
   const step = cards[0].getBoundingClientRect().width + 16
   const left = t.scrollLeft >= stop - 4 ? 0 : Math.min(t.scrollLeft + step, stop)
-  t.scrollTo({ left, behavior: 'smooth' })
+  t.scrollTo({ left, behavior: reduceMotion?.matches ? 'auto' : 'smooth' })
 }
 
+const isTextEntry = (el) => !!el?.matches?.('textarea, input, [contenteditable="true"]')
+
 if ($section && $list) {
-  $section.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') auto.hovering = true })
-  $section.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') auto.hovering = false })
-  $section.addEventListener('focusin', () => { auto.focused = true })
-  $section.addEventListener('focusout', (e) => { if (!$section.contains(e.relatedTarget)) auto.focused = false })
-  for (const type of ['pointerdown', 'touchstart', 'wheel', 'keydown']) {
-    $section.addEventListener(type, holdAuto, { passive: true })
+  $section.addEventListener('focusin', (e) => { auto.typing = isTextEntry(e.target) })
+  $section.addEventListener('focusout', (e) => { if (!isTextEntry(e.relatedTarget) || !$section.contains(e.relatedTarget)) auto.typing = false })
+  for (const type of ['pointerdown', 'touchstart', 'keydown']) {
+    $list.addEventListener(type, holdAuto, { passive: true })
   }
+  $arrows?.addEventListener('pointerdown', holdAuto, { passive: true })
+  // A sideways wheel or trackpad swipe is using the row; scrolling the page
+  // down past it is not.
+  $list.addEventListener('wheel', (e) => { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) holdAuto() }, { passive: true })
   if ('IntersectionObserver' in window) {
+    // Any part of the row inside the middle of the viewport counts: a ratio
+    // threshold never fires when one long card makes the row taller than
+    // the screen.
     new IntersectionObserver((entries) => {
       auto.visible = entries.some((en) => en.isIntersecting)
-    }, { threshold: 0.4 }).observe($list)
+    }, { rootMargin: '-20% 0px -20% 0px' }).observe($list)
+  } else {
+    auto.visible = true
   }
+  $toggle?.addEventListener('click', () => {
+    auto.stopped = !auto.stopped
+    $toggle.setAttribute('aria-pressed', auto.stopped ? 'true' : 'false')
+    $toggle.setAttribute('aria-label', auto.stopped ? 'Play the boosts carousel' : 'Pause the boosts carousel')
+    $toggle.innerHTML = auto.stopped ? PLAY_SVG : PAUSE_SVG
+    auto.pausedUntil = 0
+  })
   setInterval(autoAdvance, AUTO_MS)
 }
 
