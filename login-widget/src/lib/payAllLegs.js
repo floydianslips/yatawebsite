@@ -575,6 +575,34 @@ async function payOwnLegViaKeysend({
   }
 }
 
+/**
+ * A node leg's Lightning address, for a wallet that cannot keysend, or null.
+ *
+ * Podhome names a node recipient after its address (`name="boostr@getalby.com"`
+ * on node 032870511b… with 696969 = 273). The name alone is not trusted: the
+ * address's own keysend document must name THIS node and, when the leg has a
+ * routing record, the same record, so the LNURL payment lands in the account
+ * the keysend would have. Then the sats arrive (as an invoice with the
+ * comment, not a boostagram) instead of the leg failing. Never throws.
+ */
+export async function verifiedNodeLnaddress(recipient) {
+  try {
+    const name = String(recipient?.name || '').trim()
+    if (!/^[a-z0-9_.+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(name)) return null
+    const pubkey = nodePubkeyOf(recipient.address)
+    if (!pubkey) return null
+    const target = await lookupKeysendTarget(name)
+    if (!target || nodePubkeyOf(target.pubkey) !== pubkey) return null
+    if (recipient.customKey || recipient.customValue) {
+      if (String(target.customKey) !== String(recipient.customKey)
+        || String(target.customValue) !== String(recipient.customValue)) return null
+    }
+    return { name, address: name, splitWeight: recipient.splitWeight, type: 'lnaddress' }
+  } catch {
+    return null
+  }
+}
+
 async function runLeg({
   leg,
   comment,
@@ -654,11 +682,13 @@ async function runLeg({
       })
     }
     update({ status: STATUSES.RESOLVING })
-    let fallback = null
-    try {
-      const [resolved] = await resolveNodeRecipients([leg.recipient], episodeMeta?.guests || [])
-      if (resolved && !resolved.unpayable && resolved.type === 'lnaddress') fallback = resolved
-    } catch {}
+    let fallback = await verifiedNodeLnaddress(leg.recipient)
+    if (!fallback) {
+      try {
+        const [resolved] = await resolveNodeRecipients([leg.recipient], episodeMeta?.guests || [])
+        if (resolved && !resolved.unpayable && resolved.type === 'lnaddress') fallback = resolved
+      } catch {}
+    }
     if (!fallback) {
       update({
         status: STATUSES.FAILED,

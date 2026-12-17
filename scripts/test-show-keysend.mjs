@@ -161,5 +161,35 @@ await ok('the /ep### middleware, index.html and episodes.html carry customKey/cu
   }
 })
 
+console.log('\na node leg for a wallet that cannot keysend (verifiedNodeLnaddress)')
+{
+  const { verifiedNodeLnaddress } = await import('../login-widget/src/lib/payAllLegs.js')
+  const { clearKeysendLookupCache } = await import('../login-widget/src/lib/keysendLookup.js')
+  const NODE = '032870511bfa0309bab3ca1832ead69eed848a4abddbc4d50e55bb2157f9525e51'
+  const BOOSTR = { name: 'boostr@getalby.com', address: NODE, splitWeight: 1, type: 'node', customKey: '696969', customValue: '273' }
+  const realFetch = globalThis.fetch
+  const serve = (doc) => { clearKeysendLookupCache(); globalThis.fetch = async () => ({ ok: !!doc, json: async () => doc }) }
+  try {
+    await ok('the address whose keysend document names this node and record is used', async () => {
+      serve({ status: 'OK', tag: 'keysend', pubkey: NODE, customData: [{ customKey: '696969', customValue: '273' }] })
+      assert.deepEqual(await verifiedNodeLnaddress(BOOSTR),
+        { name: 'boostr@getalby.com', address: 'boostr@getalby.com', splitWeight: 1, type: 'lnaddress' })
+    })
+    await ok('another node, another account, no document, or a name that is not an address: null', async () => {
+      serve({ pubkey: '02' + 'a'.repeat(64), customData: [{ customKey: '696969', customValue: '273' }] })
+      assert.equal(await verifiedNodeLnaddress(BOOSTR), null)
+      serve({ pubkey: NODE, customData: [{ customKey: '696969', customValue: '9' }] })
+      assert.equal(await verifiedNodeLnaddress(BOOSTR), null)
+      serve(null)
+      assert.equal(await verifiedNodeLnaddress(BOOSTR), null)
+      serve({ pubkey: NODE, customData: [{ customKey: '696969', customValue: '273' }] })
+      assert.equal(await verifiedNodeLnaddress({ ...BOOSTR, name: 'Boostr' }), null)
+    })
+  } finally {
+    globalThis.fetch = realFetch
+    clearKeysendLookupCache()
+  }
+}
+
 if (failed) { console.log(`\n${failed} FAILED`); process.exit(1) }
 console.log('\nall show-keysend checks passed')
