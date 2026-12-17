@@ -324,9 +324,16 @@ a.rt:hover .rt-title { text-decoration: underline; text-underline-offset: 3px; }
    <ul class="reply-children">; the cards and their action bar are the
    boosts page's (boosts-thread.css, boost-actions.css). One card and a
    peek of the next on a phone, two from 640px, three from 900px. Cards
-   keep their own height (a long note must not stretch the row). */
-#home-boosts { padding: 0.5rem 0 2.5rem; }
-.home-boosts-inner { max-width: var(--feed-track, 60rem); margin: 0 auto; padding: 1.5rem 1.25rem 0; }
+   keep their own height (a long note must not stretch the row).
+   lb-v148 (Josh: "why is there a big gap under the cards? tighten up that
+   section and make it 20% smaller"): the row is as tall as its TALLEST
+   card, drawn or not, and one note with a quoted note ran to 1,150px
+   against a usual 450, so every short card sat over a blank band. A note's
+   body now stops at 14rem with a fade (.hb-clamped, set by home-boosts.js
+   when it overflows; the whole note is on /boosts), the cards are drawn at
+   80% (zoom) and 80% as wide, and the section's padding is cut. */
+#home-boosts { padding: 0.25rem 0 1.25rem; }
+.home-boosts-inner { max-width: var(--feed-track, 60rem); margin: 0 auto; padding: 1rem 1.25rem 0; }
 .home-boosts-note { margin: 0.5rem 0 1rem; color: var(--muted); font-size: 0.95rem; }
 .hb-head-end { display: flex; align-items: center; gap: 0.75rem; }
 .hb-arrows { display: flex; gap: 0.35rem; }
@@ -348,7 +355,7 @@ a.rt:hover .rt-title { text-decoration: underline; text-underline-offset: 3px; }
   align-items: flex-start;
   gap: var(--hb-gap);
   margin: -4px -4px 0;
-  padding: 4px 4px 0.75rem;
+  padding: 4px 4px 0.4rem;
   border-left: 0;
   overflow-x: auto;
   overscroll-behavior-x: contain;
@@ -356,17 +363,22 @@ a.rt:hover .rt-title { text-decoration: underline; text-underline-offset: 3px; }
   scrollbar-width: thin;
 }
 #home-boosts-list > .reply-children > li {
-  flex: 0 0 86%;
+  flex: 0 0 69%;
   min-width: 0;
   scroll-snap-align: start;
 }
 @media (min-width: 640px) {
-  #home-boosts-list > .reply-children > li { flex-basis: calc((100% - 8px - var(--hb-gap)) / 2); }
+  #home-boosts-list > .reply-children > li { flex-basis: calc((100% - 8px - var(--hb-gap)) / 2 * 0.8); }
 }
 @media (min-width: 900px) {
-  #home-boosts-list > .reply-children > li { flex-basis: calc((100% - 8px - 2 * var(--hb-gap)) / 3); }
+  #home-boosts-list > .reply-children > li { flex-basis: calc((100% - 8px - 2 * var(--hb-gap)) / 3 * 0.8); }
 }
-#home-boosts-list > .reply-children > li > .note-card { margin-bottom: 0; }
+#home-boosts-list > .reply-children > li > .note-card { margin-bottom: 0; zoom: 0.8; }
+#home-boosts-list .note-card > .note-body { max-height: 14rem; overflow: hidden; }
+#home-boosts-list .note-card > .note-body.hb-clamped {
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 3rem), transparent);
+          mask-image: linear-gradient(to bottom, #000 calc(100% - 3rem), transparent);
+}
 #home-boosts-list > .reply-children > li.hb-end {
   flex-basis: auto;
   align-self: center;

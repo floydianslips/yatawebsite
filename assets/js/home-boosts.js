@@ -56,6 +56,18 @@ function paint() {
     }
   }
   syncArrows()
+  markClamped()
+}
+
+// A note body cut at its max-height fades out at the cut (home-rails.css);
+// pictures load late, so look again once they have had a moment.
+function markClamped() {
+  const run = () => $list.querySelectorAll('.note-card > .note-body').forEach((b) => {
+    b.classList.toggle('hb-clamped', b.scrollHeight > b.clientHeight + 2)
+  })
+  run()
+  clearTimeout(markClamped.timer)
+  markClamped.timer = setTimeout(run, 2000)
 }
 
 // The carousel is renderChildCards' own list, laid out sideways by
@@ -141,7 +153,8 @@ $arrows?.addEventListener('click', (e) => {
 window.addEventListener('resize', syncArrows, { passive: true })
 
 // The drift (Josh, 2026-12-17: "just scroll continuously, same speed"): a
-// steady SPEED px/s, the pace of the old one card every 3 s, with snap held
+// steady SPEED px/s, the pace of the old one card every 3 s (80 since the
+// cards were drawn 20% smaller, lb-v148, so the cards keep that pace), with snap held
 // off while it moves. A mouse resting over the row slows it to HOVER_SPEED
 // (never a stop: a stop under a resting mouse read as broken, lb-v144) so a
 // button can be hit; speed changes ease in, never jump. It holds for
@@ -152,8 +165,8 @@ window.addEventListener('resize', syncArrows, { passive: true })
 // boost drawn, the card that has left at the front moves to the back and
 // the scroll shifts by its width in the same frame: an endless loop with
 // no rewind.
-const SPEED = 100
-const HOVER_SPEED = 18
+const SPEED = 80
+const HOVER_SPEED = 15
 const RESUME_MS = 8000
 const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)')
 const auto = { typing: false, stopped: false, pausedUntil: 0, hover: false }
