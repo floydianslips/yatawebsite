@@ -101,25 +101,60 @@ window.addEventListener('resize', syncArrows, { passive: true })
 const AUTO_MS = 6000
 const RESUME_MS = 12000
 const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)')
-const auto = { typing: false, visible: false, stopped: false, pausedUntil: 0 }
+const auto = { typing: false, stopped: false, pausedUntil: 0 }
 const holdAuto = () => { auto.pausedUntil = Date.now() + RESUME_MS }
 const $toggle = document.getElementById('home-boosts-autoplay')
 const PAUSE_SVG = '<svg viewBox="0 0 12 12" width="11" height="11" fill="currentColor" aria-hidden="true"><path d="M2.2 1.6h2.7v8.8H2.2zM7.1 1.6h2.7v8.8H7.1z"/></svg>'
 const PLAY_SVG = '<svg viewBox="0 0 12 12" width="11" height="11" fill="currentColor" aria-hidden="true"><path d="M3 1.4l7.4 4.6L3 10.6z"/></svg>'
 
+// Why the last tick did not move, for anyone checking a still carousel:
+// type __hbAuto in the console (or load the page with ?hbdebug to log it).
+const hbDebug = /[?&]hbdebug\b/.test(location.search)
+window.__hbAuto = { reason: 'not started', ticks: 0, moves: 0, reducedMotion: !!reduceMotion?.matches }
+function report(reason) {
+  const st = window.__hbAuto
+  st.ticks++
+  if (reason === 'moved') st.moves++
+  if (hbDebug && reason !== st.reason) console.info('[home-boosts] auto-advance:', reason)
+  st.reason = reason
+}
+
+// On screen, measured at each tick (no observer to miss an event): some of
+// the row lies in the middle 60% of the window.
+function rowOnScreen() {
+  const r = $list.getBoundingClientRect()
+  const top = innerHeight * 0.2, bottom = innerHeight * 0.8
+  return r.height > 0 && r.bottom > top && r.top < bottom
+}
+
 function autoAdvance() {
-  if (auto.stopped || auto.typing || !auto.visible) return
-  if (document.hidden || Date.now() < auto.pausedUntil) return
+  if (auto.stopped) return report('paused by the Pause button')
+  if (auto.typing) return report('a reply is being typed')
+  if (document.hidden) return report('tab hidden')
+  if (Date.now() < auto.pausedUntil) return report('held after someone used the row')
+  if (!rowOnScreen()) return report('off screen')
   const t = track()
-  if (!t || t.scrollWidth <= t.clientWidth + 4) return
+  if (!t) return report('no boosts yet')
+  if (t.scrollWidth <= t.clientWidth + 4) return report('everything fits, nothing to scroll')
   const cards = [...t.querySelectorAll(':scope > li:not(.hb-end)')]
-  if (!cards.length) return
+  if (!cards.length) return report('no boosts yet')
+  // Go card to card by the cards' own positions (the scroll-snap points),
+  // never by an estimated step: a target between snap points snaps back.
+  const box = t.getBoundingClientRect()
   const last = cards[cards.length - 1]
-  // The furthest the row may go with the end tile still out of view.
-  const stop = Math.max(0, t.scrollLeft + last.getBoundingClientRect().right - t.getBoundingClientRect().left - t.clientWidth)
-  const step = cards[0].getBoundingClientRect().width + 16
-  const left = t.scrollLeft >= stop - 4 ? 0 : Math.min(t.scrollLeft + step, stop)
+  let left
+  if (last.getBoundingClientRect().right <= box.right + 2) {
+    left = 0                                  // the last card is in view: back to the newest
+  } else {
+    const current = cards.findIndex((c) => c.getBoundingClientRect().left >= box.left - 2)
+    const next = cards[Math.min(cards.length - 1, (current < 0 ? 0 : current) + 1)]
+    left = t.scrollLeft + next.getBoundingClientRect().left - box.left - 4
+    // Never far enough to bring the Load more / See all tile into view.
+    const stop = t.scrollLeft + last.getBoundingClientRect().right - box.left - t.clientWidth
+    left = Math.max(0, Math.min(left, stop))
+  }
   t.scrollTo({ left, behavior: reduceMotion?.matches ? 'auto' : 'smooth' })
+  report('moved')
 }
 
 const isTextEntry = (el) => !!el?.matches?.('textarea, input, [contenteditable="true"]')
@@ -134,16 +169,6 @@ if ($section && $list) {
   // A sideways wheel or trackpad swipe is using the row; scrolling the page
   // down past it is not.
   $list.addEventListener('wheel', (e) => { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) holdAuto() }, { passive: true })
-  if ('IntersectionObserver' in window) {
-    // Any part of the row inside the middle of the viewport counts: a ratio
-    // threshold never fires when one long card makes the row taller than
-    // the screen.
-    new IntersectionObserver((entries) => {
-      auto.visible = entries.some((en) => en.isIntersecting)
-    }, { rootMargin: '-20% 0px -20% 0px' }).observe($list)
-  } else {
-    auto.visible = true
-  }
   $toggle?.addEventListener('click', () => {
     auto.stopped = !auto.stopped
     $toggle.setAttribute('aria-pressed', auto.stopped ? 'true' : 'false')
