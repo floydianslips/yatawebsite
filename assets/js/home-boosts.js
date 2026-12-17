@@ -78,18 +78,58 @@ function syncArrows() {
   next.disabled = t.scrollLeft + t.clientWidth >= t.scrollWidth - 4
 }
 
+// The slide (Josh, 2026-12-17: "2x faster and smoother"): our own eased
+// glide rather than the browser's smooth scroll, which fights the row's
+// mandatory scroll-snap and stutters. Snap is held off while it moves and
+// put back when it lands on a card; a touch, wheel or key stops it where
+// it is. Under prefers-reduced-motion it is a cut.
+const GLIDE_MS = 650
+let glide = null
+const easeInOut = (p) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2)
+function stopGlide() {
+  if (!glide) return
+  cancelAnimationFrame(glide.raf)
+  glide.t.style.scrollSnapType = ''
+  glide = null
+}
+function glideTo(t, left) {
+  stopGlide()
+  const max = t.scrollWidth - t.clientWidth
+  left = Math.max(0, Math.min(left, max))
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) { t.scrollLeft = left; return }
+  const from = t.scrollLeft
+  if (Math.abs(left - from) < 1) return
+  const start = performance.now()
+  t.style.scrollSnapType = 'none'
+  glide = { t, raf: 0 }
+  const frame = (now) => {
+    const p = Math.min(1, (now - start) / GLIDE_MS)
+    t.scrollLeft = from + (left - from) * easeInOut(p)
+    if (p < 1) glide.raf = requestAnimationFrame(frame)
+    else { t.style.scrollSnapType = ''; glide = null }
+  }
+  glide.raf = requestAnimationFrame(frame)
+}
+
+// The scroll position that puts card i at the row's left edge.
+function cardLeft(t, card) {
+  return t.scrollLeft + card.getBoundingClientRect().left - t.getBoundingClientRect().left - 4
+}
+
 $arrows?.addEventListener('click', (e) => {
-  const btn = e.target.closest('.hb-arrow')
+  const btn = e.target.closest('.hb-arrow[data-dir]')
   const t = track()
   if (!btn || !t) return
-  // A card's width at a time, so a card is never cut off by the step.
-  const card = t.querySelector(':scope > li')
-  const step = card ? card.getBoundingClientRect().width + 16 : t.clientWidth * 0.9
-  t.scrollBy({ left: Number(btn.dataset.dir) * step, behavior: 'smooth' })
+  // Card to card, by the cards' own positions, so none is cut off.
+  const cards = [...t.querySelectorAll(':scope > li')]
+  const box = t.getBoundingClientRect()
+  const current = Math.max(0, cards.findIndex((c) => c.getBoundingClientRect().left >= box.left - 2))
+  const target = cards[Math.max(0, Math.min(cards.length - 1, current + Number(btn.dataset.dir)))]
+  if (target) glideTo(t, cardLeft(t, target))
 })
 window.addEventListener('resize', syncArrows, { passive: true })
 
-// Auto-advance (Josh, 2026-12-17): one card every AUTO_MS while the row is
+// Auto-advance (Josh, 2026-12-17; every 3 s since lb-v146): one card every AUTO_MS while the row is
 // on screen. It holds for RESUME_MS after someone uses the row (a tap, a
 // swipe, a sideways wheel, a key, an arrow), stops while a reply is being
 // typed in it, in a hidden tab, and for good once the Pause button is
@@ -98,8 +138,8 @@ window.addEventListener('resize', syncArrows, { passive: true })
 // move"). Under prefers-reduced-motion it still advances, but as a cut, not
 // a slide. It never scrolls into the Load more / See all tile: from the
 // last card it goes back to the newest.
-const AUTO_MS = 6000
-const RESUME_MS = 12000
+const AUTO_MS = 3000
+const RESUME_MS = 8000
 const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)')
 const auto = { typing: false, stopped: false, pausedUntil: 0 }
 const holdAuto = () => { auto.pausedUntil = Date.now() + RESUME_MS }
@@ -148,12 +188,12 @@ function autoAdvance() {
   } else {
     const current = cards.findIndex((c) => c.getBoundingClientRect().left >= box.left - 2)
     const next = cards[Math.min(cards.length - 1, (current < 0 ? 0 : current) + 1)]
-    left = t.scrollLeft + next.getBoundingClientRect().left - box.left - 4
+    left = cardLeft(t, next)
     // Never far enough to bring the Load more / See all tile into view.
     const stop = t.scrollLeft + last.getBoundingClientRect().right - box.left - t.clientWidth
     left = Math.max(0, Math.min(left, stop))
   }
-  t.scrollTo({ left, behavior: reduceMotion?.matches ? 'auto' : 'smooth' })
+  glideTo(t, left)
   report('moved')
 }
 
@@ -163,12 +203,12 @@ if ($section && $list) {
   $section.addEventListener('focusin', (e) => { auto.typing = isTextEntry(e.target) })
   $section.addEventListener('focusout', (e) => { if (!isTextEntry(e.relatedTarget) || !$section.contains(e.relatedTarget)) auto.typing = false })
   for (const type of ['pointerdown', 'touchstart', 'keydown']) {
-    $list.addEventListener(type, holdAuto, { passive: true })
+    $list.addEventListener(type, () => { stopGlide(); holdAuto() }, { passive: true })
   }
   $arrows?.addEventListener('pointerdown', holdAuto, { passive: true })
   // A sideways wheel or trackpad swipe is using the row; scrolling the page
   // down past it is not.
-  $list.addEventListener('wheel', (e) => { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) holdAuto() }, { passive: true })
+  $list.addEventListener('wheel', (e) => { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) { stopGlide(); holdAuto() } }, { passive: true })
   $toggle?.addEventListener('click', () => {
     auto.stopped = !auto.stopped
     $toggle.setAttribute('aria-pressed', auto.stopped ? 'true' : 'false')
