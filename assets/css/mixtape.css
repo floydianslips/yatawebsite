@@ -152,3 +152,30 @@
 }
 .mix-modal-body { min-width: 0; }
 .mix-modal-body > .pcast-card { margin: 0; max-width: none; box-shadow: none; }
+
+/* Compact (lb-v152, Josh: "make the mixtape area much smaller"): the spine
+   is one line, each track one row (title over show and counts) with its
+   liner note cut to a single line; the whole note is in the episode's
+   dialog. About a third of its old height. */
+.mix-spine { display: flex; align-items: baseline; flex-wrap: wrap; column-gap: 0.75rem; padding: 0.55rem 1rem 0.5rem; border-bottom-width: 3px; }
+.mix-side { order: 2; font-size: 0.66rem; }
+.mix-heading { margin: 0; font-size: 1.1rem; }
+.mix-sub { display: none; }
+.mix-list { padding: 0.15rem 0; }
+.mix-track { grid-template-columns: 1.6rem 1fr; gap: 0.25rem; padding: 0.4rem 1rem; }
+.mix-num { font-size: 0.85rem; padding-top: 0.35rem; }
+.mix-open { gap: 0.6rem; align-items: center; }
+.mix-art { flex-basis: 36px; width: 36px; height: 36px; border-radius: 6px; }
+.mix-art--none { font-size: 1rem; }
+.mix-what { flex-direction: row; flex-wrap: wrap; column-gap: 0.5rem; row-gap: 0; align-items: baseline; }
+.mix-title { flex: 1 0 100%; font-size: 0.92rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mix-show { font-size: 0.78rem; }
+.mix-meta { font-size: 0.74rem; }
+.mix-notes { display: flex; align-items: baseline; gap: 0.5rem; margin: 0.2rem 0 0 calc(36px + 0.6rem); padding-left: 0.5rem; border-left-width: 2px; font-size: 0.8rem; }
+.mix-notes p { flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mix-notes footer { flex: 0 0 auto; margin: 0; font-size: 0.74rem; }
+.mix-foot { padding: 0.35rem 1rem 0.45rem; font-size: 0.7rem; }
+@media (max-width: 560px) {
+  .mix-track { grid-template-columns: 1.4rem 1fr; padding: 0.4rem 0.75rem; }
+  .mix-notes { margin-left: 0; }
+}

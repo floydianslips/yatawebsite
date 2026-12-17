@@ -358,7 +358,7 @@ Josh's ask: "This Week's Mixtape", five episodes the community boosted
 most, each with one booster's own words as its liner notes. It heads
 `podcasts.html` and sits on the homepage right under "What Our Producers
 Are Listening To" (Josh, 2026-12-16); the two pages carry the same markup
-(`#mixtape`), change both. The rules are `assets/js/mixtape.js`
+(`#mixtape`), change both. Since lb-v152 (Josh: "much smaller") it is compact, about 470px: a one-line spine without the sub line, one row per track, the liner note cut to one line (the compact block at the end of `mixtape.css`). The rules are `assets/js/mixtape.js`
 (pure, `scripts/test-mixtape.mjs`); `mixtape-section.js` draws them and
 opens the feed's own `openEpisodeCard` in a dialog. Things that fail
 silently if missed:
