@@ -30,7 +30,7 @@
   align-items: center;
   gap: 0.6rem;
   margin-bottom: 0.55rem;
-  font-size: 0.86rem;
+  font-size: 0.91rem;
 }
 .note-author img {
   width: 32px; height: 32px;
@@ -93,12 +93,12 @@
 }
 .note-author .author-handle {
   color: var(--muted);
-  font-size: 0.78rem;
+  font-size: 0.87rem;
 }
 .note-author time {
   margin-left: auto;
   color: var(--muted);
-  font-size: 0.78rem;
+  font-size: 0.87rem;
   font-style: italic;
   flex-shrink: 0;
 }
@@ -115,7 +115,7 @@
   align-items: baseline;
   gap: 0.3rem 0.6rem;
   margin: -0.15rem 0 0.55rem;
-  font-size: 0.84rem;
+  font-size: 0.9rem;
   line-height: 1.4;
 }
 .note-meta-sats {
@@ -125,7 +125,7 @@
 }
 .note-meta-via {
   color: var(--muted);
-  font-size: 0.8rem;
+  font-size: 0.88rem;
   white-space: nowrap;
 }
 .note-meta-ep {
@@ -216,7 +216,7 @@ a.link-preview .lp-text {
   min-width: 0;
 }
 a.link-preview .lp-site {
-  font-size: 0.7rem;
+  font-size: 0.83rem;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--muted);
@@ -226,7 +226,7 @@ a.link-preview .lp-site {
 }
 a.link-preview .lp-title {
   font-weight: 600;
-  font-size: 0.9rem;
+  font-size: 0.93rem;
   color: var(--text);
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -235,7 +235,7 @@ a.link-preview .lp-title {
 }
 a.link-preview:hover .lp-title { text-decoration: underline; }
 a.link-preview .lp-desc {
-  font-size: 0.78rem;
+  font-size: 0.87rem;
   color: var(--muted);
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -254,7 +254,7 @@ a.link-preview .lp-desc {
   border-radius: 8px;
   padding: 0.85rem 1rem;
   margin: 0.6rem 0;
-  font-size: 0.92rem;
+  font-size: 0.94rem;
   white-space: normal;
 }
 .embed-note .embed-author {
@@ -262,7 +262,7 @@ a.link-preview .lp-desc {
   align-items: center;
   gap: 0.5rem;
   margin-bottom: 0.4rem;
-  font-size: 0.82rem;
+  font-size: 0.89rem;
 }
 .embed-note .embed-author img {
   width: 24px; height: 24px;
@@ -278,7 +278,7 @@ a.link-preview .lp-desc {
 .embed-note .embed-author time {
   margin-left: auto;
   color: var(--muted);
-  font-size: 0.75rem;
+  font-size: 0.85rem;
   font-style: italic;
 }
 .embed-note .embed-body {
@@ -289,7 +289,7 @@ a.link-preview .lp-desc {
 }
 .embed-note .embed-footer {
   margin-top: 0.5rem;
-  font-size: 0.78rem;
+  font-size: 0.87rem;
 }
 .embed-note .embed-footer a {
   color: var(--muted);
@@ -301,7 +301,7 @@ a.link-preview .lp-desc {
 .embed-note.is-missing {
   color: var(--muted);
   font-style: italic;
-  font-size: 0.88rem;
+  font-size: 0.92rem;
   padding: 0.7rem 0.9rem;
 }
 .embed-note.is-missing a { color: var(--navy-l); margin-left: 0.4rem; }
@@ -358,7 +358,7 @@ a.event-title:hover { color: var(--orange); }
   align-items: flex-start;
   gap: 0.4rem;
   color: var(--text);
-  font-size: 0.88rem;
+  font-size: 0.92rem;
   line-height: 1.45;
   margin: 0.15rem 0;
   word-break: break-word;
@@ -501,7 +501,7 @@ a.event-title:hover { color: var(--orange); }
   border: none;
   cursor: pointer;
   font: inherit;
-  font-size: 0.85rem;
+  font-size: 0.91rem;
   color: var(--text);
   padding: 0.5rem 0.65rem;
   border-radius: 5px;
@@ -516,7 +516,7 @@ a.event-title:hover { color: var(--orange); }
 /* ── Note footer + reply tree ───────────────────────────────────── */
 .note-footer {
   margin-top: 0.7rem;
-  font-size: 0.78rem;
+  font-size: 0.87rem;
 }
 .note-footer a {
   color: var(--muted);

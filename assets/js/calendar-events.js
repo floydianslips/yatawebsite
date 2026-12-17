@@ -779,7 +779,7 @@ function showCopyToast(msg) {
     toastEl.style.cssText =
       'position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(8px);' +
       'background:#2d2010;color:#f5eedc;padding:0.6rem 1rem;border-radius:8px;' +
-      'font-size:0.85rem;box-shadow:0 6px 20px rgba(0,0,0,0.3);opacity:0;' +
+      'font-size:0.91rem;box-shadow:0 6px 20px rgba(0,0,0,0.3);opacity:0;' +
       'transition:opacity .18s ease,transform .18s ease;z-index:9999;pointer-events:none;'
     document.body.appendChild(toastEl)
   }

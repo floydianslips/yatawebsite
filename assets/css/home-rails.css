@@ -32,7 +32,7 @@
 /* The heading is the page's section title (Latest Episode's). */
 .rail-head .home-module-title { margin-top: 0; }
 .rail-more {
-  font-size: 0.9rem;
+  font-size: 0.93rem;
   font-weight: 700;
   color: var(--green-d);
   text-decoration: none;
@@ -52,7 +52,7 @@
   border: 2px solid #e0a92e;
   background: #fffaf0;
   color: #8a5f12;
-  font-size: 0.85rem;
+  font-size: 0.91rem;
   font-weight: 700;
   line-height: 1.3;
   text-decoration: none;
@@ -73,7 +73,7 @@
 }
 .rail-feature:hover .rail-feature-bolt { background: #fff; color: #e0a92e; }
 .rail-feature-bolt svg { width: 13px; height: 13px; display: block; }
-.rail-sub { margin: -0.6rem 0 0.9rem; font-size: 0.92rem; color: var(--muted); }
+.rail-sub { margin: -0.6rem 0 0.9rem; font-size: 0.94rem; color: var(--muted); }
 .rail-track { min-width: 0; }
 .rail-empty, .rail-error {
   margin: 0;
@@ -160,7 +160,7 @@
 .rt-media--none { display: flex; align-items: center; justify-content: center; }
 .rt-glyph { font-size: 2rem; line-height: 1; }
 .rt-title {
-  font-size: 0.92rem;
+  font-size: 0.94rem;
   font-weight: 600;
   line-height: 1.25;
   display: -webkit-box;
@@ -170,7 +170,7 @@
   overflow-wrap: anywhere;
 }
 .rt-sub {
-  font-size: 0.8rem;
+  font-size: 0.88rem;
   color: var(--muted);
   white-space: nowrap;
   overflow: hidden;
@@ -244,7 +244,7 @@
 .rail-tile--person .sup-card:focus-visible .sup-avatar { outline: 3px solid var(--orange); outline-offset: 2px; }
 .rail-tile--person .sup-name {
   display: block;
-  font-size: 0.92rem;
+  font-size: 0.94rem;
   font-weight: 600;
   line-height: 1.25;
   white-space: nowrap;
@@ -266,7 +266,7 @@
   background: rgba(45, 32, 16, 0.78);
   color: var(--cream, #fbf5e6);
   font-family: var(--font-sans, system-ui, sans-serif);
-  font-size: 0.78rem;
+  font-size: 0.87rem;
   font-weight: 700;
   line-height: 1.4;
   letter-spacing: 0.02em;
@@ -298,7 +298,7 @@ a.rt:hover .rt-title { text-decoration: underline; text-underline-offset: 3px; }
   pointer-events: none;
 }
 .rt-cap-eyebrow {
-  font-size: 0.62rem;
+  font-size: 0.82rem;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -306,7 +306,7 @@ a.rt:hover .rt-title { text-decoration: underline; text-underline-offset: 3px; }
   line-height: 1.3;
 }
 .rt-cap-text {
-  font-size: 0.8rem;
+  font-size: 0.88rem;
   font-weight: 700;
   line-height: 1.2;
   display: -webkit-box;
@@ -331,7 +331,14 @@ a.rt:hover .rt-title { text-decoration: underline; text-underline-offset: 3px; }
    against a usual 450, so every short card sat over a blank band. A note's
    body now stops at 14rem with a fade (.hb-clamped, set by home-boosts.js
    when it overflows; the whole note is on /boosts), the cards are drawn at
-   80% (zoom) and 80% as wide, and the section's padding is cut. */
+   80% (zoom) and 80% as wide, and the section's padding is cut.
+   lb-v160 (Josh: the text "may be a bit small, even for my eyes", and
+   drop the Reply / Repost / Like / Zap row, few act on it here): the
+   action bar is gone from these cards (home-boosts.js no longer asks for
+   it; the rule below hides one a feed module's configureBoostActions
+   would still add), the zoom is gone, the cards are wider (about 2.6 to a
+   desktop row, 1.6 from 640px, 86% of a phone) with the body at 1.05rem
+   and the meta at 0.85-0.95rem, and the body is cut at 18rem. */
 #home-boosts { padding: 0.25rem 0 1.25rem; }
 .home-boosts-inner { max-width: var(--feed-track, 60rem); margin: 0 auto; padding: 1rem 1.25rem 0; }
 .home-boosts-note { margin: 0.5rem 0 1rem; color: var(--muted); font-size: 0.95rem; }
@@ -363,18 +370,25 @@ a.rt:hover .rt-title { text-decoration: underline; text-underline-offset: 3px; }
   scrollbar-width: thin;
 }
 #home-boosts-list > .reply-children > li {
-  flex: 0 0 69%;
+  flex: 0 0 86%;
   min-width: 0;
   scroll-snap-align: start;
 }
 @media (min-width: 640px) {
-  #home-boosts-list > .reply-children > li { flex-basis: calc((100% - 8px - var(--hb-gap)) / 2 * 0.8); }
+  #home-boosts-list > .reply-children > li { flex-basis: calc((100% - 8px - var(--hb-gap)) / 1.6); }
 }
 @media (min-width: 900px) {
-  #home-boosts-list > .reply-children > li { flex-basis: calc((100% - 8px - 2 * var(--hb-gap)) / 3 * 0.8); }
+  #home-boosts-list > .reply-children > li { flex-basis: calc((100% - 8px - 2 * var(--hb-gap)) / 2.6); }
 }
-#home-boosts-list > .reply-children > li > .note-card { margin-bottom: 0; zoom: 0.8; }
-#home-boosts-list .note-card > .note-body { max-height: 14rem; overflow: hidden; }
+#home-boosts-list > .reply-children > li > .note-card { margin-bottom: 0; padding: 1.2rem 1.35rem; }
+#home-boosts-list .note-card > .note-actions { display: none; }
+#home-boosts-list .note-card > .note-author { font-size: 1rem; }
+#home-boosts-list .note-card > .note-author img { width: 38px; height: 38px; }
+#home-boosts-list .note-card > .note-author time { font-size: 0.91rem; }
+#home-boosts-list .note-card > .note-meta { font-size: 0.95rem; }
+#home-boosts-list .note-card > .note-meta .note-meta-via { font-size: 0.93rem; }
+#home-boosts-list .note-card > .note-body { font-size: 1.05rem; line-height: 1.6; max-height: 18rem; overflow: hidden; }
+#home-boosts-list .note-card > .note-footer { font-size: 0.92rem; }
 #home-boosts-list .note-card > .note-body.hb-clamped {
   -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 3rem), transparent);
           mask-image: linear-gradient(to bottom, #000 calc(100% - 3rem), transparent);

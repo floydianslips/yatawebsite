@@ -143,7 +143,7 @@
     var titleHtml =
       '<div style="flex:1 1 auto;min-width:0;">' +
       '<div style="font-weight:600;color:#fff;line-height:1.25;">Install YATA</div>' +
-      '<div style="font-size:12px;color:rgba(245,238,220,0.75);margin-top:2px;line-height:1.3;">' +
+      '<div style="font-size:13px;color:rgba(245,238,220,0.75);margin-top:2px;line-height:1.3;">' +
       (iosFlow
         ? 'Tap <strong>Share</strong> &nbsp;<span aria-hidden="true">⬆︎</span>&nbsp; then <strong>Add to Home Screen</strong>'
         : 'One-tap install — works offline, no app store needed.') +

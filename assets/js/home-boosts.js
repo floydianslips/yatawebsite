@@ -3,12 +3,14 @@
 // drawn out of sight before the row runs out, then looping back to the
 // newest (Reed, 2026-11-08: "that way the homepage kind of never ends"). The cards
 // are boosts-thread.js's (the booster's own note when the wall record has
-// one, the show's otherwise), the action bar boost-actions.js's; sort and
-// window read the record's settled time through boost-record.js, never the
-// shown note's. No New Member badge: that is the boosts page's by design.
+// one, the show's otherwise); sort and window read the record's settled time
+// through boost-record.js, never the shown note's. No New Member badge: that
+// is the boosts page's by design. No Reply / Repost / Like / Zap bar either
+// (Josh, 2026-12-17, lb-v160: few readers act on a card here, and the room
+// went to bigger cards and text); the full bar stays on /boosts, /ep###
+// and the stats page.
 import { fetchBoostThread, renderChildCards, getBoostMeta } from '/assets/js/boosts-thread.js'
 import { boostTimeOf } from '/assets/js/boost-record.js'
-import { configureBoostActions } from '/assets/js/boost-actions.js'
 
 const PAGE = 25
 
@@ -289,17 +291,12 @@ if ($section && $list) {
 }
 
 async function load() {
-  // The action bar's Reply / Like / Zap need the login widget, which the
-  // homepage loads lazily; start it alongside the thread fetch so it is up
-  // by the time the cards paint (boost-actions polls for it for 10 s).
-  try { window.__lbEnsureWidgetLoaded?.()?.catch?.(() => {}) } catch {}
   let painted = false
   try {
     const { rootEvent, childrenOf, error } = await fetchBoostThread({
       onPartial: ({ rootEvent: r, childrenOf: c }) => {
         state.rootEvent = r
         state.childrenOf = c
-        configureBoostActions({ rootEvent: r, childrenOf: c, rerender: paint })
         paint()
         painted = true
       },
@@ -312,7 +309,6 @@ async function load() {
     }
     state.rootEvent = rootEvent
     state.childrenOf = childrenOf
-    configureBoostActions({ rootEvent, childrenOf, rerender: paint })
     paint()
   } catch (e) {
     console.error('[home-boosts] failed', e)

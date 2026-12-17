@@ -153,7 +153,7 @@
     }
     .page-header-note {
       margin: 0.5rem auto 0;
-      font-size: 0.82rem;
+      font-size: 0.89rem;
       color: var(--cream);
       opacity: 0.75;
     }
@@ -216,7 +216,7 @@
       display: inline-flex;
       align-items: center;
       gap: 0.4rem;
-      font-size: 0.9rem;
+      font-size: 0.93rem;
       font-weight: 600;
       color: var(--navy);
       background: var(--white);
@@ -243,7 +243,7 @@
       pointer-events: none;
       background: var(--navy);
       color: var(--cream);
-      font-size: 0.78rem;
+      font-size: 0.87rem;
       font-weight: 600;
       padding: 0.4rem 0.65rem;
       border-radius: 6px;
@@ -272,7 +272,7 @@
     .pcast-range { display: flex; flex-shrink: 0; }
     .pcast-range-btn {
       min-width: 2rem; padding: 0.5rem 0.35rem;
-      font: inherit; font-size: 0.72rem; font-weight: 700; line-height: 1.2;
+      font: inherit; font-size: 0.84rem; font-weight: 700; line-height: 1.2;
       color: var(--muted); background: transparent;
       border: none; border-radius: 6px; cursor: pointer;
       transition: background 0.12s, color 0.12s;
@@ -290,7 +290,7 @@
     .pcast-sort { position: relative; flex-shrink: 0; align-self: center; }
     .pcast-sort-btn {
       display: inline-flex; align-items: center; gap: 0.25rem;
-      padding: 0.3rem 0.7rem; font: inherit; font-size: 0.78rem; font-weight: 600;
+      padding: 0.3rem 0.7rem; font: inherit; font-size: 0.87rem; font-weight: 600;
       color: var(--text); background: var(--white);
       border: 1px solid var(--border); border-radius: 999px; cursor: pointer;
       white-space: nowrap; transition: border-color 0.12s, background 0.12s;
@@ -308,7 +308,7 @@
     .pcast-sort-menu[hidden] { display: none; }
     .pcast-sort-item {
       display: block; width: 100%; text-align: left;
-      padding: 0.45rem 0.6rem; font: inherit; font-size: 0.85rem; font-weight: 600;
+      padding: 0.45rem 0.6rem; font: inherit; font-size: 0.91rem; font-weight: 600;
       color: var(--text); background: transparent; border: none; border-radius: 6px; cursor: pointer;
     }
     .pcast-sort-item:hover { background: var(--tint); color: var(--accent-d); }
@@ -331,7 +331,7 @@
       min-width: 0;
     }
     .stats-tile-label {
-      font-size: 0.78rem; font-weight: 700; letter-spacing: 0.02em;
+      font-size: 0.87rem; font-weight: 700; letter-spacing: 0.02em;
       color: var(--muted); text-transform: uppercase;
       overflow-wrap: anywhere;
     }
@@ -346,8 +346,8 @@
       font-variant-numeric: tabular-nums;
       overflow-wrap: anywhere;
     }
-    .stats-tile-unit { font-size: 0.75rem; color: var(--muted); }
-    .stats-tile-count { margin-top: 0.3rem; font-size: 0.78rem; font-weight: 600; color: var(--brand-d); }
+    .stats-tile-unit { font-size: 0.85rem; color: var(--muted); }
+    .stats-tile-count { margin-top: 0.3rem; font-size: 0.87rem; font-weight: 600; color: var(--brand-d); }
     .stats-tiles .stats-error { grid-column: 1 / -1; }
 
     /* ── Episode leaderboard: a ranked list, the OnlyBoosts chart board's
@@ -356,7 +356,7 @@
        component ranks under a "rank in" column head). ── */
     .stats-rank-colhead {
       text-align: right; padding: 0 0.4rem 0.3rem;
-      font-size: 0.7rem; color: var(--muted);
+      font-size: 0.83rem; color: var(--muted);
       font-variant-numeric: tabular-nums;
     }
     .stats-rank-list { list-style: none; margin: 0; padding: 0; }
@@ -370,7 +370,7 @@
     /* Wide enough for a T#10. */
     .stats-rank-pos {
       flex: none; width: 2.6rem; text-align: right;
-      font-size: 0.85rem; font-weight: 700; color: var(--muted);
+      font-size: 0.91rem; font-weight: 700; color: var(--muted);
     }
     .stats-rank-who { min-width: 0; flex: 1; display: flex; flex-direction: column; line-height: 1.25; }
     .stats-rank-name {
@@ -378,17 +378,17 @@
       overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     }
     .stats-rank-name:hover, .stats-rank-name:focus { color: var(--brand-d); text-decoration: underline; }
-    .stats-rank-sub { font-size: 0.72rem; color: var(--muted); }
+    .stats-rank-sub { font-size: 0.84rem; color: var(--muted); }
     .stats-rank-fig, .stats-rank-ranks {
       flex: none; text-align: right;
-      font-weight: 700; font-size: 0.92rem; color: var(--brand-d);
+      font-weight: 700; font-size: 0.94rem; color: var(--brand-d);
       font-variant-numeric: tabular-nums; white-space: nowrap;
     }
     .stats-rank-ranks { letter-spacing: 0.02em; }
     @media (max-width: 480px) {
       .stats-rank-row { gap: 0.5rem; }
-      .stats-rank-name { white-space: normal; font-size: 0.9rem; }
-      .stats-rank-fig, .stats-rank-ranks { font-size: 0.85rem; }
+      .stats-rank-name { white-space: normal; font-size: 0.93rem; }
+      .stats-rank-fig, .stats-rank-ranks { font-size: 0.91rem; }
     }
 
     /* ── Supporter leaderboard: HTML rows, identity chip + bar ── */
@@ -396,7 +396,7 @@
     .stats-hbar-row { display: flex; align-items: center; gap: 0.85rem; min-width: 0; }
     .stats-hbar-row .ep-supporter-identity { flex: 0 0 200px; width: 200px; }
     .stats-hbar-row .ep-supporter-name {
-      font-size: 0.92rem;
+      font-size: 0.94rem;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     .stats-hbar-track {
@@ -415,7 +415,7 @@
     .stats-hbar-value {
       margin-left: 8px;
       font-family: 'IM Fell English', Georgia, serif;
-      font-size: 12px; font-weight: 600; color: var(--muted);
+      font-size: 13px; font-weight: 600; color: var(--muted);
       white-space: nowrap;
     }
 
@@ -430,7 +430,7 @@
       border-radius: 8px;
       background: var(--cream);
       color: var(--navy);
-      font-size: 0.92rem;
+      font-size: 0.94rem;
     }
     .stats-epgrid-login a {
       color: var(--brand-d);
@@ -468,14 +468,14 @@
       color: #fff;
     }
     .stats-ep-tile.is-boosted:hover { background: var(--brand-d); border-color: var(--brand-d); }
-    .stats-ep-num { font-weight: 700; font-size: 0.85rem; }
+    .stats-ep-num { font-weight: 700; font-size: 0.91rem; }
     .stats-ep-tile.is-boosted .stats-ep-num { color: #fff; }
     .stats-ep-tile:not(.is-boosted) .stats-ep-num { color: var(--navy); }
     .stats-ep-sats {
       display: inline-flex;
       align-items: center;
       gap: 0.2rem;
-      font-size: 0.75rem;
+      font-size: 0.85rem;
       font-weight: 600;
       white-space: nowrap;
     }
@@ -483,7 +483,7 @@
     .stats-ep-bolt { width: 11px; height: 11px; fill: currentColor; }
     .stats-ep-grid-note {
       margin: 0.75rem 0 0;
-      font-size: 0.8rem;
+      font-size: 0.88rem;
       font-style: italic;
       color: var(--muted);
     }
@@ -517,11 +517,11 @@
       display: inline-flex; align-items: center; gap: 0.5rem; flex-shrink: 0;
     }
     .ep-supporter-sats {
-      font-weight: 700; color: var(--orange-d); font-size: 0.9rem;
+      font-weight: 700; color: var(--orange-d); font-size: 0.93rem;
       white-space: nowrap;
     }
     .ep-supporter-app {
-      font-size: 0.72rem; font-weight: 600; letter-spacing: 0.03em;
+      font-size: 0.84rem; font-weight: 600; letter-spacing: 0.03em;
       text-transform: uppercase; color: var(--muted);
       background: var(--cream); border: 1px solid var(--border);
       border-radius: 999px; padding: 0.15rem 0.55rem; white-space: nowrap;
@@ -531,7 +531,7 @@
       color: var(--text); white-space: pre-wrap; overflow-wrap: anywhere;
     }
     .stats-prenostr-ep {
-      font-size: 0.72rem; font-weight: 700; letter-spacing: 0.03em;
+      font-size: 0.84rem; font-weight: 700; letter-spacing: 0.03em;
       text-transform: uppercase; color: var(--white);
       background: var(--green-d); border-radius: 999px;
       padding: 0.15rem 0.55rem; white-space: nowrap;
@@ -560,7 +560,7 @@
     [data-stats-streamers] .ep-supporter-avatar,
     [data-stats-zappers]   .ep-supporter-avatar { width: 24px; height: 24px; }
     [data-stats-streamers] .ep-supporter-name,
-    [data-stats-zappers]   .ep-supporter-name { font-size: 0.92rem; }
+    [data-stats-zappers]   .ep-supporter-name { font-size: 0.94rem; }
     /* Streamer / zapper identities are clickable: OnlyBoosts page when they
        have one (blue dot on the avatar, from onlyboosts.css), copy npub
        otherwise. */
@@ -585,7 +585,7 @@
       color: var(--white);
       padding: 0.5rem 1.05rem;
       border-radius: 7px;
-      font-size: 0.85rem;
+      font-size: 0.91rem;
       font-weight: 600;
       box-shadow: 0 6px 20px rgba(0,0,0,0.25);
       opacity: 0;
@@ -607,7 +607,7 @@
       .stats-tile { padding: 0.7rem 0.75rem; }
       .stats-hbar-row { gap: 0.5rem; }
       .stats-hbar-row .ep-supporter-identity { flex-basis: 132px; width: 132px; }
-      .stats-hbar-row .ep-supporter-name { font-size: 0.85rem; }
+      .stats-hbar-row .ep-supporter-name { font-size: 0.91rem; }
     }
   </style>
   <link rel="stylesheet" href="/assets/css/nav.css" />

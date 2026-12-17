@@ -149,7 +149,7 @@ body[data-active-feed="articles"] { --accent: var(--articles-accent); --accent-d
   white-space: nowrap;
 }
 .feed-tab-sub {
-  font-size: 0.72rem;
+  font-size: 0.84rem;
   color: var(--muted);
   opacity: 0.85;
 }
@@ -195,7 +195,7 @@ body[data-active-feed="articles"] .feed-subs > [data-feed="articles"] { display:
   border: 0;
   border-radius: 0;
   font: inherit;
-  font-size: 0.82rem;
+  font-size: 0.89rem;
   font-weight: 700;
   background: var(--cream-d);
   color: var(--muted);
@@ -258,13 +258,13 @@ body[data-feed-view="all"] .feed-panel .feat-box { display: none; }
 }
 .feed-panel-head p {
   margin-top: 0.15rem;
-  font-size: 0.9rem;
+  font-size: 0.93rem;
   color: var(--muted);
   font-style: italic;
 }
 .feed-count {
   flex-shrink: 0;
-  font-size: 0.8rem;
+  font-size: 0.88rem;
   font-weight: 600;
   color: var(--accent-d);
   background: var(--white);
@@ -355,7 +355,7 @@ body[data-feed-view="all"] .feed-panel .feat-box { display: none; }
    the box comes from the box's own margin. */
 .feat-box .feed-list { margin-top: 0; }
 .featured-by-when { color: var(--muted); white-space: nowrap; }
-.featured-by--anon { cursor: default; color: var(--muted); font-size: 0.75rem; display: inline-flex; gap: 0.35rem; }
+.featured-by--anon { cursor: default; color: var(--muted); font-size: 0.85rem; display: inline-flex; gap: 0.35rem; }
 /* The normal "Events" header, when present, follows the featured grid —
    give it breathing room from the cards above. */
 .feed-list + .feed-section-head { margin-top: 1.6rem; }
@@ -366,7 +366,7 @@ body[data-feed-view="all"] .feed-panel .feat-box { display: none; }
 .feed-section-count {
   font-family: inherit;
   font-weight: 600;
-  font-size: 0.8rem;
+  font-size: 0.88rem;
   color: var(--muted);
   background: rgba(0,0,0,0.05);
   border-radius: 999px;
@@ -394,7 +394,7 @@ body[data-feed-view="all"] .feed-panel .feat-box { display: none; }
   font: inherit;
   font-family: 'IM Fell English SC', Georgia, serif;
   font-weight: 700;
-  font-size: 0.92rem;
+  font-size: 0.94rem;
   color: var(--accent-d);
   background: var(--white);
   border: 1px solid var(--border);
@@ -464,7 +464,7 @@ body[data-feed-view="all"] .feed-panel .feat-box { display: none; }
 .event-composer-sub {
   margin-top: 0.3rem;
   margin-bottom: 1.1rem;
-  font-size: 0.9rem;
+  font-size: 0.93rem;
   color: var(--muted);
 }
 /* ── Accordion of "find" flows (each expands a drawer inside the modal) ── */
@@ -491,11 +491,11 @@ body[data-feed-view="all"] .feed-panel .feat-box { display: none; }
 .ec-acc-head:hover { background: #ffffff; }
 .ec-acc-text { display: flex; flex-direction: column; gap: 0.1rem; flex: 1; min-width: 0; }
 .ec-acc-title { font-weight: 700; color: var(--navy); font-size: 0.95rem; }
-.ec-acc-sub { font-size: 0.78rem; color: var(--muted); line-height: 1.3; }
+.ec-acc-sub { font-size: 0.87rem; color: var(--muted); line-height: 1.3; }
 .ec-acc-caret {
   flex-shrink: 0;
   color: var(--muted);
-  font-size: 0.85rem;
+  font-size: 0.91rem;
   transition: transform 0.15s;
 }
 .ec-acc-head[aria-expanded="true"] .ec-acc-caret { transform: rotate(90deg); }
@@ -505,7 +505,7 @@ body[data-feed-view="all"] .feed-panel .feat-box { display: none; }
   border-top: 1px solid var(--border);
   background: var(--white);
 }
-.ec-acc-placeholder { font-size: 0.85rem; color: var(--muted); font-style: italic; }
+.ec-acc-placeholder { font-size: 0.91rem; color: var(--muted); font-style: italic; }
 
 /* "See other versions of this event" — collapses re-posted duplicates.
    The toggle lives at the left of the card's action row (styled by
@@ -555,7 +555,7 @@ body[data-feed-view="all"] .feed-panel .feat-box { display: none; }
   flex-shrink: 0;
   display: inline-flex; align-items: center;
   padding: 0.4rem 0.85rem;
-  font-size: 0.82rem; font-weight: 700;
+  font-size: 0.89rem; font-weight: 700;
   color: #fff; background: var(--accent-d);
   border-radius: 999px; text-decoration: none;
   white-space: nowrap;
@@ -597,31 +597,31 @@ body[data-feed-view="all"] .feed-panel .feat-box { display: none; }
   position: absolute; top: 0.45rem; left: 0.45rem;
   max-width: calc(100% - 0.9rem);
   padding: 0.15rem 0.45rem;
-  font-size: 0.66rem; font-weight: 600;
+  font-size: 0.82rem; font-weight: 600;
   border-radius: 999px;
   color: #fff; background: var(--market-accent-d);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .market-card-body { display: flex; flex-direction: column; gap: 0.2rem; padding: 0.6rem 0.65rem 0.65rem; flex: 1; }
-.market-card-title { margin: 0; font-size: 0.9rem; line-height: 1.25; color: var(--text); }
+.market-card-title { margin: 0; font-size: 0.93rem; line-height: 1.25; color: var(--text); }
 .market-seller { display: flex; align-items: center; gap: 0.35rem; min-width: 0; }
 .market-seller-pfp { width: 18px; height: 18px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
 .market-seller-pfp--none {
   display: flex; align-items: center; justify-content: center;
-  background: var(--cream-d); color: var(--muted); font-size: 0.62rem; font-weight: 700;
+  background: var(--cream-d); color: var(--muted); font-size: 0.82rem; font-weight: 700;
 }
-.market-seller-name { font-size: 0.72rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.market-card-price { font-size: 0.9rem; font-weight: 700; color: var(--accent-d); }
-.market-card-sats { font-weight: 500; color: var(--muted); font-size: 0.8em; }
+.market-seller-name { font-size: 0.84rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.market-card-price { font-size: 0.93rem; font-weight: 700; color: var(--accent-d); }
+.market-card-sats { font-weight: 500; color: var(--muted); font-size: 0.92em; }
 .market-card-summary {
-  margin: 0.1rem 0 0; font-size: 0.78rem; color: var(--muted); line-height: 1.3;
+  margin: 0.1rem 0 0; font-size: 0.92rem; color: var(--muted); line-height: 1.3;
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
 }
 .market-card-actions { margin-top: auto; padding-top: 0.45rem; }
 .market-btn {
   width: 100%;
   padding: 0.4rem 0.6rem;
-  font-size: 0.82rem; font-weight: 700;
+  font-size: 0.89rem; font-weight: 700;
   border: 1px solid transparent; border-radius: 7px;
   cursor: pointer;
 }
@@ -654,14 +654,14 @@ body[data-feed-view="all"] .feed-panel .feat-box { display: none; }
 .market-menu-item {
   display: block; width: 100%; box-sizing: border-box;
   text-align: left; padding: 0.45rem 0.6rem;
-  font: inherit; font-size: 0.85rem; color: var(--text);
+  font: inherit; font-size: 0.91rem; color: var(--text);
   background: transparent; border: none; border-radius: 6px;
   cursor: pointer; text-decoration: none;
 }
 .market-menu-item:hover { background: var(--tint); }
 .market-menu-label {
   padding: 0.4rem 0.6rem 0.2rem;
-  font-size: 0.68rem; font-weight: 700; text-transform: uppercase;
+  font-size: 0.82rem; font-weight: 700; text-transform: uppercase;
   letter-spacing: 0.05em; color: var(--muted);
 }
 
@@ -686,14 +686,14 @@ body[data-feed-view="all"] .feed-panel .feat-box { display: none; }
   font-size: 1rem; color: var(--muted); line-height: 1;
 }
 .market-modal-title { margin: 0 1.6rem 0.3rem 0; font-size: 1.1rem; color: var(--text); }
-.market-modal-sub { margin: 0 0 0.7rem; font-size: 0.82rem; color: var(--muted); }
+.market-modal-sub { margin: 0 0 0.7rem; font-size: 0.89rem; color: var(--muted); }
 .market-dm-input {
   width: 100%; box-sizing: border-box;
-  padding: 0.6rem; font: inherit; font-size: 0.9rem;
+  padding: 0.6rem; font: inherit; font-size: 0.93rem;
   border: 1px solid var(--border); border-radius: 8px;
   resize: vertical;
 }
-.market-dm-status { min-height: 1.2rem; margin: 0.5rem 0; font-size: 0.82rem; color: var(--muted); }
+.market-dm-status { min-height: 1.2rem; margin: 0.5rem 0; font-size: 0.89rem; color: var(--muted); }
 .market-modal-actions { display: flex; justify-content: flex-end; }
 .market-modal-actions .market-btn { width: auto; padding-left: 1.2rem; padding-right: 1.2rem; }
 
@@ -717,7 +717,7 @@ body[data-feed-view="all"] .feed-panel .feat-box { display: none; }
   /* Near-square: the min-width and the vertical padding are tuned to land
      the box at roughly 32x30, so the three read as one tight block. */
   min-width: 2rem; padding: 0.5rem 0.35rem;
-  font: inherit; font-size: 0.72rem; font-weight: 700; line-height: 1.2;
+  font: inherit; font-size: 0.84rem; font-weight: 700; line-height: 1.2;
   color: var(--muted); background: transparent;
   border: none; border-radius: 6px; cursor: pointer;
   transition: background 0.12s, color 0.12s;
@@ -738,7 +738,7 @@ body[data-feed-view="all"] .feed-panel .feat-box { display: none; }
 .pcast-sort { position: relative; flex-shrink: 0; align-self: center; }
 .pcast-sort-btn {
   display: inline-flex; align-items: center; gap: 0.25rem;
-  padding: 0.3rem 0.7rem; font: inherit; font-size: 0.78rem; font-weight: 600;
+  padding: 0.3rem 0.7rem; font: inherit; font-size: 0.87rem; font-weight: 600;
   color: var(--text); background: var(--white);
   border: 1px solid var(--border); border-radius: 999px; cursor: pointer;
   white-space: nowrap; transition: border-color 0.12s, background 0.12s;
@@ -756,7 +756,7 @@ body[data-feed-view="all"] .feed-panel .feat-box { display: none; }
 .pcast-sort-menu[hidden] { display: none; }
 .pcast-sort-item {
   display: block; width: 100%; text-align: left;
-  padding: 0.45rem 0.6rem; font: inherit; font-size: 0.85rem; font-weight: 600;
+  padding: 0.45rem 0.6rem; font: inherit; font-size: 0.91rem; font-weight: 600;
   color: var(--text); background: transparent; border: none; border-radius: 6px; cursor: pointer;
 }
 .pcast-sort-item:hover { background: var(--tint); color: var(--accent-d); }
@@ -805,7 +805,7 @@ a.pcast-card-media:hover { box-shadow: 0 0 0 2px var(--podcasts-accent); }
 }
 .pcast-card-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.15rem; justify-content: center; }
 .pcast-show {
-  font-size: 0.72rem; font-weight: 700; letter-spacing: 0.02em;
+  font-size: 0.84rem; font-weight: 700; letter-spacing: 0.02em;
   text-transform: uppercase; color: var(--accent-d);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
@@ -818,19 +818,19 @@ a.pcast-show-link:hover { text-decoration: underline; }
 }
 .pcast-meta {
   display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap;
-  margin-top: 0.25rem; font-size: 0.78rem; color: var(--muted);
+  margin-top: 0.25rem; font-size: 0.87rem; color: var(--muted);
 }
 
 /* Shownotes teaser (first ~2 lines) + a links row ("see full description"
    and a compact "Listen on Fountain") beneath it. */
 .pcast-desc {
-  margin: 0.35rem 0 0; font-size: 0.82rem; line-height: 1.4; color: var(--muted);
+  margin: 0.35rem 0 0; font-size: 0.95rem; line-height: 1.4; color: var(--muted);
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
   overflow-wrap: anywhere; word-break: break-word;
 }
 .pcast-links { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; margin-top: 0.35rem; }
 .pcast-fountain-link {
-  font-size: 0.78rem; font-weight: 700; color: var(--accent-d); text-decoration: none; white-space: nowrap;
+  font-size: 0.87rem; font-weight: 700; color: var(--accent-d); text-decoration: none; white-space: nowrap;
 }
 .pcast-fountain-link:hover { text-decoration: underline; }
 
@@ -846,7 +846,7 @@ a.pcast-show-link:hover { text-decoration: underline; }
 .pcast-btn {
   display: inline-flex; align-items: center; gap: 0.4rem;
   padding: 0.5rem 0.95rem;
-  font: inherit; font-size: 0.85rem; font-weight: 700;
+  font: inherit; font-size: 0.91rem; font-weight: 700;
   border: 1px solid transparent; border-radius: 999px; cursor: pointer;
   transition: background 0.12s, border-color 0.12s, color 0.12s;
 }
@@ -873,7 +873,7 @@ a.pcast-show-link:hover { text-decoration: underline; }
 .pcast-avatar--none {
   display: inline-flex; align-items: center; justify-content: center;
   background: var(--cream-d); color: var(--muted);
-  font-size: 0.6rem; font-weight: 700;
+  font-size: 0.82rem; font-weight: 700;
 }
 .pcast-avatar.is-interactive { cursor: pointer; }
 .pcast-avatar.is-interactive:hover { border-color: var(--accent); }
@@ -881,10 +881,10 @@ a.pcast-show-link:hover { text-decoration: underline; }
 
 .pcast-more-wrap { display: flex; justify-content: center; margin-top: 1.1rem; }
 .pcast-more-group { display: flex; flex-direction: column; align-items: center; gap: 0.4rem; }
-.pcast-more-count { font-size: 0.75rem; color: var(--muted); }
+.pcast-more-count { font-size: 0.85rem; color: var(--muted); }
 .pcast-showmore {
   padding: 0.5rem 1.4rem;
-  font: inherit; font-size: 0.85rem; font-weight: 700;
+  font: inherit; font-size: 0.91rem; font-weight: 700;
   color: var(--accent-d); background: var(--white);
   border: 1px solid var(--border); border-radius: 999px; cursor: pointer;
   transition: background 0.12s, border-color 0.12s;
@@ -897,7 +897,7 @@ a.pcast-show-link:hover { text-decoration: underline; }
 
 /* Media column: episode art with the air date tucked directly beneath it. */
 .pcast-media-col { display: flex; flex-direction: column; align-items: center; gap: 0.25rem; flex-shrink: 0; }
-.pcast-card-aired { font-size: 0.66rem; color: var(--muted); white-space: nowrap; text-align: center; }
+.pcast-card-aired { font-size: 0.82rem; color: var(--muted); white-space: nowrap; text-align: center; }
 
 /* ⋮ subscribe menu on the card head (top-right) — show-level app links. */
 .pcast-cardmenu { position: relative; flex-shrink: 0; align-self: flex-start; }
@@ -919,12 +919,12 @@ a.pcast-show-link:hover { text-decoration: underline; }
 .pcast-cardmenu-menu[hidden] { display: none; }
 .pcast-cardmenu-label {
   padding: 0.4rem 0.6rem 0.25rem;
-  font-size: 0.66rem; font-weight: 700; text-transform: uppercase;
+  font-size: 0.82rem; font-weight: 700; text-transform: uppercase;
   letter-spacing: 0.05em; color: var(--muted);
 }
 .pcast-cardmenu-item {
   display: block; padding: 0.45rem 0.6rem;
-  font-size: 0.85rem; font-weight: 600; color: var(--text);
+  font-size: 0.91rem; font-weight: 600; color: var(--text);
   text-decoration: none; border-radius: 6px;
 }
 .pcast-cardmenu-item:hover { background: var(--tint); color: var(--accent-d); }
@@ -933,7 +933,7 @@ a.pcast-show-link:hover { text-decoration: underline; }
 .pcast-drawer {
   display: flex; align-items: center; gap: 0.4rem; width: 100%;
   padding: 0.45rem 0.7rem 0.5rem;
-  font: inherit; font-size: 0.78rem; font-weight: 600;
+  font: inherit; font-size: 0.87rem; font-weight: 600;
   color: var(--muted); background: transparent;
   border: none; border-top: 1px solid var(--border);
   cursor: pointer; text-align: left;
@@ -952,7 +952,7 @@ a.pcast-show-link:hover { text-decoration: underline; }
   justify-self: start;
   display: inline-flex; align-items: center; gap: 0.35rem;
   padding: 0.35rem 0;
-  font: inherit; font-size: 0.8rem; font-weight: 700;
+  font: inherit; font-size: 0.88rem; font-weight: 700;
   color: var(--muted); background: transparent; border: none; cursor: pointer;
 }
 .pcast-drawer-close:hover { text-decoration: underline; color: var(--accent-d); }
@@ -963,7 +963,7 @@ a.pcast-show-link:hover { text-decoration: underline; }
   gap: 0.75rem; flex-wrap: wrap;
 }
 .pcast-seeall {
-  font-size: 0.8rem; font-weight: 700; color: var(--accent-d); text-decoration: none;
+  font-size: 0.88rem; font-weight: 700; color: var(--accent-d); text-decoration: none;
 }
 .pcast-seeall:hover { text-decoration: underline; }
 
@@ -982,15 +982,15 @@ a.pcast-show-link:hover { text-decoration: underline; }
 .pcast-boost-who { min-width: 0; flex: 1; display: flex; flex-direction: column; }
 .pcast-boost-name {
   align-self: flex-start;
-  font: inherit; font-size: 0.9rem; font-weight: 700; color: var(--text);
+  font: inherit; font-size: 0.93rem; font-weight: 700; color: var(--text);
   background: transparent; border: none; padding: 0; cursor: pointer;
   max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .pcast-boost-name:hover { color: var(--accent-d); text-decoration: underline; }
-.pcast-boost-when { font-size: 0.74rem; color: var(--muted); }
-.pcast-boost-sats { flex-shrink: 0; font-size: 0.88rem; font-weight: 700; color: var(--accent-d); white-space: nowrap; }
+.pcast-boost-when { font-size: 0.85rem; color: var(--muted); }
+.pcast-boost-sats { flex-shrink: 0; font-size: 0.92rem; font-weight: 700; color: var(--accent-d); white-space: nowrap; }
 .pcast-boost-msg {
-  margin-top: 0.3rem; font-size: 0.88rem; line-height: 1.35; color: var(--text);
+  margin-top: 0.3rem; font-size: 0.92rem; line-height: 1.35; color: var(--text);
   white-space: pre-wrap; word-break: break-word;
 }
 .pcast-boost-msg a { color: var(--accent-d); }
@@ -999,8 +999,8 @@ a.pcast-show-link:hover { text-decoration: underline; }
 .pcast-boost .note-actions {
   margin-top: 0.15rem; padding-top: 0; border-top: none; gap: 0.05rem;
 }
-.pcast-boost .note-actions button { font-size: 0.72rem; padding: 0.2rem 0.4rem; gap: 0.25rem; }
-.pcast-boost .note-actions .lb-icon { font-size: 0.82rem; }
+.pcast-boost .note-actions button { font-size: 0.84rem; padding: 0.2rem 0.4rem; gap: 0.25rem; }
+.pcast-boost .note-actions .lb-icon { font-size: 0.89rem; }
 
 /* Per-boost ⋮ overflow menu */
 .pcast-more { position: relative; flex-shrink: 0; }
@@ -1022,7 +1022,7 @@ a.pcast-show-link:hover { text-decoration: underline; }
 .pcast-more-menu[hidden] { display: none; }
 .pcast-more-item {
   display: block; width: 100%; box-sizing: border-box; text-align: left;
-  padding: 0.45rem 0.6rem; font: inherit; font-size: 0.85rem; color: var(--text);
+  padding: 0.45rem 0.6rem; font: inherit; font-size: 0.91rem; color: var(--text);
   background: transparent; border: none; border-radius: 6px; cursor: pointer;
 }
 .pcast-more-item:hover { background: var(--tint); }
@@ -1033,7 +1033,7 @@ a.pcast-show-link:hover { text-decoration: underline; }
   z-index: 1100;
   background: var(--text, #1e160a); color: #fff;
   padding: 0.55rem 1.1rem; border-radius: 999px;
-  font-size: 0.85rem; font-weight: 600;
+  font-size: 0.91rem; font-weight: 600;
   box-shadow: 0 8px 24px rgba(0,0,0,0.25);
   opacity: 0; pointer-events: none;
   transition: opacity 0.18s, transform 0.18s;
@@ -1077,7 +1077,7 @@ a.pcast-show-link:hover { text-decoration: underline; }
 .art-title-link { cursor: pointer; }
 .art-title-link:hover { text-decoration: underline; }
 .art-title-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.art-byline { display: flex; align-items: center; gap: 0.45rem; font-size: 0.78rem; color: var(--muted); }
+.art-byline { display: flex; align-items: center; gap: 0.45rem; font-size: 0.87rem; color: var(--muted); }
 .art-byline-name {
   font: inherit; font-weight: 600; color: var(--accent-d);
   background: none; border: none; padding: 0; cursor: pointer;
@@ -1087,7 +1087,7 @@ a.pcast-show-link:hover { text-decoration: underline; }
 .art-dot { opacity: 0.6; }
 .art-byline-when { white-space: nowrap; }
 .art-summary {
-  margin: 0; font-size: 0.85rem; line-height: 1.4; color: var(--muted);
+  margin: 0; font-size: 0.95rem; line-height: 1.4; color: var(--muted);
   display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;
   overflow-wrap: anywhere;
 }
@@ -1095,7 +1095,7 @@ a.pcast-show-link:hover { text-decoration: underline; }
 /* Foot row: Read link (left) + ⋮ menu (right). */
 .art-card-foot { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-top: 0.15rem; }
 .art-read {
-  font: inherit; font-size: 0.82rem; font-weight: 700; color: var(--accent-d);
+  font: inherit; font-size: 0.89rem; font-weight: 700; color: var(--accent-d);
   background: none; border: none; padding: 0; cursor: pointer;
 }
 .art-read:hover { text-decoration: underline; }
@@ -1115,7 +1115,7 @@ a.pcast-show-link:hover { text-decoration: underline; }
 .art-more-menu[hidden] { display: none; }
 .art-more-item {
   display: block; width: 100%; box-sizing: border-box; text-align: left;
-  padding: 0.45rem 0.6rem; font: inherit; font-size: 0.85rem; color: var(--text);
+  padding: 0.45rem 0.6rem; font: inherit; font-size: 0.91rem; color: var(--text);
   background: transparent; border: none; border-radius: 6px; cursor: pointer;
 }
 .art-more-item:hover { background: var(--tint); }
@@ -1129,7 +1129,7 @@ a.pcast-show-link:hover { text-decoration: underline; }
 .art-avatar--none {
   display: inline-flex; align-items: center; justify-content: center;
   background: var(--cream-d); color: var(--muted);
-  font-size: 0.62rem; font-weight: 700; line-height: 1;
+  font-size: 0.82rem; font-weight: 700; line-height: 1;
 }
 .art-avatar--btn { cursor: pointer; transition: box-shadow 0.12s; }
 .art-avatar--btn:hover { box-shadow: 0 0 0 2px var(--accent); }
@@ -1139,7 +1139,7 @@ a.pcast-show-link:hover { text-decoration: underline; }
   position: fixed; left: 50%; bottom: 1.5rem; transform: translate(-50%, 1rem);
   z-index: 1100; background: var(--text, #1e160a); color: #fff;
   padding: 0.55rem 1.1rem; border-radius: 999px;
-  font-size: 0.85rem; font-weight: 600; box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+  font-size: 0.91rem; font-weight: 600; box-shadow: 0 8px 24px rgba(0,0,0,0.25);
   opacity: 0; pointer-events: none; transition: opacity 0.18s, transform 0.18s;
 }
 .art-toast.is-visible, .market-toast.is-visible { opacity: 1; transform: translate(-50%, 0); }
@@ -1149,13 +1149,13 @@ a.pcast-show-link:hover { text-decoration: underline; }
 .art-more-wrap { margin-top: 0.6rem; }
 .art-more-group { display: flex; flex-direction: column; align-items: center; gap: 0.35rem; }
 .art-showmore {
-  padding: 0.5rem 1.3rem; font: inherit; font-size: 0.85rem; font-weight: 700;
+  padding: 0.5rem 1.3rem; font: inherit; font-size: 0.91rem; font-weight: 700;
   color: var(--accent-d); background: var(--white);
   border: 1px solid var(--border); border-radius: 999px; cursor: pointer;
   transition: background 0.12s, border-color 0.12s;
 }
 .art-showmore:hover { background: var(--tint); border-color: var(--accent); }
-.art-more-count { font-size: 0.75rem; color: var(--muted); }
+.art-more-count { font-size: 0.85rem; color: var(--muted); }
 
 /* ── Featured Articles ────────────────────────────────────────────
    Featured Events is a bare header over a grid; this section is a
@@ -1202,7 +1202,7 @@ a.pcast-show-link:hover { text-decoration: underline; }
   font-size: 1.02rem; font-weight: 700; color: var(--gold-d);
 }
 .feat-count {
-  font-family: var(--sans, inherit); font-size: 0.72rem; font-weight: 700;
+  font-family: var(--sans, inherit); font-size: 0.84rem; font-weight: 700;
   color: var(--gold-d); background: rgba(224,169,46,0.18);
   padding: 0.05rem 0.42rem; border-radius: 999px;
 }
@@ -1219,7 +1219,7 @@ a.pcast-show-link:hover { text-decoration: underline; }
 .feat-range { display: flex; flex-shrink: 0; }
 .feat-range-btn {
   min-width: 2rem; padding: 0.5rem 0.35rem;
-  font: inherit; font-size: 0.72rem; font-weight: 700; line-height: 1.2;
+  font: inherit; font-size: 0.84rem; font-weight: 700; line-height: 1.2;
   color: var(--gold-d); background: transparent;
   border: none; border-radius: 6px; cursor: pointer; opacity: 0.6;
   transition: background 0.12s, opacity 0.12s;
@@ -1231,7 +1231,7 @@ a.pcast-show-link:hover { text-decoration: underline; }
 
 .feat-find {
   display: inline-flex; align-items: center; gap: 0.35rem;
-  padding: 0.35rem 0.7rem; font: inherit; font-size: 0.78rem; font-weight: 600;
+  padding: 0.35rem 0.7rem; font: inherit; font-size: 0.87rem; font-weight: 600;
   color: var(--gold-d); background: var(--white);
   border: 1px solid var(--gold); border-radius: 999px; cursor: pointer;
   white-space: nowrap; transition: background 0.12s;
@@ -1239,10 +1239,10 @@ a.pcast-show-link:hover { text-decoration: underline; }
 .feat-find:hover { background: rgba(224,169,46,0.14); }
 
 .feat-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.6rem; }
-.feat-empty { margin: 0; font-size: 0.85rem; color: var(--muted); }
+.feat-empty { margin: 0; font-size: 0.91rem; color: var(--muted); }
 .feat-more {
   display: block; margin: 0.7rem auto 0;
-  padding: 0.42rem 1.1rem; font: inherit; font-size: 0.8rem; font-weight: 700;
+  padding: 0.42rem 1.1rem; font: inherit; font-size: 0.88rem; font-weight: 700;
   color: var(--gold-d); background: var(--white);
   border: 1px solid var(--gold); border-radius: 999px; cursor: pointer;
   transition: background 0.12s;
@@ -1261,7 +1261,7 @@ a.pcast-show-link:hover { text-decoration: underline; }
    emoji). */
 .art-feature {
   display: inline-flex; align-items: center; gap: 0.3rem;
-  padding: 0.3rem 0.7rem; font: inherit; font-size: 0.78rem; font-weight: 700;
+  padding: 0.3rem 0.7rem; font: inherit; font-size: 0.87rem; font-weight: 700;
   color: #fff; background: var(--orange);
   border: none; border-radius: 999px; cursor: pointer;
   transition: background 0.12s;
@@ -1275,7 +1275,7 @@ a.pcast-show-link:hover { text-decoration: underline; }
    relative age is what makes the range filter legible. */
 .feat-by {
   display: inline-flex; align-items: center; gap: 0.35rem;
-  max-width: 60%; padding: 0; font: inherit; font-size: 0.75rem;
+  max-width: 60%; padding: 0; font: inherit; font-size: 0.85rem;
   color: var(--muted); background: none; border: none;
 }
 .feat-by-label { flex-shrink: 0; }
@@ -1296,21 +1296,21 @@ a.pcast-show-link:hover { text-decoration: underline; }
    Reuses the event composer's backdrop/card chrome so both Find modals
    are one thing; the body is a single paste box, since an article is
    always addressable by naddr. */
-.ffind-help { margin: 0 0 0.8rem; font-size: 0.85rem; color: var(--muted); line-height: 1.45; }
+.ffind-help { margin: 0 0 0.8rem; font-size: 0.91rem; color: var(--muted); line-height: 1.45; }
 .ffind-row { display: flex; gap: 0.5rem; }
 .ffind-input {
   flex: 1; min-width: 0; padding: 0.55rem 0.7rem;
-  font: inherit; font-size: 0.85rem; color: var(--text);
+  font: inherit; font-size: 0.91rem; color: var(--text);
   background: var(--white); border: 1px solid var(--border); border-radius: 8px;
 }
 .ffind-input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
 .ffind-go {
-  padding: 0.55rem 1.1rem; font: inherit; font-size: 0.82rem; font-weight: 700;
+  padding: 0.55rem 1.1rem; font: inherit; font-size: 0.89rem; font-weight: 700;
   color: #fff; background: var(--accent); border: none; border-radius: 8px;
   cursor: pointer; white-space: nowrap;
 }
 .ffind-go:disabled { opacity: 0.6; cursor: default; }
-.ffind-status { margin: 0.7rem 0 0; font-size: 0.82rem; color: var(--muted); }
+.ffind-status { margin: 0.7rem 0 0; font-size: 0.89rem; color: var(--muted); }
 .ffind-status:empty { display: none; }
 .ffind-result:not(:empty) { margin-top: 0.9rem; }
 .ffind-preview {
@@ -1333,14 +1333,14 @@ a.pcast-show-link:hover { text-decoration: underline; }
 }
 .ffind-preview-meta {
   display: flex; align-items: center; gap: 0.35rem; margin-top: 0.2rem;
-  font-size: 0.76rem; color: var(--muted);
+  font-size: 0.86rem; color: var(--muted);
 }
 .ffind-preview-summary {
-  margin: 0.35rem 0 0; font-size: 0.82rem; line-height: 1.4; color: var(--muted);
+  margin: 0.35rem 0 0; font-size: 0.89rem; line-height: 1.4; color: var(--muted);
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
   overflow-wrap: anywhere;
 }
-.ffind-feature { margin-top: 0.8rem; padding: 0.5rem 1.1rem; font-size: 0.85rem; }
+.ffind-feature { margin-top: 0.8rem; padding: 0.5rem 1.1rem; font-size: 0.91rem; }
 
 /* ── Featured Listings (Marketplace tab) ──────────────────────────
    Same gold box as Featured Articles; the cards are the market grid's
@@ -1397,12 +1397,12 @@ a.pcast-show-link:hover { text-decoration: underline; }
 }
 .ffind-row-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .ffind-row-body { min-width: 0; flex: 1; }
-.ffind-row-title { font-size: 0.88rem; font-weight: 700; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-.ffind-row-meta { font-size: 0.74rem; color: var(--muted); margin-top: 0.15rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ffind-row-action { flex-shrink: 0; padding: 0.4rem 0.75rem; font-size: 0.78rem; }
+.ffind-row-title { font-size: 0.92rem; font-weight: 700; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.ffind-row-meta { font-size: 0.85rem; color: var(--muted); margin-top: 0.15rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ffind-row-action { flex-shrink: 0; padding: 0.4rem 0.75rem; font-size: 0.87rem; }
 .ffind-back {
   display: inline-flex; align-items: center; gap: 0.3rem; margin: 0.8rem 0 0;
-  padding: 0; font: inherit; font-size: 0.8rem; font-weight: 600; color: var(--muted);
+  padding: 0; font: inherit; font-size: 0.88rem; font-weight: 600; color: var(--muted);
   background: none; border: none; cursor: pointer;
 }
 .ffind-back:hover { color: var(--text); }
@@ -1434,7 +1434,7 @@ a.pcast-show-link:hover { text-decoration: underline; }
 .feed-toggle-input:checked + .feed-toggle-track { background: var(--accent); }
 .feed-toggle-input:checked + .feed-toggle-track .feed-toggle-thumb { transform: translateX(16px); }
 .feed-toggle-input:focus-visible + .feed-toggle-track { outline: 2px solid var(--accent); outline-offset: 2px; }
-.feed-toggle-label { font-size: 0.82rem; font-weight: 600; color: var(--text); white-space: nowrap; }
+.feed-toggle-label { font-size: 0.89rem; font-weight: 600; color: var(--text); white-space: nowrap; }
 
 /* ── Article reader (full-width in-panel takeover) ────────────────
    When a card is opened, the list + panel head hide and this renders
@@ -1454,7 +1454,7 @@ a.pcast-show-link:hover { text-decoration: underline; }
 .art-reader-back {
   position: fixed; z-index: 45;
   display: inline-flex; align-items: center; gap: 0.4rem;
-  padding: 0.45rem 0.9rem; font: inherit; font-size: 0.82rem; font-weight: 700;
+  padding: 0.45rem 0.9rem; font: inherit; font-size: 0.89rem; font-weight: 700;
   color: var(--accent-d); background: var(--white);
   border: 1px solid var(--border); border-radius: 999px; cursor: pointer;
   box-shadow: 0 2px 12px rgba(0,0,0,0.14);
@@ -1484,11 +1484,11 @@ a.pcast-show-link:hover { text-decoration: underline; }
 .art-reader-byline { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.9rem; }
 .art-reader-who { display: flex; flex-direction: column; }
 .art-reader-name {
-  align-self: flex-start; font: inherit; font-size: 0.92rem; font-weight: 700; color: var(--text);
+  align-self: flex-start; font: inherit; font-size: 0.94rem; font-weight: 700; color: var(--text);
   background: none; border: none; padding: 0; cursor: pointer;
 }
 .art-reader-name:hover { text-decoration: underline; }
-.art-reader-when { font-size: 0.78rem; color: var(--muted); }
+.art-reader-when { font-size: 0.87rem; color: var(--muted); }
 .art-reader-summary {
   margin: 0 0 1.4rem; padding: 0 0 1.1rem;
   border-bottom: 1px solid var(--border);
@@ -1543,9 +1543,9 @@ a.pcast-show-link:hover { text-decoration: underline; }
   margin: 0 0 1.15rem; padding: 0.9rem 1rem; overflow-x: auto;
   background: var(--tint); border: 1px solid var(--border); border-radius: 8px;
 }
-.art-prose pre code { background: none; color: var(--text); padding: 0; font-size: 0.85rem; }
+.art-prose pre code { background: none; color: var(--text); padding: 0; font-size: 0.91rem; }
 .art-prose table {
-  width: 100%; border-collapse: collapse; margin: 0 0 1.15rem; font-size: 0.92rem;
+  width: 100%; border-collapse: collapse; margin: 0 0 1.15rem; font-size: 0.94rem;
   display: block; overflow-x: auto;
 }
 .art-prose th, .art-prose td { border: 1px solid var(--border); padding: 0.45rem 0.7rem; text-align: left; }
@@ -1597,7 +1597,7 @@ a.pcast-show-link:hover { text-decoration: underline; }
      unreadable blocks, so the active group spans the whole row. */
   .feed-subs { padding: 0 0.85rem 0.5rem; }
   .feed-sub-group[data-feed] { grid-column: 1 / -1; }
-  .feed-sub { font-size: 0.8rem; padding: 0.4rem 0.2rem 0.44rem; }
+  .feed-sub { font-size: 0.88rem; padding: 0.4rem 0.2rem 0.44rem; }
   .feed-panels-inner { padding: 1.5rem 1rem 2.5rem; }
   /* Shallower child indent on narrow screens. */
   .pcast-details { margin-left: 2.1rem; padding-left: 0.7rem; }
@@ -1606,7 +1606,7 @@ a.pcast-show-link:hover { text-decoration: underline; }
   .art-reader-title { font-size: 1.5rem; }
   .art-prose { font-size: 1rem; }
   .feat-actions { margin-left: auto; }
-  .feat-find { font-size: 0.74rem; padding: 0.3rem 0.6rem; }
+  .feat-find { font-size: 0.85rem; padding: 0.3rem 0.6rem; }
   /* The card foot runs out of room for "Read Full Article" plus a booster
      credit, so let the two stack rather than squeezing the name to nothing. */
   .art-card-foot { flex-wrap: wrap; gap: 0.35rem 0.5rem; }

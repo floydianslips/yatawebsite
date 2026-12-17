@@ -25,7 +25,7 @@
   border: none;
   cursor: pointer;
   font: inherit;
-  font-size: 0.78rem;
+  font-size: 0.87rem;
   font-weight: 600;
   padding: 0.3rem 0.65rem;
   border-radius: 5px;
@@ -56,7 +56,7 @@
   border: 1px solid rgba(255, 255, 255, 0.18);
   cursor: pointer;
   font: inherit;
-  font-size: 0.85rem;
+  font-size: 0.91rem;
   font-weight: 500;
   padding: 0.35rem 0.85rem;
   border-radius: 6px;
@@ -97,7 +97,7 @@
   color: var(--muted);
   cursor: pointer;
   font: inherit;
-  font-size: 0.84rem;
+  font-size: 0.9rem;
   padding: 0.32rem 0.65rem;
   border-radius: 5px;
   display: inline-flex;
@@ -157,7 +157,7 @@
   border: none;
   padding: 0.2rem 0.3rem;
   font: inherit;
-  font-size: 0.8rem;
+  font-size: 0.88rem;
   color: var(--muted);
   max-width: 100%;
 }
@@ -258,7 +258,7 @@
   border: none;
   cursor: pointer;
   font: inherit;
-  font-size: 0.85rem;
+  font-size: 0.91rem;
   color: var(--text);
   padding: 0.5rem 0.65rem;
   border-radius: 5px;
@@ -306,7 +306,7 @@
   cursor: pointer;
   font: inherit;
   font-weight: 600;
-  font-size: 0.88rem;
+  font-size: 0.92rem;
   padding: 0.45rem 1rem;
   border-radius: 5px;
   transition: background 0.15s, color 0.15s;
@@ -373,7 +373,7 @@
 .zap-modal label {
   display: block;
   font-weight: 700;
-  font-size: 0.85rem;
+  font-size: 0.91rem;
   color: var(--navy);
   margin-top: 0.85rem;
   margin-bottom: 0.35rem;
@@ -389,7 +389,7 @@
   background: var(--cream);
   cursor: pointer;
   font: inherit;
-  font-size: 0.88rem;
+  font-size: 0.92rem;
   font-weight: 600;
   padding: 0.4rem 0.85rem;
   border-radius: 6px;
@@ -451,7 +451,7 @@
 .zap-modal .zap-close:hover { color: var(--navy); }
 .zap-modal .zap-status {
   margin-top: 0.7rem;
-  font-size: 0.88rem;
+  font-size: 0.92rem;
   color: var(--muted);
   min-height: 1.2em;
 }
@@ -462,11 +462,11 @@
   background: var(--cream);
   border: 1px solid var(--border);
   border-radius: 6px;
-  font-size: 0.85rem;
+  font-size: 0.91rem;
 }
 .zap-modal .zap-invoice textarea {
   font-family: monospace;
-  font-size: 0.78rem;
+  font-size: 0.87rem;
   min-height: 110px;
 }
 .zap-modal .zap-invoice .zap-invoice-actions {
@@ -482,7 +482,7 @@
   cursor: pointer;
   font: inherit;
   font-weight: 600;
-  font-size: 0.85rem;
+  font-size: 0.91rem;
   padding: 0.4rem 0.85rem;
   border-radius: 5px;
   text-decoration: none;
@@ -503,7 +503,7 @@
   color: var(--cream);
   padding: 0.65rem 1.2rem;
   border-radius: 6px;
-  font-size: 0.9rem;
+  font-size: 0.93rem;
   box-shadow: 0 6px 20px rgba(0,0,0,0.3);
   z-index: 300;
   opacity: 0;

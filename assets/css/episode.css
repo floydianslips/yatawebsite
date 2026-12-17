@@ -94,7 +94,7 @@ img { display: block; max-width: 100%; }
   display: inline-block;
   background: var(--green-d);
   color: var(--white);
-  font-size: 0.78rem;
+  font-size: 0.87rem;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -154,7 +154,7 @@ img { display: block; max-width: 100%; }
   align-items: center;
   gap: 0.4rem;
   font: inherit;
-  font-size: 0.88rem;
+  font-size: 0.92rem;
   font-weight: 600;
   padding: 0.5rem 0.95rem;
   border-radius: 6px;
@@ -204,7 +204,7 @@ img { display: block; max-width: 100%; }
   list-style: none;
   cursor: pointer;
   font: inherit;
-  font-size: 0.88rem;
+  font-size: 0.92rem;
   font-weight: 600;
   padding: 0.5rem 0.95rem;
   border-radius: 6px;
@@ -237,7 +237,7 @@ img { display: block; max-width: 100%; }
   padding: 0.55rem 1rem;
   color: var(--text);
   text-decoration: none;
-  font-size: 0.88rem;
+  font-size: 0.92rem;
   font-weight: 500;
   letter-spacing: 0.01em;
   transition: background 0.12s, color 0.12s;
@@ -283,7 +283,7 @@ img { display: block; max-width: 100%; }
   color: var(--green-d);
 }
 .ep-shownotes-caret {
-  font-size: 0.85rem;
+  font-size: 0.91rem;
   color: var(--muted);
   transition: transform 0.15s, color 0.15s;
 }
@@ -351,13 +351,13 @@ img { display: block; max-width: 100%; }
   background: var(--cream-d);
   color: var(--muted);
   font-family: inherit;
-  font-size: 0.72rem;
+  font-size: 0.84rem;
   font-weight: 700;
   text-align: center;
   vertical-align: middle;
 }
 .ep-chapters-caret {
-  font-size: 0.85rem;
+  font-size: 0.91rem;
   color: var(--muted);
   transition: transform 0.15s, color 0.15s;
 }
@@ -398,7 +398,7 @@ img { display: block; max-width: 100%; }
 .ep-chapter-time {
   flex-shrink: 0;
   font-variant-numeric: tabular-nums;
-  font-size: 0.82rem;
+  font-size: 0.89rem;
   font-weight: 600;
   color: var(--muted);
   min-width: 3.1rem;
@@ -458,7 +458,7 @@ img { display: block; max-width: 100%; }
   padding: 0.35rem 0.85rem 0.35rem 0.4rem;
   text-decoration: none;
   color: var(--navy);
-  font-size: 0.92rem;
+  font-size: 0.94rem;
   font-weight: 600;
   transition: background 0.15s, border-color 0.15s, color 0.15s;
 }
@@ -480,7 +480,7 @@ img { display: block; max-width: 100%; }
 }
 .person-npub {
   font-family: 'SF Mono', 'Menlo', 'Consolas', monospace;
-  font-size: 0.78rem;
+  font-size: 0.87rem;
   color: var(--muted);
   font-weight: 400;
 }
@@ -502,7 +502,7 @@ img { display: block; max-width: 100%; }
 }
 .ep-chart-sub {
   margin-top: 0.55rem;
-  font-size: 0.92rem;
+  font-size: 0.94rem;
   color: var(--muted);
   font-style: italic;
 }
@@ -515,7 +515,7 @@ img { display: block; max-width: 100%; }
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  font-size: 0.85rem;
+  font-size: 0.91rem;
   font-weight: 600;
   color: var(--navy);
   background: var(--cream);
@@ -535,7 +535,7 @@ img { display: block; max-width: 100%; }
 .ep-chart-axis-title {
   fill: var(--muted);
   font-family: 'IM Fell English', Georgia, serif;
-  font-size: 12px;
+  font-size: 13px;
 }
 .ep-chart-ylabel { text-anchor: end; }
 .ep-chart-xlabel { text-anchor: middle; }
@@ -602,7 +602,7 @@ img { display: block; max-width: 100%; }
 .ep-supporter-sub {
   color: var(--muted);
   font-style: italic;
-  font-size: 0.9rem;
+  font-size: 0.93rem;
   margin-bottom: 0.9rem;
 }
 .ep-supporter-list {
@@ -657,11 +657,11 @@ img { display: block; max-width: 100%; }
 .ep-supporter-sats {
   font-weight: 700;
   color: var(--orange-d);
-  font-size: 0.9rem;
+  font-size: 0.93rem;
   white-space: nowrap;
 }
 .ep-supporter-app {
-  font-size: 0.72rem;
+  font-size: 0.84rem;
   font-weight: 600;
   letter-spacing: 0.03em;
   text-transform: uppercase;
@@ -693,7 +693,7 @@ img { display: block; max-width: 100%; }
 .ep-footer {
   text-align: center;
   padding: 1.5rem 1rem 2.5rem;
-  font-size: 0.85rem;
+  font-size: 0.91rem;
   color: var(--muted);
 }
 .ep-footer a {
@@ -717,7 +717,7 @@ img { display: block; max-width: 100%; }
   .ep-card-people { padding: 0.9rem 1.1rem; }
   .ep-card-chart { padding: 1.1rem 1.1rem 1rem; }
   .ep-supporter-row { padding: 0.7rem 0.8rem; }
-  .ep-actions .btn { font-size: 0.82rem; padding: 0.45rem 0.8rem; }
+  .ep-actions .btn { font-size: 0.89rem; padding: 0.45rem 0.8rem; }
 
   /* Mobile: MP3 + Transcript collapse into a ⋮ menu at the player card's
      top-right, leaving Boost + Subscribe splitting the action row 50/50. */
