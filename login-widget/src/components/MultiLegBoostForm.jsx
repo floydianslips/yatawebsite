@@ -276,6 +276,7 @@ export default function MultiLegBoostForm({
           episodeMeta,
           lnurlCache,
           boostSession,
+          wireSenderName,
         })
         if (cancelledRef.current) return
       }
@@ -541,6 +542,7 @@ export default function MultiLegBoostForm({
           pageUrl: SITE_URL,
           episodeMeta,
           lnurlCache,
+          wireSenderName,
         })
         if (cancelledRef.current) return
       }

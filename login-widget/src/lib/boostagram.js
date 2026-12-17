@@ -61,6 +61,13 @@ export const SITE_URL = 'https://youarethealgo.com'
 // the note with the show / episode.
 export const FEED_GUID = 'cb8c973f-ed99-4658-b0d8-51524529a31d'
 
+// The feed itself and its Podcast Index id, as the show's own keysend leg
+// names them in the boostagram's `url` / `feedID` (the Podcasting 2.0 meaning
+// of those fields). Mirrors bots/shared/feeds.py's LB.feed_url / LB.feed_id.
+export const FEED_URL = 'https://serve.podhome.fm/rss/cb8c973f-ed99-4658-b0d8-51524529a31d'
+export const FEED_ID = 7778954
+export const SHOW_TITLE = 'YATA - You Are The Algorithm'
+
 // Validate that a lud16 looks like a valid lightning address. Tightened
 // from `[a-zA-Z0-9.-]+` for the host to a real(ish) hostname rule —
 // rejects leading dot, trailing dot, double-dot, and bare TLDs. The

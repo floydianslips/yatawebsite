@@ -78,10 +78,19 @@ class Feed:
         """The LNURL comment the show's own website stamps on a boost leg:
         `<prefix>EpNNN` (episode number captured) or `<prefix>Show`. A second
         show's site must use its own prefix or this show's bot claims its
-        boosts."""
+        boosts.
+
+        Since 2026-12-17 the site appends who sent it and their message after
+        the tag, ` | From: <name> | <message>`, so the receiving wallet shows
+        more than the tag. The tag always leads and is never truncated; this
+        matches the bare tag (every older boost) and the tag followed by
+        optional whitespace and a `|` (anything after it is the payer's and
+        is not read here). `YATAEp0281` and `YATAShowtime` still do not
+        match."""
         if not self.website_comment_prefix:
             return None
-        return re.compile(rf"^{re.escape(self.website_comment_prefix)}(?:Ep(\d{{3}})|Show)$")
+        return re.compile(rf"^{re.escape(self.website_comment_prefix)}(?:Ep(\d{{3}})|Show)(?:\s*\|.*)?$",
+                          re.DOTALL)
 
 
 # ─────────────────────────────────────────────────────────────────────────────

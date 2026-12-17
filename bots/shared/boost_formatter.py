@@ -1503,6 +1503,72 @@ def record_unrouted(cache, tx, path, reason, feed_meta=None, feed=None):
     cache.setdefault("unrouted", []).append(rec)
     return rec
 
+# The Podcasting 2.0 boostagram TLV record.
+BOOSTAGRAM_TLV_TYPE = 7629169
+
+def raw_boostagram_from_tx(tx):
+    """The keysend's boostagram as the PAYER sent it, or {}.
+
+    Alby Hub's `boostagram` field is its own typed struct (appName, podcast,
+    episode, message, senderName, valueMsatTotal, ...) and drops every field
+    it does not know, `yata_tag`, `episode_guid` and `uuid` among them. The raw
+    record survives in `metadata.tlv_records` ([{type, value: hex}], set for
+    every incoming keysend; verified against getAlby/hub master 2026-12-17,
+    lnclient/ldk/ldk.go and transactions/transactions_service.go). Anything
+    unreadable is {}."""
+    meta = tx.get("metadata")
+    if not isinstance(meta, dict):
+        return {}
+    for rec in meta.get("tlv_records") or []:
+        if not isinstance(rec, dict):
+            continue
+        try:
+            if int(rec.get("type", -1)) != BOOSTAGRAM_TLV_TYPE:
+                continue
+            data = json.loads(bytes.fromhex(str(rec.get("value") or "")).decode("utf-8"))
+        except Exception:
+            return {}
+        return data if isinstance(data, dict) else {}
+    return {}
+
+
+def website_keysend_match(raw_bg):
+    """The website tag match for a keysend the youarethealgo.com site sent.
+
+    Since 2026-12-17 the site pays the show's own address by keysend when the
+    donor's wallet can (login-widget payAllLegs.js#payOwnLegViaKeysend), so
+    the show's Alby Hub shows a full boostagram. A keysend has no LNURL
+    comment, so the site puts the comment's tag in the boostagram as
+    `yata_tag`; this is the same `LB_WEBSITE_RE` match the comment gets, so
+    the boost goes down the website path (30078, receipts, site-note dedup)
+    exactly as an invoice leg does. The tag alone, never a suffix: the regex
+    accepts ` | …` after it, the TLV field must be the bare tag."""
+    tag = raw_bg.get("yata_tag") if isinstance(raw_bg, dict) else None
+    if not isinstance(tag, str) or "|" in tag:
+        return None
+    return LB_WEBSITE_RE.match(tag.strip())
+
+
+def _website_event_from_tlv(raw_bg):
+    """Stand-in for a website keysend leg's kind 30078 when none is on the
+    relays: the same tags, read from the TLV the payment itself carried. The
+    sender is left empty (a TLV name is typed text, never an identity); the
+    boost receipt's claimed npub still attributes it, as for an anon leg."""
+    def s(key):
+        v = raw_bg.get(key)
+        return "" if v is None else str(v)
+    tags = [
+        ["sender", ""],
+        ["amount", s("value_msat")],
+        ["amount_total", s("value_msat_total")],
+        ["recipient", ""],
+        ["boost_session", s("uuid")],
+        ["item_guid", s("episode_guid")],
+        ["episode_title", s("episode")],
+    ]
+    return {"tags": tags, "content": s("message")}
+
+
 def classify_lb_tx(tx, cache=None):
     """Examine an Alby Hub transaction and return a normalized BoostInfo dict
     if it's a YATA boost or stream payment, or None otherwise.
@@ -1511,7 +1577,8 @@ def classify_lb_tx(tx, cache=None):
     regex is exact-match and won't collide with rss::payment:: descriptions,
     and keysend is the last fallback):
 
-      1. description matches `^YATAEp(\\d{3})$` → website
+      0. raw TLV boostagram's yata_tag matches   → website (keysend leg)
+      1. description matches `^YATAEp(\\d{3})` (bare, or `| …` after) → website
       2. description starts with "rss::payment::boost"   → fountain_boost
       3. description starts with "rss::payment::stream"  → fountain_stream
       4. boostagram.action == "boost"                    → keysend
@@ -1576,6 +1643,16 @@ def classify_lb_tx(tx, cache=None):
             record_unrouted(cache, tx, "wallet",
                             f"appId {tx.get('appId')!r} is not an ingest wallet for {LB.slug}")
         return None
+
+    # The site's own keysend leg first: Hub sets a keysend's description to
+    # the boostagram's message, which is the donor's text and must not steer
+    # the dispatch below.
+    raw_bg = raw_boostagram_from_tx(tx)
+    wm = website_keysend_match(raw_bg)
+    if wm:
+        return bound_claimed_total(
+            _classify_website(tx, wm.group(1), payment_hash, settled_at, our_msats, cache,
+                              tlv_boostagram=raw_bg), cache)
 
     m = LB_WEBSITE_RE.match(desc.strip())
     if m:
@@ -1766,7 +1843,8 @@ def _resolve_website_amounts(receipt_paid, receipt_uncertain, receipt_intended,
     total = round(leg_msats / fallback_divisor) if fallback_divisor else leg_msats
     return total, total, 0, fallback_divisor, "sat math", 0
 
-def _classify_website(tx, ep_num_padded, payment_hash, settled_at, our_msats, cache):
+def _classify_website(tx, ep_num_padded, payment_hash, settled_at, our_msats, cache,
+                      tlv_boostagram=None):
     """youarethealgo.com website boost. Pulls the kind 30078 by payment_hash
     and reads sender / message / episode metadata from its tags.
 
@@ -1782,6 +1860,12 @@ def _classify_website(tx, ep_num_padded, payment_hash, settled_at, our_msats, ca
       to SHOW_BUCKET and boost-leaders skips, matching show-level Fountain
       boost handling. Top-boosts treats it like any other entry."""
     event = fetch_kind_30078(payment_hash, cache=cache)
+    if not event and tlv_boostagram:
+        # A keysend leg carries its own metadata: read it rather than lose the
+        # boost (the site publishes the 30078 too, but after the payment when
+        # the wallet chose the preimage, and a relay can miss it).
+        print(f"  [info] website keysend {payment_hash[:12]}... — no kind 30078; using the TLV boostagram")
+        event = _website_event_from_tlv(tlv_boostagram)
     if not event:
         # Without the 30078 we'd be publishing a note with no sender / no episode
         # / no message — better to skip and let it surface in logs than emit a

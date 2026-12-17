@@ -115,10 +115,21 @@ export function randomPreimageHex() {
  * @param {string} [p.url]         - the Boost Me Bitch episode URL
  * @param {string} [p.recipientName]
  * @param {string} [p.boostUuid]
+ * @param {number|string} [p.feedId]  - Podcast Index feed id (`feedID`)
+ * @param {string} [p.boostLink]      - `boost_link` when it differs from `url`
+ *                                      (the show's own leg: url = the feed,
+ *                                      boost_link = the episode page)
+ * @param {string} [p.yataTag]        - `yata_tag`, the site's YATAEpNNN /
+ *                                      YATAShow marker; the show's own leg
+ *                                      only. The bots read it from the raw
+ *                                      TLV (Alby Hub's typed `boostagram`
+ *                                      drops unknown fields; its
+ *                                      `metadata.tlv_records` keeps them).
  */
 export function buildBoostagram({
   legMsats, totalMsats, message, senderName, senderPubkey,
   showTitle, episodeTitle, podcastGuid, itemGuid, url, recipientName, boostUuid,
+  feedId, boostLink, yataTag,
 }) {
   const b = {
     action: 'boost',
@@ -136,8 +147,11 @@ export function buildBoostagram({
   if (podcastGuid) b.guid = podcastGuid
   if (itemGuid) b.episode_guid = itemGuid
   if (url) { b.url = url; b.boost_link = url }
+  if (boostLink) b.boost_link = boostLink
+  if (feedId != null && feedId !== '') b.feedID = feedId
   if (recipientName) b.name = recipientName
   if (boostUuid) b.uuid = boostUuid
+  if (yataTag) b.yata_tag = yataTag
   return b
 }
 

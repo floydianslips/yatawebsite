@@ -523,13 +523,95 @@ def test_episode_number_by_guid():
         bf.requests.get = real_get
 
 
+# ── 10. the site's keysend leg and its richer LNURL comment (2026-12-17) ─────
+def _tlv_tx(bg, ph, desc=""):
+    import json as _j
+    return {"type": "incoming", "state": "settled", "appId": 35, "amount": 330000,
+            "description": desc, "paymentHash": ph, "settledAt": "2026-12-17T12:00:00Z",
+            # Hub's typed boostagram keeps only the fields it knows
+            "boostagram": {"action": "boost", "appName": bg.get("app_name"),
+                           "podcast": bg.get("podcast"), "message": bg.get("message"),
+                           "senderName": bg.get("sender_name"),
+                           "valueMsatTotal": bg.get("value_msat_total")},
+            "metadata": {"tlv_records": [
+                {"type": 7629169, "value": _j.dumps(bg).encode().hex()},
+                {"type": 696969, "value": b"35".hex()}]}}
+
+
+def test_website_keysend():
+    print("website keysend leg + rich comment")
+    real_get = bf.safe_get
+    bf.safe_get = _no_network
+    try:
+        m = bf.LB_WEBSITE_RE.match("YATAEp028 | From: Josh | great show")
+        check("the rich comment still matches and captures the episode",
+              m is not None and m.group(1) == "028")
+        check("YATAShow with a suffix matches",
+              bf.LB_WEBSITE_RE.match("YATAShow | hi") is not None)
+        check("a longer number or a glued word does not match",
+              bf.LB_WEBSITE_RE.match("YATAEp0281") is None
+              and bf.LB_WEBSITE_RE.match("YATAShowtime") is None)
+
+        bg = {"action": "boost", "app_name": "YATA", "value_msat": 330000,
+              "value_msat_total": 1000000, "message": "rss::payment::boost not a url",
+              "sender_name": "Josh", "podcast": "YATA - You Are The Algorithm",
+              "episode": "Ep. 028", "guid": bf.LB_FEED_GUID, "episode_guid": "guid-028",
+              "feedID": 7778954, "url": bf.RSS_FEED, "uuid": "sess-ks",
+              "yata_tag": "YATAEp028"}
+        check("the raw boostagram is read from metadata.tlv_records",
+              bf.raw_boostagram_from_tx(_tlv_tx(bg, "aa" * 32)).get("yata_tag") == "YATAEp028")
+        check("junk tlv hex reads as {}",
+              bf.raw_boostagram_from_tx({"metadata": {"tlv_records": [{"type": 7629169, "value": "zz"}]}}) == {})
+        check("a suffixed yata_tag is refused",
+              bf.website_keysend_match({"yata_tag": "YATAEp028 | x"}) is None)
+
+        # with the 30078 on relays
+        cache = _offline_cache()
+        ph = "45" * 32
+        cache["kind_30078"][ph] = {
+            "content": "great show",
+            "tags": [["d", ph], ["sender", ""], ["amount", "330000"], ["amount_total", "1000000"],
+                     ["recipient", "yatapermanerd@getalby.com"], ["boost_session", "sess-ks"],
+                     ["item_guid", "guid-028"], ["episode_title", "Ep. 028"]],
+        }
+        cache["kind_30078_by_d"]["sess-ks"] = []
+        info = bf.classify_lb_tx(_tlv_tx(bg, ph, desc=bg["message"]), cache)
+        check("a site keysend leg goes down the website path, not keysend or fountain",
+              info is not None and info["source"] == "website"
+              and info.get("episode_number") == "028"
+              and info.get("boost_session") == "sess-ks"
+              and info.get("message") == "great show")
+
+        # no 30078: the TLV stands in
+        cache = _offline_cache()
+        ph2 = "46" * 32
+        cache["kind_30078"][ph2] = None
+        cache["kind_30078_by_d"]["sess-ks"] = []
+        info = bf.classify_lb_tx(_tlv_tx(bg, ph2), cache)
+        check("…and with no 30078 it is still a website boost, read from the TLV",
+              info is not None and info["source"] == "website"
+              and info.get("boost_session") == "sess-ks"
+              and info.get("message") == bg["message"]
+              and info.get("sender_npub") is None
+              and info["total_sats"] == 1000)
+
+        # an ordinary app keysend is untouched
+        plain = dict(bg)
+        plain.pop("yata_tag")
+        info = bf.classify_lb_tx(_tlv_tx(plain, "47" * 32), _offline_cache())
+        check("a keysend without yata_tag still classifies as keysend",
+              info is not None and info["source"] == "keysend")
+    finally:
+        bf.safe_get = real_get
+
+
 def main():
     for t in (test_feed_verdict, test_host_matching, test_unknown_host_feed,
               test_classify_dispatch, test_no_substring_host_dispatch,
               test_registry, test_wallet_gate, test_unrouted_records,
               test_boost_session, test_podhome_move,
               test_episode_page_link, test_extract_episode_number,
-              test_episode_number_by_guid):
+              test_episode_number_by_guid, test_website_keysend):
         t()
         print()
     if FAILURES:

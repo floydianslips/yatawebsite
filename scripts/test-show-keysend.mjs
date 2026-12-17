@@ -1,0 +1,119 @@
+// The show's own boost leg, as the receiving Alby Hub sees it (2026-12-17).
+//
+//   - formatBoostComment: the LNURL comment is "YATAEpNNN | From: … | message",
+//     tag first, and the bots' regex (feeds.py#website_comment_re, restated
+//     below) still finds the tag in it.
+//   - truncateComment: cuts to commentAllowed in UTF-8 bytes, never inside a
+//     code point (a lone surrogate makes encodeURIComponent throw).
+//   - buildBoostagram: the keysend leg's TLV carries yata_tag, feedID, the feed
+//     url and the episode page as boost_link; the external path's shape is
+//     unchanged when those are not passed.
+//   - payAllLegs.js (source scan): the own-leg keysend is gated on the
+//     allowlist, requires the routing record, and keys the 30078 on the hash
+//     it settled under.
+//
+//   node scripts/test-show-keysend.mjs
+
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { join, dirname } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { formatBoostComment, truncateComment, formatEpisodeComment } from '../login-widget/src/lib/episodeData.js'
+import { buildBoostagram, toTlvHex, toWeblnRecords } from '../login-widget/src/lib/externalBoostagram.js'
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
+let failed = 0
+async function ok(label, fn) {
+  try { await fn(); console.log(`  ok    ${label}`) } catch (e) { failed++; console.log(`  FAIL  ${label}\n        ${e.message}`) }
+}
+
+// feeds.py: rf"^{prefix}(?:Ep(\d{3})|Show)(?:\s*\|.*)?$" with re.DOTALL
+const BOT_RE = /^YATA(?:Ep(\d{3})|Show)(?:\s*\|[\s\S]*)?$/
+
+console.log('formatBoostComment')
+await ok('tag alone when there is nothing else', () => {
+  assert.equal(formatBoostComment({ episodeNumber: 24 }), 'YATAEp024')
+  assert.equal(formatBoostComment({}), 'YATAShow')
+})
+await ok('tag, From, message, one line', () => {
+  assert.equal(
+    formatBoostComment({ episodeNumber: 24, senderName: ' Josh ', message: 'great\n\nshow‮' }),
+    'YATAEp024 | From: Josh | great show',
+  )
+  assert.equal(formatBoostComment({ episodeNumber: null, message: 'hi' }), 'YATAShow | hi')
+})
+await ok('the bots read the episode out of every shape', () => {
+  for (const c of [
+    formatBoostComment({ episodeNumber: 24 }),
+    formatBoostComment({ episodeNumber: 24, senderName: 'A', message: 'b | c' }),
+    truncateComment(formatBoostComment({ episodeNumber: 24, message: 'x'.repeat(400) }), 255),
+    truncateComment(formatBoostComment({ episodeNumber: 24, senderName: 'Josh' }), 11),
+  ]) {
+    const m = BOT_RE.exec(c)
+    assert.ok(m && m[1] === '024', `not matched: ${JSON.stringify(c)}`)
+  }
+  assert.equal(BOT_RE.exec('YATAEp0241'), null)
+})
+
+console.log('\ntruncateComment')
+await ok('byte budget, code-point boundaries, never a lone surrogate', () => {
+  assert.equal(truncateComment('abc', 0), '')
+  assert.equal(truncateComment('abcdef', 3), 'abc')
+  const t = truncateComment('YATAEp024 | 🎉🎉', 18)   // 12 + 4 bytes fit, the second 🎉 does not
+  assert.equal(t, 'YATAEp024 | 🎉')
+  assert.doesNotThrow(() => encodeURIComponent(truncateComment('a🎉'.repeat(100), 255)))
+  assert.ok(new TextEncoder().encode(truncateComment('é'.repeat(300), 255)).length <= 255)
+})
+
+console.log('\nbuildBoostagram')
+await ok('the show leg carries yata_tag, feedID, the feed url and the episode page', () => {
+  const b = buildBoostagram({
+    legMsats: 21000, totalMsats: 21000, message: 'great show', senderName: 'Josh',
+    showTitle: 'YATA - You Are The Algorithm', episodeTitle: '#24 Thing',
+    podcastGuid: 'g', itemGuid: 'ig', feedId: 7778954,
+    url: 'https://serve.podhome.fm/rss/x', boostLink: 'https://youarethealgo.com/ep024',
+    recipientName: 'Permanerd', boostUuid: 'u', yataTag: formatEpisodeComment(24),
+  })
+  assert.equal(b.action, 'boost')
+  assert.equal(b.yata_tag, 'YATAEp024')
+  assert.equal(b.feedID, 7778954)
+  assert.equal(b.url, 'https://serve.podhome.fm/rss/x')
+  assert.equal(b.boost_link, 'https://youarethealgo.com/ep024')
+  assert.equal(b.sender_name, 'Josh')
+  assert.equal(b.message, 'great show')
+  assert.equal(b.episode, '#24 Thing')
+  assert.equal(b.value_msat_total, 21000)
+  const tlv = toTlvHex(b, { customKey: '696969', customValue: '35' })
+  assert.equal(tlv.length, 2)
+  assert.equal(Buffer.from(tlv[1].value, 'hex').toString(), '35')
+  assert.equal(JSON.parse(Buffer.from(tlv[0].value, 'hex').toString()).yata_tag, 'YATAEp024')
+  assert.equal(toWeblnRecords(b, { customKey: '696969', customValue: '35' })['696969'], '35')
+})
+await ok('without the new fields the shape is what the external path always sent', () => {
+  const b = buildBoostagram({ legMsats: 1, totalMsats: 1, url: 'https://e.example/ep' })
+  assert.deepEqual(Object.keys(b).sort(), ['action', 'app_name', 'boost_link', 'ts', 'url', 'value_msat', 'value_msat_total'])
+  assert.equal(b.boost_link, 'https://e.example/ep')
+})
+
+console.log('\npayAllLegs.js (source scan)')
+const src = readFileSync(join(ROOT, 'login-widget/src/lib/payAllLegs.js'), 'utf8')
+await ok('the own-leg keysend is gated on the allowlist and needs the routing record', () => {
+  const fn = src.slice(src.indexOf('export async function prepareOwnKeysend'), src.indexOf('const FALL_BACK_TO_LNURL'))
+  assert.ok(fn.includes('shouldPublishMetadata(address)'))
+  assert.ok(fn.includes('walletCanKeysend()'))
+  assert.ok(fn.includes('!target.customKey || !target.customValue'))
+})
+await ok('a settled keysend under another hash re-keys the 30078 and the leg', () => {
+  const fn = src.slice(src.indexOf('async function payOwnLegViaKeysend'), src.indexOf('async function runLeg'))
+  assert.ok(fn.includes('actual !== metaHash'))
+  assert.ok(fn.includes('paymentHash: actual'))
+  assert.ok(fn.includes('confirmLegSettled('))
+  assert.ok(fn.includes('yataTag: formatEpisodeComment('))
+})
+await ok('invoices are fetched with the rich comment, cut by truncateComment', () => {
+  assert.equal((src.match(/formatBoostComment\(/g) || []).length, 2)
+  assert.ok(!/comment\.slice\(0, allowed\)/.test(src))
+})
+
+if (failed) { console.log(`\n${failed} FAILED`); process.exit(1) }
+console.log('\nall show-keysend checks passed')

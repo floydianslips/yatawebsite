@@ -64,14 +64,15 @@ import {
   signDonationBoostagramWithBurner,
   publishSignedBoostagram,
 } from './boostagram.js'
-import { formatEpisodeComment } from './episodeData.js'
+import { formatEpisodeComment, formatBoostComment, truncateComment } from './episodeData.js'
 import { shouldPublishMetadata, resolveNodeRecipients } from './recipientOverrides.js'
 import { isCleanPaymentDecline } from './utils.js'
-import { walletCanKeysend, noteKeysendUnsupported, nodePubkeyOf } from './keysendLookup.js'
+import { walletCanKeysend, noteKeysendUnsupported, nodePubkeyOf, lookupKeysendTarget } from './keysendLookup.js'
 import { buildBoostagram, toTlvHex, toWeblnRecords, randomPreimageHex } from './externalBoostagram.js'
 import { keysendPaymentHash } from './paymentLookup.js'
 import { confirmLegSettled } from './externalBoost.js'
-import { FEED_GUID } from './boostagram.js'
+import { FEED_GUID, FEED_URL, FEED_ID, SHOW_TITLE } from './boostagram.js'
+import { getStatus as getWalletStatus } from './wallet.js'
 import * as nwcLib from './nwc.js'
 
 /**
@@ -236,7 +237,7 @@ async function payNodeLegViaKeysend({ leg, update, baseResult, wallet, episodeMe
     totalMsats,
     message: (message || '').trim(),
     senderName: wireSenderName || '',
-    showTitle: 'YATA - You Are The Algorithm',
+    showTitle: SHOW_TITLE,
     episodeTitle: episodeMeta?.title || '',
     podcastGuid: FEED_GUID,
     itemGuid: episodeMeta?.guid || '',
@@ -309,6 +310,233 @@ async function payNodeLegViaKeysend({ leg, update, baseResult, wallet, episodeMe
   }
 }
 
+/**
+ * Build (user-signed when attributed, burner otherwise) and publish the kind
+ * 30078 for one leg, keyed on `paymentHash`. The invoice path's step d, shared
+ * with the show's keysend leg so the two cannot drift.
+ *
+ * `allowUserSign: false` skips the donor's signer: used after a keysend has
+ * already settled, where a signer prompt would hold up a leg that is paid.
+ * The burner strips the npub (a burner cannot vouch for it); the bots recover
+ * attribution from the boost receipt's claimed sender (_classify_website).
+ */
+async function publishLegMetadata({ paymentHash, leg, donorNpub, message, pageUrl, extraTags, burnerSk, allowUserSign = true }) {
+  let signed = null
+  if (donorNpub && allowUserSign) {
+    try {
+      signed = await signDonationBoostagramWithUserResilient(
+        buildDonationBoostagramTemplate({
+          paymentHash,
+          donorNpub,
+          recipientLud16: leg.recipient.address,
+          amountMsats: leg.msats,
+          message: message || '',
+          pageUrl,
+          extraTags,
+        })
+      )
+    } catch (e) {
+      console.warn('[lb] inline re-sign failed for', leg.recipient.address, e?.message || e)
+    }
+  }
+  if (!signed) {
+    const template = buildDonationBoostagramTemplate({
+      paymentHash,
+      donorNpub: '',
+      recipientLud16: leg.recipient.address,
+      amountMsats: leg.msats,
+      message: message || '',
+      pageUrl,
+      extraTags,
+    })
+    signed = signDonationBoostagramWithBurner(template, burnerSk)
+  }
+  return publishSignedBoostagram(signed)
+}
+
+/**
+ * The show's OWN lightning address (META_PUBLISH_ALLOWLIST) paid as a keysend,
+ * so the receiving Alby Hub gets a real Podcasting 2.0 boostagram (TLV 7629169:
+ * sender, message, show, episode, amount) instead of a bare LNURL comment.
+ *
+ * Returns the target plus a client-chosen preimage, or null — and null means
+ * the leg pays over LNURL exactly as before. Null when:
+ *   - the address is not ours (every other leg is untouched by this),
+ *   - the wallet cannot keysend (walletCanKeysend: WebLN without `keysend`,
+ *     NWC without `pay_keysend`, or a latched capability refusal),
+ *   - the address publishes no keysend document, or one without the custom
+ *     record that routes the payment to its sub-wallet. ⚠️ THE CUSTOM RECORD
+ *     IS REQUIRED HERE. yatapermanerd@getalby.com answers
+ *     {pubkey 0255fd18…, 696969: "35"}: 35 is the Hub sub-wallet the bots
+ *     ingest (feeds.py LB.ingest_app_ids). Without it the sats would land on
+ *     the Hub with no app, so this leg refuses to keysend rather than guess.
+ *
+ * `paymentHash` is sha256(preimage), known up front only when the wallet is
+ * handed the preimage (NWC pay_keysend takes one; WebLN keysend does not), so
+ * the 30078 can be published and signed BEFORE the payment as on the invoice
+ * path. Never throws.
+ */
+export async function prepareOwnKeysend(address) {
+  try {
+    if (!shouldPublishMetadata(address)) return null
+    if (!(await walletCanKeysend())) return null
+    const target = await lookupKeysendTarget(address)
+    const pubkey = target ? nodePubkeyOf(target.pubkey) : null
+    if (!pubkey || !target.customKey || !target.customValue) return null
+    const preimage = randomPreimageHex()
+    const preimageHonored = getWalletStatus().kind === 'nwc'
+    const paymentHash = preimageHonored ? await keysendPaymentHash(preimage) : null
+    return { pubkey, customKey: target.customKey, customValue: target.customValue, preimage, paymentHash }
+  } catch {
+    return null
+  }
+}
+
+// Returned by payOwnLegViaKeysend when the wallet refused keysend itself
+// (nothing was sent): the leg goes on to the LNURL invoice path in this run.
+const FALL_BACK_TO_LNURL = Symbol('fall back to lnurl')
+
+/**
+ * Pay the show's own leg as a keysend carrying the boostagram. Same status
+ * rules as payNodeLegViaKeysend (the 0b rules: a preimage is PAID; no preimage
+ * and no clean decline is UNCERTAIN unless the wallet itself answers; only the
+ * wallet's explicit "failed" makes it FAILED), plus two things that leg does
+ * not need:
+ *
+ *   - The kind 30078 the bots read (sender npub, message, receipt session) is
+ *     keyed on THIS payment's hash, published before paying when the hash is
+ *     known (NWC), and re-published, burner-signed, after paying if the wallet
+ *     settled under a different hash (a wallet may ignore the preimage it was
+ *     given; WebLN never takes one). The leg's `paymentHash` is the settled
+ *     one, so the receipt and the retry guard name the real payment.
+ *   - A wallet that refuses keysend as a METHOD (nothing sent) does not fail
+ *     the leg: it returns FALL_BACK_TO_LNURL and the leg pays by invoice.
+ *
+ * The boostagram carries `yata_tag` (YATAEpNNN / YATAShow), the marker the
+ * bots route on (boost_formatter.website_tag_from_tx), since a keysend has no
+ * LNURL comment; and `url` is the feed, `boost_link` the episode page.
+ */
+async function payOwnLegViaKeysend({
+  ks, leg, update, baseResult, wallet, episodeMeta, boostSession, legCount,
+  totalMsats, amountTotalMsats, message, wireSenderName, donorNpub, pageUrl,
+  burnerSk, presignedEvent,
+}) {
+  const epNum = episodeMeta?.number != null ? String(episodeMeta.number) : ''
+  const boostagram = buildBoostagram({
+    legMsats: leg.msats,
+    totalMsats: amountTotalMsats ?? totalMsats,
+    message: (message || '').trim(),
+    senderName: wireSenderName || '',
+    showTitle: SHOW_TITLE,
+    episodeTitle: episodeMeta?.title || '',
+    podcastGuid: FEED_GUID,
+    itemGuid: episodeMeta?.guid || '',
+    feedId: FEED_ID,
+    url: FEED_URL,
+    boostLink: epNum ? `https://youarethealgo.com/ep${epNum.padStart(3, '0')}` : 'https://youarethealgo.com',
+    recipientName: leg.recipient.name || '',
+    boostUuid: boostSession || '',
+    yataTag: formatEpisodeComment(episodeMeta?.number),
+  })
+  const routing = { customKey: ks.customKey, customValue: ks.customValue }
+  const extraTags = buildLegExtraTags({
+    episodeMeta, boostSession, legIndex: leg.index, legCount, totalMsats, amountTotalMsats,
+  })
+  const metaArgs = { leg, donorNpub, message, pageUrl, extraTags, burnerSk }
+
+  const isNwc = wallet?.kind === 'nwc'
+  // The hash the 30078 was published under, if any.
+  let metaHash = null
+  const hash = isNwc ? ks.paymentHash : null
+  if (hash) {
+    update({ paymentHash: hash, status: STATUSES.PUBLISHING })
+    try {
+      const { eventId, published } = presignedEvent
+        ? await publishSignedBoostagram(presignedEvent)
+        : await publishLegMetadata({ paymentHash: hash, ...metaArgs })
+      update({ eventId, metadataPublished: !!published })
+      metaHash = hash
+    } catch (e) {
+      // Not fatal: the TLV carries the boost, and the bots read it when no
+      // 30078 is found (boost_formatter._classify_website).
+      console.warn('[lb] keysend leg metadata publish failed', e?.message || e)
+    }
+  }
+
+  // A settled payment, under whatever hash its preimage gives.
+  const settle = async (preimage) => {
+    let actual = null
+    try { actual = await keysendPaymentHash(preimage) } catch {}
+    const rekey = actual && actual !== metaHash
+    update({ status: STATUSES.PAID, ...(actual ? { paymentHash: actual } : {}) })
+    if (rekey) {
+      try {
+        const { eventId, published } = await publishLegMetadata({ paymentHash: actual, ...metaArgs, allowUserSign: false })
+        update({ eventId, metadataPublished: !!published })
+      } catch (e) {
+        console.warn('[lb] keysend leg metadata publish failed', e?.message || e)
+      }
+    }
+    return { ...baseResult }
+  }
+
+  const lookup = typeof wallet?.lookupPayment === 'function' ? wallet.lookupPayment : null
+  const askWallet = () => (hash
+    ? confirmLegSettled({ paymentHash: hash }, { deadlineMs: 8000, intervalMs: 1500, lookup })
+    : Promise.resolve('unknown'))
+  const declined = (msg) => {
+    if (KEYSEND_UNSUPPORTED_RE.test(msg)) {
+      noteKeysendUnsupported()
+      return FALL_BACK_TO_LNURL
+    }
+    update({ status: STATUSES.FAILED, error: friendlyPayError(msg) || 'This keysend was declined by your wallet.' })
+    return { ...baseResult }
+  }
+
+  update({ status: STATUSES.PAYING })
+  try {
+    if (isNwc) {
+      let res = null
+      let payError = null
+      try {
+        res = await nwcLib.getClient().payKeysend({
+          amount: leg.msats,                 // msats
+          pubkey: nodePubkeyOf(ks.pubkey),   // bare pubkey (prepareOwnKeysend checked it)
+          preimage: ks.preimage,
+          tlv_records: toTlvHex(boostagram, routing),
+        })
+      } catch (e) { payError = e }
+      if (res?.preimage) return await settle(res.preimage)
+      if (payError) {
+        const msg = String(payError?.message || payError)
+        if (isCleanPaymentDecline(msg) || KEYSEND_UNSUPPORTED_RE.test(msg)) return declined(msg)
+      }
+      const settled = await askWallet()
+      if (settled === 'settled') return await settle(ks.preimage)
+      if (settled === 'failed') { update({ status: STATUSES.FAILED, error: 'Your wallet reports this payment failed.' }); return { ...baseResult } }
+      update({ status: STATUSES.UNCERTAIN, error: 'Couldn’t confirm this keysend. Check your wallet before retrying — it may have already gone through.' })
+      return { ...baseResult }
+    }
+    if (typeof window === 'undefined' || typeof window.webln?.keysend !== 'function') {
+      noteKeysendUnsupported()
+      return FALL_BACK_TO_LNURL
+    }
+    const res = await window.webln.keysend({
+      destination: nodePubkeyOf(ks.pubkey),
+      amount: Math.max(1, Math.round(leg.msats / 1000)),   // WebLN takes SATS
+      customRecords: toWeblnRecords(boostagram, routing),
+    })
+    if (res?.preimage) return await settle(res.preimage)
+    update({ status: STATUSES.UNCERTAIN, error: 'Couldn’t confirm this keysend — check your wallet before retrying.' })
+    return { ...baseResult }
+  } catch (e) {
+    const msg = String(e?.message || e)
+    if (isCleanPaymentDecline(msg) || KEYSEND_UNSUPPORTED_RE.test(msg)) return declined(msg)
+    update({ status: STATUSES.UNCERTAIN, error: 'Couldn’t confirm this keysend. Check your wallet before retrying — it may have already gone through.' })
+    return { ...baseResult }
+  }
+}
+
 async function runLeg({
   leg,
   comment,
@@ -325,7 +553,7 @@ async function runLeg({
   wireSenderName,
   lnurlCache,
   onStatus,
-  prefetched,   // optional { invoice, signedEvent }
+  prefetched,   // optional { invoice, signedEvent } or { keysend, signedEvent }
 }) {
   const baseResult = {
     index: leg.index,
@@ -406,6 +634,35 @@ async function runLeg({
     baseResult.recipient = fallback
   }
 
+  // ── The show's own address: a keysend with the boostagram in TLV ────────
+  //
+  // So the show's Alby Hub shows the boost the way it shows every other
+  // podcast app's (sender, message, episode), not {"comment":"YATAEp024"}.
+  // prepareOwnKeysend decides (ours, wallet can keysend, address publishes a
+  // routed keysend document); anything else pays by invoice below, unchanged.
+  // A presign that fetched an INVOICE for this leg means the decision was
+  // already LNURL, and its 30078 is keyed on that invoice: keep it.
+  if (!prefetched?.invoice && shouldPublishMetadata(leg.recipient?.address)) {
+    const ks = prefetched?.keysend || await prepareOwnKeysend(leg.recipient.address)
+    if (ks) {
+      const r = await payOwnLegViaKeysend({
+        ks, leg, update, baseResult, wallet, episodeMeta, boostSession, legCount,
+        totalMsats, amountTotalMsats, message, wireSenderName, donorNpub, pageUrl,
+        burnerSk,
+        // A presigned 30078 is keyed on ks.paymentHash, so it serves only
+        // when that hash is the one paid under (NWC).
+        presignedEvent: prefetched?.keysend && wallet?.kind === 'nwc' ? prefetched.signedEvent : null,
+      })
+      if (r !== FALL_BACK_TO_LNURL) return r
+      // The wallet refused keysend itself; nothing was sent. Any presigned
+      // event is keyed on the keysend hash, so the invoice path signs anew.
+      prefetched = null
+      baseResult.paymentHash = null
+      baseResult.eventId = null
+      baseResult.metadataPublished = false
+    }
+  }
+
   try {
     update({ status: STATUSES.RESOLVING })
 
@@ -441,7 +698,7 @@ async function runLeg({
       // pick this boost up via the kind 30078 lookup keyed on payment_hash;
       // it just won't have the YATAEp prefix as a fast filter.
       const allowed = meta.commentAllowed || 0
-      const sendComment = allowed > 0 ? comment.slice(0, allowed) : ''
+      const sendComment = truncateComment(comment, allowed)
 
       update({ status: STATUSES.REQUESTING })
       const { pr, verify } = await fetchLnurlInvoice(meta.callback, leg.msats, sendComment, leg.recipient.address)
@@ -482,46 +739,18 @@ async function runLeg({
       // transient LNURL/invoice hiccup during presign, which skips the
       // leg's presign entry entirely and costs the donor their
       // attribution even though their signer was healthy the whole time.
-      // So try the real signer once more before conceding: it's the same
-      // session presign used, and recovering here is the difference
-      // between a named boost and an unexplained "Anon" in the feed.
+      // So publishLegMetadata tries the real signer once more before
+      // conceding: it's the same session presign used, and recovering here
+      // is the difference between a named boost and an unexplained "Anon".
       //
       // Falling back to the burner still STRIPS the npub from `sender`.
       // A burner key can't cryptographically vouch for a user identity,
       // so claiming one would let any client publish receipts under
       // arbitrary npubs. Anon mode (donorNpub === '') never attempts the
       // user signer at all — going anonymous there is the donor's choice.
-      let signed = null
-      if (donorNpub) {
-        try {
-          signed = await signDonationBoostagramWithUserResilient(
-            buildDonationBoostagramTemplate({
-              paymentHash,
-              donorNpub,
-              recipientLud16: leg.recipient.address,
-              amountMsats: leg.msats,
-              message: message || '',
-              pageUrl,
-              extraTags,
-            })
-          )
-        } catch (e) {
-          console.warn('[lb] inline re-sign failed for', leg.recipient.address, e?.message || e)
-        }
-      }
-      if (!signed) {
-        const template = buildDonationBoostagramTemplate({
-          paymentHash,
-          donorNpub: '',
-          recipientLud16: leg.recipient.address,
-          amountMsats: leg.msats,
-          message: message || '',
-          pageUrl,
-          extraTags,
-        })
-        signed = signDonationBoostagramWithBurner(template, burnerSk)
-      }
-      const { eventId, published } = await publishSignedBoostagram(signed)
+      const { eventId, published } = await publishLegMetadata({
+        paymentHash, leg, donorNpub, message, pageUrl, extraTags, burnerSk,
+      })
       update({ eventId, metadataPublished: !!published })
     }
     // else: deliberately no metadata publish — leg pays without a 30078.
@@ -638,6 +867,7 @@ export async function presignAllowlistedLegs({
   episodeMeta,
   lnurlCache,
   boostSession: reuseSession,   // retry threads the parent session in to reuse it
+  wireSenderName = '',          // the comment's "From:" (and nothing else)
 }) {
   // Reuse the caller's session on a retry so the retried leg's 30078 ties back
   // to the original boost; mint a fresh one for a first-time boost.
@@ -654,7 +884,8 @@ export async function presignAllowlistedLegs({
   }
 
   const legs = distributeMsats(totalMsats, recipients, totalWeight)
-  const comment = formatEpisodeComment(episodeMeta?.number)
+  // Must equal payAllLegs's comment: an invoice fetched here is paid there.
+  const comment = formatBoostComment({ episodeNumber: episodeMeta?.number, senderName: wireSenderName, message })
   // Lazy-init: only allocated on the first user-sign failure that
   // needs a burner-fallback receipt. The happy path (every legacy
   // signer round-trip succeeds) skips the allocation + the zero-out
@@ -669,16 +900,31 @@ export async function presignAllowlistedLegs({
       if (!shouldPublishMetadata(r.address)) continue
 
       try {
-        let meta = lnurlCache?.[r.address] || null
-        if (!meta) meta = await fetchLnurlMeta(r.address)
-        if (typeof meta.minSendable === 'number' && leg.msats < meta.minSendable) continue
-        if (typeof meta.maxSendable === 'number' && leg.msats > meta.maxSendable) continue
-        const allowed = meta.commentAllowed || 0
-        const sendComment = allowed > 0 ? comment.slice(0, allowed) : ''
+        // The show's own leg goes by keysend when it can (prepareOwnKeysend).
+        // Its 30078 is then signed over the keysend's hash, known now only
+        // when the wallet takes our preimage (NWC); a WebLN keysend's 30078
+        // is published after it settles, in runLeg.
+        const ks = await prepareOwnKeysend(r.address)
+        let pr = null
+        let verify = null
+        let paymentHash = null
+        if (ks) {
+          paymentHash = ks.paymentHash
+        } else {
+          let meta = lnurlCache?.[r.address] || null
+          if (!meta) meta = await fetchLnurlMeta(r.address)
+          if (typeof meta.minSendable === 'number' && leg.msats < meta.minSendable) continue
+          if (typeof meta.maxSendable === 'number' && leg.msats > meta.maxSendable) continue
+          const sendComment = truncateComment(comment, meta.commentAllowed || 0)
 
-        const { pr, verify } = await fetchLnurlInvoice(meta.callback, leg.msats, sendComment, r.address)
-        const paymentHash = bolt11PaymentHash(pr)
-        if (!paymentHash) continue
+          ;({ pr, verify } = await fetchLnurlInvoice(meta.callback, leg.msats, sendComment, r.address))
+          paymentHash = bolt11PaymentHash(pr)
+          if (!paymentHash) continue
+        }
+        if (ks && !paymentHash) {
+          byAddress[r.address] = { keysend: ks, signedEvent: null }
+          continue
+        }
 
         const extraTags = buildLegExtraTags({
           episodeMeta, boostSession, legIndex: leg.index, legCount: legs.length, totalMsats, amountTotalMsats,
@@ -724,7 +970,9 @@ export async function presignAllowlistedLegs({
           signedEvent = signDonationBoostagramWithBurner(burnerTemplate, burnerSk)
         }
 
-        byAddress[r.address] = { invoice: pr, signedEvent, verify: verify || null }
+        byAddress[r.address] = ks
+          ? { keysend: ks, signedEvent }
+          : { invoice: pr, signedEvent, verify: verify || null }
       } catch (e) {
         // LNURL or invoice fetch failed for this leg. Skip the presign
         // entry and let payAllLegs's legacy path retry the network
@@ -819,7 +1067,10 @@ export async function payAllLegs({
   const reportTotalMsats = amountTotalMsats ?? totalMsats
   const burnerSk = generateBurnerKeypair().sk
   const legs = distributeMsats(totalMsats, recipients, totalWeight)
-  const comment = formatEpisodeComment(episodeMeta?.number)
+  // "YATAEp024 | From: … | message": the tag first, for the bots; the rest is
+  // what the payee's wallet shows. Same string presign fetched its invoices
+  // with (presignAllowlistedLegs).
+  const comment = formatBoostComment({ episodeNumber: episodeMeta?.number, senderName: wireSenderName, message })
   const presignByAddress = presigned?.byAddress || {}
 
   const results = []

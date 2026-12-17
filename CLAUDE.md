@@ -99,6 +99,34 @@ runner (`payAllLegs.js`) restates the keysend leg rather than importing it:
   asked when it returns null. `leg.recipient.address` stays as published.
   `test-keysend-upgrade.mjs` scans the call sites.
 
+## The show's own leg is a keysend when it can be (lb-v153, 2026-12-17)
+
+Josh's ask: a site boost showed in the show's Alby Hub as only
+`{"app_id":35,"comment":"YATAEp024"}`. Now `payAllLegs.js#prepareOwnKeysend`
+pays the show's own address (`META_PUBLISH_ALLOWLIST`) as a keysend with a
+Podcasting 2.0 boostagram (TLV 7629169) when the wallet can keysend and
+`/.well-known/keysend/yatapermanerd` (via `/api/keysend`) names the node AND
+its `696969` routing record (`"35"`, the ingest sub-wallet; no record, no
+keysend). Every other leg, and every wallet that cannot keysend, pays by
+invoice as before, with the comment now `YATAEp024 | From: <name> | <message>`
+(`formatBoostComment`, cut by `truncateComment` in UTF-8 bytes). Things that
+fail silently if missed:
+
+- **The bots route the keysend by `yata_tag` in the RAW TLV.** Alby Hub's
+  `boostagram` field is a typed struct that drops unknown fields; the raw
+  record is in `metadata.tlv_records` (`raw_boostagram_from_tx`,
+  `website_keysend_match` in `boost_formatter.py`), checked before every other
+  dispatch, then `_classify_website` as for an invoice leg. With no 30078 on
+  the relays the TLV stands in (`_website_event_from_tlv`). Without
+  `metadata` the leg would classify as an ordinary keysend.
+- **The 30078 is keyed on the hash the keysend settled under.** NWC is
+  handed our preimage, so presign signs over sha256 of it; if the wallet
+  settles under another (or it is WebLN, which takes none) the leg's
+  `paymentHash` is replaced and a burner 30078 is published for it.
+- **`website_comment_re` accepts the tag bare or followed by ` |…`**
+  (`feeds.py`); the tag always leads the comment. `scripts/test-show-keysend.mjs`
+  and `bots/shared/test_feed_gate.py` (`test_website_keysend`) hold both.
+
 ## After the Primal worm (security-port, ported from upstream Local Bitcoiners 2026-12-15)
 
 On 2026-12-09 a worm spread through primal.net (PrimalHQ/primal-web-app
