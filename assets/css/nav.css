@@ -85,20 +85,27 @@
   border-color: var(--green);
 }
 .nav-explore-glyph { display: inline-flex; line-height: 1; }
-/* The menu's icons are small linocut prints from the show's world, the
-   homepage's look (yata-print.css): a hut under a cap, a mushroom-cap mic,
-   a tree-ring pie chart, mycelium, a fairy ring, a spore print, a bolt
-   that roots. Each shape is a block (.f) or heavy stroke (.s) in one print
-   colour (.r vermilion, .o ochre, .b print blue, .m moss, .p plum, .n
-   bone), gouged with lines in the panel's own colour (.c / .cf). The
-   colours are restated here because yata-print.css is on the homepage
-   only; they are its dark-mode values, since the panel is dark in both
-   themes. */
-.nav-explore-panel, .nav-explore-glyph {
+/* The site's small icons (the menu, the footer, the quick links, the
+   cards' action bars, Subscribe) are linocut prints from the show's world,
+   drawn once in /assets/js/yata-icons.js (static copies carry data-yi; see
+   scripts/apply-yata-icons.mjs). Each shape is a block (.f) or heavy
+   stroke (.s) in one print colour (.r vermilion, .o ochre, .b print blue,
+   .m moss, .p plum, .n bone), gouged with lines in the ground's own colour
+   (.c / .cf, --ni-cut). The print colours are yata-print.css's, restated
+   because that sheet is the homepage's only: its deep values on a light
+   ground, its bright ones on a dark ground (dark mode, the nav, the
+   footer). nav.css is on every page, so this is too. */
+:root {
+  --ni-red: #c9442a; --ni-ochre: #b97a1c; --ni-blue: #3d5e93;
+  --ni-moss: #5c7d40; --ni-plum: #8d4a6c; --ni-bone: #dccba5;
+  --ni-cut: var(--cream);     /* a card's ground */
+}
+:root[data-theme="dark"], #top-nav, #site-footer {
   --ni-red: #e0654a; --ni-ochre: #d9a24a; --ni-blue: #7b9ccf;
   --ni-moss: #8fb06c; --ni-plum: #c27fa2; --ni-bone: #efe6cf;
-  --ni-cut: #3a3125;          /* the panel: var(--navy) in light mode */
 }
+#site-footer { --ni-cut: var(--navy); }
+.nav-explore-panel { --ni-cut: #3a3125; }  /* the panel: var(--navy) in light mode */
 :root[data-theme="dark"] .nav-explore-panel { --ni-cut: #221b14; } /* dark.css's panel */
 .nav-ico { width: 1.05em; height: 1.05em; display: block; overflow: visible; }
 .nav-ico .r { --ic: var(--ni-red); }
@@ -111,6 +118,15 @@
 .nav-ico .s  { fill: none; stroke: var(--ic); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .nav-ico .c  { fill: none; stroke: var(--ni-cut); stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
 .nav-ico .cf { fill: var(--ni-cut); }
+/* Outside the menu. */
+.yi-wrap { display: inline-flex; vertical-align: -0.22em; margin-right: 0.1em; }
+.yi-wrap .nav-ico { width: 1.15em; height: 1.15em; }
+.note-actions .lb-icon { display: inline-flex; }
+.note-actions .lb-icon .nav-ico { width: 1.15rem; height: 1.15rem; }
+/* Like: an outlined heart that fills when pressed. */
+.nav-ico .heart { stroke-width: 2.2; transition: fill 0.15s; }
+[aria-pressed="true"] .nav-ico .heart { fill: var(--ni-red); }
+.btn-subscribe .nav-ico { width: 1.1em; height: 1.1em; }
 /* The Explore button's compass: a bone ring cut by hand, a red needle. */
 .nav-ico.compass .ring { fill: none; stroke: currentColor; stroke-width: 2.3; }
 .nav-ico.compass .needle { fill: var(--ni-red); }

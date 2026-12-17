@@ -12,6 +12,7 @@ import { ensureLoginWidget } from '/assets/js/widget-loader.js'
 import {
   ready as obReady, hasBoosterPage, boosterUrl, wrapWithDot,
 } from '/assets/js/onlyboosts.js'
+import { yataIcon } from '/assets/js/yata-icons.js'
 
 export const KIND_DATE_EVENT = 31922
 export const KIND_TIME_EVENT = 31923
@@ -476,14 +477,14 @@ function buildEventActions(parsed, actionsLeft = null, bech32 = '', { promote = 
   renoteBtn.className = 'repost-btn'
   renoteBtn.dataset.noteId = parsed.id.toLowerCase()
   renoteBtn.title = 'Repost'
-  renoteBtn.innerHTML = '<span class="lb-icon" aria-hidden="true">🔁</span><span>Repost</span>'
+  renoteBtn.innerHTML = `<span class="lb-icon" aria-hidden="true">${yataIcon('repost')}</span><span>Repost</span>`
   renoteBtn.addEventListener('click', () => runEventAction('repost', parsed, renoteBtn))
   bar.appendChild(renoteBtn)
 
   const zapBtn = document.createElement('button')
   zapBtn.type = 'button'
   zapBtn.title = 'Zap'
-  zapBtn.innerHTML = '<span class="lb-icon" aria-hidden="true">⚡</span><span>Zap</span>'
+  zapBtn.innerHTML = `<span class="lb-icon" aria-hidden="true">${yataIcon('zap')}</span><span>Zap</span>`
   zapBtn.addEventListener('click', () => runEventAction('zap', parsed, zapBtn))
   bar.appendChild(zapBtn)
 

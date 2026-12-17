@@ -318,15 +318,61 @@ a.rt:hover .rt-title { text-decoration: underline; text-underline-offset: 3px; }
 }
 
 /* ── Latest Boosts: the boost wall's cards close the page ──
-   The page's own column (--feed-track, the Latest Episode card's width;
-   Reed, 2026-11-08: "each of the boost cards should be that wide"), newest
-   first, 25 per Load more. The cards and their action bar are the boosts
-   page's own (boosts-thread.css, boost-actions.css). */
+   A sideways carousel (Josh, 2026-12-17) in the page's own column
+   (--feed-track), newest first, 5 per Load more, the Load more (or See
+   all) tile last in the track. The track is renderChildCards' own
+   <ul class="reply-children">; the cards and their action bar are the
+   boosts page's (boosts-thread.css, boost-actions.css). One card and a
+   peek of the next on a phone, two from 640px, three from 900px. Cards
+   keep their own height (a long note must not stretch the row). */
 #home-boosts { padding: 0.5rem 0 2.5rem; }
 .home-boosts-inner { max-width: var(--feed-track, 60rem); margin: 0 auto; padding: 1.5rem 1.25rem 0; }
 .home-boosts-note { margin: 0.5rem 0 1rem; color: var(--muted); font-size: 0.95rem; }
-#home-boosts-list .reply-children { border-left: 0; padding-left: 0; margin-top: 0; }
-.home-boosts-foot { display: flex; justify-content: center; margin-top: 1.25rem; }
+.hb-head-end { display: flex; align-items: center; gap: 0.75rem; }
+.hb-arrows { display: flex; gap: 0.35rem; }
+.hb-arrows[hidden] { display: none; }
+.hb-arrow {
+  width: 2.1rem; height: 2.1rem;
+  display: inline-flex; align-items: center; justify-content: center;
+  font: inherit; font-size: 1.35rem; line-height: 1;
+  border: 1.5px solid var(--border); border-radius: 50%;
+  background: var(--cream); color: var(--text); cursor: pointer;
+  transition: border-color 0.15s, color 0.15s;
+}
+.hb-arrow:hover:not(:disabled) { border-color: var(--green-d); color: var(--green-d); }
+.hb-arrow:disabled { opacity: 0.35; cursor: default; }
+#home-boosts-list > .reply-children {
+  --hb-gap: 1rem;
+  list-style: none;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--hb-gap);
+  margin: -4px -4px 0;
+  padding: 4px 4px 0.75rem;
+  border-left: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+}
+#home-boosts-list > .reply-children > li {
+  flex: 0 0 86%;
+  min-width: 0;
+  scroll-snap-align: start;
+}
+@media (min-width: 640px) {
+  #home-boosts-list > .reply-children > li { flex-basis: calc((100% - 8px - var(--hb-gap)) / 2); }
+}
+@media (min-width: 900px) {
+  #home-boosts-list > .reply-children > li { flex-basis: calc((100% - 8px - 2 * var(--hb-gap)) / 3); }
+}
+#home-boosts-list > .reply-children > li > .note-card { margin-bottom: 0; }
+#home-boosts-list > .reply-children > li.hb-end {
+  flex-basis: auto;
+  align-self: center;
+  padding: 0 1.5rem;
+}
+#home-boosts-list .home-boosts-more { white-space: nowrap; text-decoration: none; display: inline-block; }
 .home-boosts-more {
   font: inherit;
   font-weight: 700;

@@ -194,14 +194,23 @@ fixes, ported to YATA on 2026-12-15. Things that fail silently if missed:
   { overflow-x: clip }` under `@supports` (Safari < 16 keeps a scrolling
   bar), plus `scroll-padding-top: 76px` for anchors. Put `hidden` back on
   html/body anywhere and the bar silently stops sticking.
-- **The Explore menu's icons are inline SVG linocut prints from the show's
-  world** (lb-v140, Josh: "make them more unique"): a hut under a cap, a
-  mushroom-cap mic, a tree-ring pie chart, mycelium, a fairy ring, a spore
-  print, a bolt that roots, a toadstool beetle. Each shape takes a print
-  colour class (`.r .o .b .m .p .n`) and is gouged in the panel colour
-  (`.c`/`.cf`); the colours are in `nav.css`. They live in `partials/nav.html`;
-  run `node scripts/sync-partials.js` after editing them (it also updates
-  the `/ep###` nav in `functions/_middleware.js`).
+- **Every small icon on the site is a linocut print from the show's world,
+  drawn once in `assets/js/yata-icons.js`** (Josh, lb-v140 the menu: "make
+  them more unique"; lb-v142 the rest: "the other small icons on the site
+  match"): the Explore menu, the footer's links, the homepage quick links,
+  Subscribe, and the cards' Reply / Repost / Like / Zap (`boost-actions.js`,
+  `calendar-events.js`, via `yataIcon(name)`). Each shape takes a print
+  colour class (`.r .o .b .m .p .n`) and is gouged in the ground's colour
+  (`.c`/`.cf`, `--ni-cut`); the colours, deep on light grounds and bright on
+  dark ones, are in `nav.css` (on every page). The static copies (an
+  `<svg data-yi="<name>">` in the partials, `index.html`, `episodes.html`
+  and the `/ep###` template) are generated: edit the drawing in
+  `yata-icons.js`, then `node scripts/apply-yata-icons.mjs && node
+  scripts/sync-partials.js`; `scripts/test-yata-icons.mjs` fails on a drift
+  or a returning emoji. Like's heart fills from `aria-pressed`, so nothing
+  swaps the icon's text any more (a `textContent` there would erase the SVG).
+  Note TEXT (the bots' ⚡ 💰 👤 lines) is the booster's and the bots', not an
+  icon: never restyle it.
 
 ## The linocut print look (yata-print, lb-v125, 2026-12-16)
 
@@ -267,7 +276,7 @@ so the rail fetches neither twice (it fetches `/api/sats` itself only when
 no `lb:sats` comes inside 15 s). Latest Boosts keeps its name (Rev: the
 endless boost feed is right as it is). The page ends in Latest Boosts
 (`#home-boosts`, `home-boosts.js`, 2026-11-08):
-the boost wall's cards newest first, 5 per "Load more boosts" (Josh, 2026-12-16, lb-v138; was 25), in the
+the boost wall's cards newest first as a sideways carousel (Josh, 2026-12-17, lb-v142), 5 per "Load 5 more boosts" tile at the track's end (Josh, 2026-12-16, lb-v138; was 25), arrows by the heading, in the
 page's own `--feed-track` column, without the boosts page's sort and
 range and without the New Member badge; `fetchBoostThread` +
 `renderChildCards` + `configureBoostActions` exactly as `boosts.html`, and

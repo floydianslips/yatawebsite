@@ -1,5 +1,6 @@
-// The homepage's tail: the boost wall, newest first, 5 cards at a time
-// behind a Load more button (Reed, 2026-11-08: the boosts page without its
+// The homepage's tail: the boost wall, newest first, as a sideways carousel
+// (Josh, 2026-12-17), 5 cards at a time with a Load more tile at the end of
+// the track (Reed, 2026-11-08: the boosts page without its
 // sort and range, "that way the homepage kind of never ends"). The cards
 // are boosts-thread.js's (the booster's own note when the wall record has
 // one, the show's otherwise), the action bar boost-actions.js's; sort and
@@ -16,6 +17,7 @@ const $loading = document.getElementById('home-boosts-loading')
 const $error = document.getElementById('home-boosts-error')
 const $list = document.getElementById('home-boosts-list')
 const $more = document.getElementById('home-boosts-more')
+const $arrows = document.getElementById('home-boosts-arrows')
 
 const state = { rootEvent: null, childrenOf: new Map(), shown: PAGE }
 
@@ -25,6 +27,9 @@ function paint() {
   if (!state.rootEvent) return
   const all = (state.childrenOf.get(state.rootEvent.id) || []).slice().sort((a, b) => boostTime(b) - boostTime(a))
   $loading.style.display = 'none'
+  // A repaint (more cards, a like, a new boost) rebuilds the track: keep
+  // the reader where they were in it.
+  const scrolledTo = track()?.scrollLeft || 0
   $list.innerHTML = ''
   if (!all.length) {
     $list.appendChild(Object.assign(document.createElement('p'), { className: 'home-boosts-note', textContent: 'No boosts yet. Send one and it shows up here.' }))
@@ -35,12 +40,61 @@ function paint() {
   // cards are cached by boosts-thread.js, so a repaint reuses the DOM.
   const page = all.slice(0, state.shown)
   renderChildCards(state.rootEvent.id, new Map([[state.rootEvent.id, page]]), $list)
-  $more.hidden = page.length >= all.length
+  // The track's last tile: Load more while there is more, else the way to
+  // the whole wall.
+  const t = track()
+  if (t) {
+    const end = document.createElement('li')
+    end.className = 'hb-end'
+    if (page.length < all.length) {
+      $more.hidden = false
+      end.appendChild($more)
+    } else {
+      $more.hidden = true
+      end.appendChild(Object.assign(document.createElement('a'), { className: 'home-boosts-more', href: '/boosts', textContent: 'See all boosts →' }))
+    }
+    t.appendChild(end)
+    t.scrollLeft = scrolledTo
+    if (!t.dataset.hbBound) {
+      t.dataset.hbBound = '1'
+      t.addEventListener('scroll', syncArrows, { passive: true })
+    }
+  }
+  syncArrows()
 }
+
+// The carousel is renderChildCards' own list, laid out sideways by
+// home-rails.css; the cards inside it are the boosts page's.
+function track() { return $list.querySelector(':scope > .reply-children') }
+
+function syncArrows() {
+  const t = track()
+  if (!$arrows) return
+  const overflow = t && t.scrollWidth > t.clientWidth + 4
+  $arrows.hidden = !overflow
+  if (!overflow) return
+  const [prev, next] = $arrows.querySelectorAll('.hb-arrow')
+  prev.disabled = t.scrollLeft <= 4
+  next.disabled = t.scrollLeft + t.clientWidth >= t.scrollWidth - 4
+}
+
+$arrows?.addEventListener('click', (e) => {
+  const btn = e.target.closest('.hb-arrow')
+  const t = track()
+  if (!btn || !t) return
+  // A card's width at a time, so a card is never cut off by the step.
+  const card = t.querySelector(':scope > li')
+  const step = card ? card.getBoundingClientRect().width + 16 : t.clientWidth * 0.9
+  t.scrollBy({ left: Number(btn.dataset.dir) * step, behavior: 'smooth' })
+})
+window.addEventListener('resize', syncArrows, { passive: true })
 
 $more.addEventListener('click', () => {
   state.shown += PAGE
   paint()
+  // Bring the first of the new cards into view.
+  const first = track()?.children[state.shown - PAGE]
+  first?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'start' })
 })
 
 async function load() {

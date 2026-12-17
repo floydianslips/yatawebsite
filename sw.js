@@ -333,7 +333,7 @@
 //   cached HTML.
 // lb-v137 (2026-12-16): /api/sats fills in the npub on known people's name-only
 //   rows (functions/_shared/supporter-aliases.js): Reed's cards merge, Havok gets a picture.
-const VERSION = 'lb-v141';
+const VERSION = 'lb-v142';
 const STATIC_CACHE = `${VERSION}-static`;
 const HTML_CACHE = `${VERSION}-html`;
 const WIDGET_CACHE = `${VERSION}-widgets`;
@@ -395,6 +395,7 @@ const PRECACHE_URLS = [
   '/assets/js/calendar-events.js',
   '/assets/js/onlyboosts.js',
   '/assets/js/boost-actions.js',
+  '/assets/js/yata-icons.js',
   '/assets/js/nav.js',
   '/assets/js/widget-loader.js',
   '/assets/js/sw-register.js',

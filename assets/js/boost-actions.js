@@ -21,6 +21,7 @@ import {
   registerEvent,
 } from '/assets/js/boosts-thread.js'
 import { nip19 } from '/assets/widgets/nostr-tools.js'
+import { yataIcon } from '/assets/js/yata-icons.js'
 import { invoiceAmountProblem } from '/assets/js/bolt11-amount.js'
 
 // ── Module state ─────────────────────────────────────────────────────
@@ -92,8 +93,6 @@ async function hydrateUserLikes() {
     const id = btn.dataset.noteId
     if (id && likedIds.has(id)) {
       btn.setAttribute('aria-pressed', 'true')
-      const icon = btn.querySelector('.lb-icon')
-      if (icon) icon.textContent = '♥'
     }
   })
 }
@@ -138,8 +137,6 @@ function bindUserStateHydration() {
         repostedIds.clear()
         document.querySelectorAll('button.like-btn[aria-pressed="true"]').forEach(btn => {
           btn.setAttribute('aria-pressed', 'false')
-          const icon = btn.querySelector('.lb-icon')
-          if (icon) icon.textContent = '♡'
         })
         document.querySelectorAll('button.repost-btn[aria-pressed="true"]').forEach(btn => {
           btn.setAttribute('aria-pressed', 'false')
@@ -184,7 +181,7 @@ export function buildActionBar(ev, cardEl) {
   const replyBtn = document.createElement('button')
   replyBtn.type = 'button'
   replyBtn.title = 'Reply'
-  replyBtn.innerHTML = '<span class="lb-icon" aria-hidden="true">💬</span><span>Reply</span>'
+  replyBtn.innerHTML = `<span class="lb-icon" aria-hidden="true">${yataIcon('reply')}</span><span>Reply</span>`
   replyBtn.addEventListener('click', () => toggleReplyComposer(ev, cardEl))
   bar.appendChild(replyBtn)
 
@@ -195,7 +192,7 @@ export function buildActionBar(ev, cardEl) {
   repostBtn.title = 'Repost'
   const isReposted = repostedIds.has(ev.id.toLowerCase())
   repostBtn.setAttribute('aria-pressed', isReposted ? 'true' : 'false')
-  repostBtn.innerHTML = '<span class="lb-icon" aria-hidden="true">🔁</span><span>Repost</span>'
+  repostBtn.innerHTML = `<span class="lb-icon" aria-hidden="true">${yataIcon('repost')}</span><span>Repost</span>`
   repostBtn.addEventListener('click', () => handleRepost(ev, repostBtn))
   bar.appendChild(repostBtn)
 
@@ -206,14 +203,15 @@ export function buildActionBar(ev, cardEl) {
   likeBtn.title = 'Like'
   const isLiked = likedIds.has(ev.id.toLowerCase())
   likeBtn.setAttribute('aria-pressed', isLiked ? 'true' : 'false')
-  likeBtn.innerHTML = `<span class="lb-icon" aria-hidden="true">${isLiked ? '♥' : '♡'}</span><span>Like</span>`
+  // The heart fills from aria-pressed (nav.css), so no glyph swap.
+  likeBtn.innerHTML = `<span class="lb-icon" aria-hidden="true">${yataIcon('like')}</span><span>Like</span>`
   likeBtn.addEventListener('click', () => handleLike(ev, likeBtn))
   bar.appendChild(likeBtn)
 
   const zapBtn = document.createElement('button')
   zapBtn.type = 'button'
   zapBtn.title = 'Zap'
-  zapBtn.innerHTML = '<span class="lb-icon" aria-hidden="true">⚡</span><span>Zap</span>'
+  zapBtn.innerHTML = `<span class="lb-icon" aria-hidden="true">${yataIcon('zap')}</span><span>Zap</span>`
   zapBtn.addEventListener('click', () => openZapModal(ev))
   bar.appendChild(zapBtn)
 
@@ -444,8 +442,6 @@ async function handleLike(ev, btn) {
 
   likedIds.add(id)
   btn.setAttribute('aria-pressed', 'true')
-  const icon = btn.querySelector('.lb-icon')
-  if (icon) icon.textContent = '♥'
 
   try {
     // Addressable targets (kind 30000–39999, e.g. long-form 30023) carry an
@@ -460,7 +456,6 @@ async function handleLike(ev, btn) {
   } catch (e) {
     likedIds.delete(id)
     btn.setAttribute('aria-pressed', 'false')
-    if (icon) icon.textContent = '♡'
     showToast('Like failed: ' + (e?.message || 'unknown'), true)
   }
 }
