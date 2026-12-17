@@ -1047,9 +1047,9 @@
 
 <!-- ═══════════════════════ LATEST BOOSTS (the page's tail) ═══════════════════════
      The boost wall's cards, newest first, as a sideways carousel (Josh,
-     2026-12-17): 5 at a time, a "Load 5 more" tile at the track's end
-     (Reed, 2026-11-08: "that way the homepage kind of never ends"), the
-     arrows by the heading. The boosts page without its sort and range.
+     2026-12-17): a continuous drift, 25 cards at a time with the next 25
+     drawn unseen before the end, then looping (Reed, 2026-11-08: "that
+     way the homepage kind of never ends"), the arrows by the heading. The boosts page without its sort and range.
      assets/js/home-boosts.js
      loads it when it nears the viewport; the cards are boosts-thread.js's,
      the action bar boost-actions.js's. No New Member badge here (that is
@@ -1071,7 +1071,6 @@
     <p id="home-boosts-loading" class="home-boosts-note">Loading boosts…</p>
     <p id="home-boosts-error" class="rail-error" style="display:none">Couldn’t load boosts right now. <a href="/boosts">Open the boosts page →</a></p>
     <div id="home-boosts-list"></div>
-    <button type="button" id="home-boosts-more" class="home-boosts-more" hidden>Load 5 more boosts</button>
   </div>
 </section>
 
