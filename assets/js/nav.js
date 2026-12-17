@@ -89,6 +89,16 @@
     }).catch(function (err) { console.error('[lb] bug-report widget load failed', err) })
   })
 
+  // ── ?mushrooms: the boost celebration without a boost (sitewide) ─────
+  // The widget fires the burst itself when its URL carries `mushrooms`
+  // (login-widget/src/index.jsx, mushroomsFromUrl); most pages load the
+  // widget only on demand, so load it here when the flag is present.
+  try {
+    if (/[?&]mushrooms(=|&|$)/.test(window.location.search)) {
+      ensureWidget().catch(function (err) { console.error('[lb] mushrooms: widget load failed', err) })
+    }
+  } catch (e) { /* no URL: nothing to do */ }
+
   // ── Cart icon (sitewide) ─────────────────────────────────────────────
   // The merch cart lives in sessionStorage (key 'lb_merch_cart', written by
   // merch.js). The nav shows a running item-count badge on every page and

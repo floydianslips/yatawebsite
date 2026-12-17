@@ -1,4 +1,5 @@
 import './styles.css'
+import { fireMushroomBurst } from './lib/mushroomBurst.js'
 import { createRoot } from 'react-dom/client'
 import { useState, useEffect } from 'react'
 import { createPortal } from 'react-dom'
@@ -1447,12 +1448,38 @@ const api = {
     return ev.publish()
   },
 
+  /**
+   * The boost celebration on demand (purely visual: no network, no boost
+   * state). `mushrooms()` lets a page or the console fire it; `confetti` is
+   * the name merch.js has always called after an order.
+   */
+  mushrooms(opts) { fireMushroomBurst(opts) },
+  confetti(opts) { fireMushroomBurst(opts) },
+
   /** Convenience: sign + publish in one call. */
   async signAndPublish(template) {
     const signed = await this.signEvent(template)
     await this.publishEvent(signed)
     return signed
   },
+}
+
+// A test switch for the boost celebration without a boost: any page that
+// loads the widget with `?mushrooms` in its URL fires one burst from the
+// screen centre after load, `?mushrooms=3` three bursts a second apart (at
+// most 5). Visual only: nothing is fetched, paid or signed.
+function mushroomsFromUrl() {
+  let n = 0
+  try {
+    const params = new URLSearchParams(window.location.search)
+    if (!params.has('mushrooms')) return
+    n = Math.max(1, Math.min(5, parseInt(params.get('mushrooms'), 10) || 1))
+  } catch { return }
+  const go = () => {
+    for (let i = 0; i < n; i++) setTimeout(() => fireMushroomBurst(), 600 + i * 1000)
+  }
+  if (document.readyState === 'complete') go()
+  else window.addEventListener('load', go, { once: true })
 }
 
 if (typeof window !== 'undefined') {
@@ -1463,6 +1490,7 @@ if (typeof window !== 'undefined') {
     window.LBLogin = api
     document.addEventListener('DOMContentLoaded', () => api.mount())
     if (document.readyState !== 'loading') api.mount()
+    mushroomsFromUrl()
   }
 }
 
