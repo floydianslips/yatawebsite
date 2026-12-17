@@ -333,7 +333,7 @@
 //   cached HTML.
 // lb-v137 (2026-12-16): /api/sats fills in the npub on known people's name-only
 //   rows (functions/_shared/supporter-aliases.js): Reed's cards merge, Havok gets a picture.
-const VERSION = 'lb-v156';
+const VERSION = 'lb-v157';
 const STATIC_CACHE = `${VERSION}-static`;
 const HTML_CACHE = `${VERSION}-html`;
 const WIDGET_CACHE = `${VERSION}-widgets`;
@@ -480,6 +480,7 @@ function isUncacheableMoneyRequest(url) {
     || url.pathname.startsWith('/api/value/')
     || url.pathname === '/api/lnurl'
     || url.pathname === '/api/boostbox'
+    || url.pathname === '/api/rss-payment'
     || url.pathname === '/api/keysend';
 }
 

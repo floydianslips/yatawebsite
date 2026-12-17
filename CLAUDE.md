@@ -125,8 +125,12 @@ fail silently if missed:
   `paymentHash` is replaced and a burner 30078 is published for it.
 - **The show's invoice leg carries a Helipad link after the tag** (lb-v154):
   `YATAEp024 | rss::payment::boost https://tardbox.com/boost/… | From: … | …`
-  (`showLegComment` → `fetchBoostDescriptor` → `/api/boostbox`, which needs
-  the `BOOSTBOX_API_KEY` secret; without it the link is simply left out).
+  (`showLegComment` → `fetchBoostDescriptor`, first the site's own store
+  `/api/rss-payment`, served at `/boostagram/<id>` as an `x-rss-payment`
+  header (lb-v157; KV `BOOST_META`, else `SIGN_RATELIMIT`, prefix `rsspay:`;
+  Helipad must list the site's host in its metadata whitelist), then
+  `/api/boostbox` (tardbox.com, needs `BOOSTBOX_API_KEY`); with neither the
+  link is left out). `scripts/test-rss-payment.mjs` holds the store.
   Helipad finds the link anywhere in the memo and, with its fetch-metadata
   setting on, files the boost under YATA. The link goes whole or not at
   all; From / message are trimmed first.

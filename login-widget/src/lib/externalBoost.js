@@ -255,12 +255,17 @@ const DESCRIPTOR_TIMEOUT_MS = 7_000
 
 // Exported for the show's own invoice leg (payAllLegs.js#showLegComment),
 // which reaches a podcaster's Helipad, the show's, the same way.
-export async function fetchBoostDescriptor(leg, ctx) {
+//
+// `endpoint` picks the store: /api/boostbox (tardbox.com, the default) or the
+// site's own /api/rss-payment. `ctx.omitRemoteGuids` leaves remote_feed_guid /
+// remote_item_guid out: Helipad reads those as a value-time-split REMOTE item,
+// wrong for a boost of the show's own episode.
+export async function fetchBoostDescriptor(leg, ctx, { endpoint = '/api/boostbox' } = {}) {
   if (ctx.donation) return ''
   const ctrl = new AbortController()
   const timer = setTimeout(() => ctrl.abort(), DESCRIPTOR_TIMEOUT_MS)
   try {
-    const res = await fetch('/api/boostbox', {
+    const res = await fetch(endpoint, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       signal: ctrl.signal,
@@ -301,8 +306,8 @@ export async function fetchBoostDescriptor(leg, ctx) {
         // the other end of this is already running.
         feed_guid: ctx.meta?.podcastGuid || '',
         item_guid: ctx.meta?.itemGuid || '',
-        remote_feed_guid: ctx.meta?.podcastGuid || '',
-        remote_item_guid: ctx.meta?.itemGuid || '',
+        remote_feed_guid: ctx.omitRemoteGuids ? '' : (ctx.meta?.podcastGuid || ''),
+        remote_item_guid: ctx.omitRemoteGuids ? '' : (ctx.meta?.itemGuid || ''),
         // Groups the legs of one boost, so a podcaster reading four payments
         // can see they were one press rather than four boosts.
         group: ctx.boostUuid || '',

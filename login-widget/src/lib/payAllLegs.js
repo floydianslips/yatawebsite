@@ -407,23 +407,27 @@ async function showLegComment({ leg, allowed, episodeMeta, message, wireSenderNa
   if (max <= 0) return ''
   const epNum = episodeMeta?.number != null ? String(episodeMeta.number) : ''
   let descriptorUrl = ''
+  const descLeg = { sats: Math.round(leg.msats / 1000), recipient: leg.recipient }
   try {
-    descriptorUrl = await fetchBoostDescriptor(
-      { sats: Math.round(leg.msats / 1000), recipient: leg.recipient },
-      {
-        totalSats: Math.round((totalMsats || leg.msats) / 1000),
-        message: (message || '').trim(),
-        senderName: wireSenderName || '',
-        boostUuid: boostSession || '',
-        meta: {
-          showTitle: SHOW_TITLE,
-          episodeTitle: episodeMeta?.title || '',
-          podcastGuid: FEED_GUID,
-          itemGuid: episodeMeta?.guid || '',
-          url: epNum ? `https://youarethealgo.com/ep${epNum.padStart(3, '0')}` : 'https://youarethealgo.com',
-        },
+    const descCtx = {
+      totalSats: Math.round((totalMsats || leg.msats) / 1000),
+      message: (message || '').trim(),
+      senderName: wireSenderName || '',
+      boostUuid: boostSession || '',
+      meta: {
+        showTitle: SHOW_TITLE,
+        episodeTitle: episodeMeta?.title || '',
+        podcastGuid: FEED_GUID,
+        itemGuid: episodeMeta?.guid || '',
+        url: epNum ? `https://youarethealgo.com/ep${epNum.padStart(3, '0')}` : 'https://youarethealgo.com',
       },
-    )
+      omitRemoteGuids: true,
+    }
+    // The site's own store first (served from youarethealgo.com, which the
+    // show's Helipad allows in its metadata whitelist), then tardbox.com when
+    // a BoostBox key is configured; with neither, the comment has no link.
+    descriptorUrl = await fetchBoostDescriptor(descLeg, descCtx, { endpoint: '/api/rss-payment' })
+      || await fetchBoostDescriptor(descLeg, descCtx, { endpoint: '/api/boostbox' })
   } catch { descriptorUrl = '' }
   return formatBoostComment({
     episodeNumber: episodeMeta?.number, senderName: wireSenderName, message, descriptorUrl, allowed: max,
