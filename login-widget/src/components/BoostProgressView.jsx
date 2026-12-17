@@ -12,8 +12,8 @@
  *     status driven by payAllLegs's per-leg onStatus stream.
  *   - 'done'    — success / partial / failed summary. Each FAILED row gets
  *     its own small Retry button; retrying a leg updates that row in place
- *     (the partial state persists until every leg is paid). Confetti fires
- *     once when all legs are paid.
+ *     (the partial state persists until every leg is paid). The mushroom
+ *     burst fires once when all legs are paid, from this view.
  *
  * Display is derived entirely from `legStates` (the live per-leg array), so
  * an in-place single-leg retry re-computes the summary with no extra wiring.
@@ -24,7 +24,7 @@
  */
 
 import { useEffect, useRef } from 'react'
-import { fireConfetti } from '../lib/confetti.js'
+import { fireMushroomBurst } from '../lib/mushroomBurst.js'
 import { isSafeUrl } from '../lib/utils.js'
 
 // payAllLegs per-leg statuses that mean "this leg is actively working".
@@ -114,18 +114,20 @@ export default function BoostProgressView({
   const failedAll = done && total > 0 && paidCount === 0 && uncertainCount === 0 && failedCount === total
   const partial = done && !allOk && !failedAll && !uncertainPresent
 
-  // Confetti once, when every leg is paid (including reaching all-paid via a
-  // retry). Guarded so re-renders can't re-fire it.
+  // The mushroom burst once, when every leg is paid (including reaching
+  // all-paid via a retry), out of this view. Guarded so re-renders can't
+  // re-fire it.
   const firedRef = useRef(false)
+  const rootRef = useRef(null)
   useEffect(() => {
     if (allOk && !firedRef.current) {
       firedRef.current = true
-      fireConfetti()
+      fireMushroomBurst({ origin: rootRef.current })
     }
   }, [allOk])
 
   return (
-    <div className="flex flex-col gap-4 min-h-[360px]" role="status" aria-live="polite">
+    <div ref={rootRef} className="flex flex-col gap-4 min-h-[360px]" role="status" aria-live="polite">
       {/* Header / summary (shrink-0 so the rows area owns the flex space) */}
       <div className="shrink-0 space-y-2">
         {!done && (

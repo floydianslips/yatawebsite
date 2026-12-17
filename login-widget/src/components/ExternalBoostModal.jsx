@@ -50,7 +50,7 @@ import { signKindOneShareWithUser, publishBoostNote, fetchLnurlMeta } from '../l
 import { boostNotesPaused, BOOST_NOTES_PAUSED_MESSAGE } from '../lib/notePause.js'
 import { signKindOneWithSite } from '../lib/siteSign.js'
 import { setBoostModalProgressVisible } from '../lib/boostModalSignal.js'
-import { fireConfetti } from '../lib/confetti.js'
+import { fireMushroomBurst } from '../lib/mushroomBurst.js'
 import ConfirmLeaveOverlay from './ConfirmLeaveOverlay.jsx'
 import LoginButton from './LoginButton.jsx'
 
@@ -544,7 +544,7 @@ export default function ExternalBoostModal({ user, onClose, onRequestSignIn, onR
   useEffect(() => {
     if (phase !== 'done' || paidCount === 0 || celebratedRef.current) return
     celebratedRef.current = true
-    fireConfetti()
+    fireMushroomBurst()
   }, [phase, paidCount])
 
   useEffect(() => {
