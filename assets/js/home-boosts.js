@@ -1,5 +1,5 @@
 // The homepage's tail: the boost wall, newest first, as a sideways carousel
-// (Josh, 2026-12-17), 5 cards at a time with a Load more tile at the end of
+// that advances on its own (Josh, 2026-12-17), 5 cards at a time with a Load more tile at the end of
 // the track (Reed, 2026-11-08: the boosts page without its
 // sort and range, "that way the homepage kind of never ends"). The cards
 // are boosts-thread.js's (the booster's own note when the wall record has
@@ -88,6 +88,49 @@ $arrows?.addEventListener('click', (e) => {
   t.scrollBy({ left: Number(btn.dataset.dir) * step, behavior: 'smooth' })
 })
 window.addEventListener('resize', syncArrows, { passive: true })
+
+// Auto-advance (Josh, 2026-12-17): one card every AUTO_MS while the row is
+// on screen and nobody is using it. It stops while the pointer is over the
+// section or focus is inside it (a reply being typed), for RESUME_MS after
+// any touch, wheel, key or arrow press, in a hidden tab, and never runs
+// under prefers-reduced-motion. It never scrolls into the Load more / See
+// all tile: at the last card it goes back to the newest.
+const AUTO_MS = 6000
+const RESUME_MS = 12000
+const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)')
+const auto = { hovering: false, focused: false, visible: false, pausedUntil: 0 }
+const holdAuto = () => { auto.pausedUntil = Date.now() + RESUME_MS }
+
+function autoAdvance() {
+  if (reduceMotion?.matches || auto.hovering || auto.focused || !auto.visible) return
+  if (document.hidden || Date.now() < auto.pausedUntil) return
+  const t = track()
+  if (!t || t.scrollWidth <= t.clientWidth + 4) return
+  const cards = [...t.querySelectorAll(':scope > li:not(.hb-end)')]
+  if (!cards.length) return
+  const last = cards[cards.length - 1]
+  // The furthest the row may go with the end tile still out of view.
+  const stop = Math.max(0, t.scrollLeft + last.getBoundingClientRect().right - t.getBoundingClientRect().left - t.clientWidth)
+  const step = cards[0].getBoundingClientRect().width + 16
+  const left = t.scrollLeft >= stop - 4 ? 0 : Math.min(t.scrollLeft + step, stop)
+  t.scrollTo({ left, behavior: 'smooth' })
+}
+
+if ($section && $list) {
+  $section.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') auto.hovering = true })
+  $section.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') auto.hovering = false })
+  $section.addEventListener('focusin', () => { auto.focused = true })
+  $section.addEventListener('focusout', (e) => { if (!$section.contains(e.relatedTarget)) auto.focused = false })
+  for (const type of ['pointerdown', 'touchstart', 'wheel', 'keydown']) {
+    $section.addEventListener(type, holdAuto, { passive: true })
+  }
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver((entries) => {
+      auto.visible = entries.some((en) => en.isIntersecting)
+    }, { threshold: 0.4 }).observe($list)
+  }
+  setInterval(autoAdvance, AUTO_MS)
+}
 
 $more.addEventListener('click', () => {
   state.shown += PAGE

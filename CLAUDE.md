@@ -276,7 +276,7 @@ so the rail fetches neither twice (it fetches `/api/sats` itself only when
 no `lb:sats` comes inside 15 s). Latest Boosts keeps its name (Rev: the
 endless boost feed is right as it is). The page ends in Latest Boosts
 (`#home-boosts`, `home-boosts.js`, 2026-11-08):
-the boost wall's cards newest first as a sideways carousel (Josh, 2026-12-17, lb-v142), 5 per "Load 5 more boosts" tile at the track's end (Josh, 2026-12-16, lb-v138; was 25), arrows by the heading, in the
+the boost wall's cards newest first as a sideways carousel (Josh, 2026-12-17, lb-v142) that advances a card every 6 s (lb-v143: paused on hover, focus and for 12 s after a touch, never under reduced motion, never into the end tile), 5 per "Load 5 more boosts" tile at the track's end (Josh, 2026-12-16, lb-v138; was 25), arrows by the heading, in the
 page's own `--feed-track` column, without the boosts page's sort and
 range and without the New Member badge; `fetchBoostThread` +
 `renderChildCards` + `configureBoostActions` exactly as `boosts.html`, and
