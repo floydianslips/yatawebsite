@@ -70,7 +70,7 @@ import { isCleanPaymentDecline } from './utils.js'
 import { walletCanKeysend, noteKeysendUnsupported, nodePubkeyOf, lookupKeysendTarget } from './keysendLookup.js'
 import { buildBoostagram, toTlvHex, toWeblnRecords, randomPreimageHex } from './externalBoostagram.js'
 import { keysendPaymentHash } from './paymentLookup.js'
-import { confirmLegSettled } from './externalBoost.js'
+import { confirmLegSettled, fetchBoostDescriptor } from './externalBoost.js'
 import { FEED_GUID, FEED_URL, FEED_ID, SHOW_TITLE } from './boostagram.js'
 import { getStatus as getWalletStatus } from './wallet.js'
 import * as nwcLib from './nwc.js'
@@ -392,6 +392,44 @@ export async function prepareOwnKeysend(address) {
   }
 }
 
+/**
+ * The LNURL comment for the show's OWN invoice leg: the tag, then a BoostBox
+ * link Helipad reads the whole boost from, then From / message, fitted to
+ * `allowed` by formatBoostComment (the link whole or not at all). The record
+ * goes through /api/boostbox (fetchBoostDescriptor, as the external path):
+ * show and episode titles, guids (Helipad resolves remote_feed_guid against
+ * Podcast Index), sender, message, leg and total. Never throws: no
+ * descriptor is the comment without the link, which is what shipped before.
+ * The bots still read the tag first (feeds.py#website_comment_re).
+ */
+async function showLegComment({ leg, allowed, episodeMeta, message, wireSenderName, boostSession, totalMsats }) {
+  const max = Number(allowed) || 0
+  if (max <= 0) return ''
+  const epNum = episodeMeta?.number != null ? String(episodeMeta.number) : ''
+  let descriptorUrl = ''
+  try {
+    descriptorUrl = await fetchBoostDescriptor(
+      { sats: Math.round(leg.msats / 1000), recipient: leg.recipient },
+      {
+        totalSats: Math.round((totalMsats || leg.msats) / 1000),
+        message: (message || '').trim(),
+        senderName: wireSenderName || '',
+        boostUuid: boostSession || '',
+        meta: {
+          showTitle: SHOW_TITLE,
+          episodeTitle: episodeMeta?.title || '',
+          podcastGuid: FEED_GUID,
+          itemGuid: episodeMeta?.guid || '',
+          url: epNum ? `https://youarethealgo.com/ep${epNum.padStart(3, '0')}` : 'https://youarethealgo.com',
+        },
+      },
+    )
+  } catch { descriptorUrl = '' }
+  return formatBoostComment({
+    episodeNumber: episodeMeta?.number, senderName: wireSenderName, message, descriptorUrl, allowed: max,
+  })
+}
+
 // Returned by payOwnLegViaKeysend when the wallet refused keysend itself
 // (nothing was sent): the leg goes on to the LNURL invoice path in this run.
 const FALL_BACK_TO_LNURL = Symbol('fall back to lnurl')
@@ -698,7 +736,12 @@ async function runLeg({
       // pick this boost up via the kind 30078 lookup keyed on payment_hash;
       // it just won't have the YATAEp prefix as a fast filter.
       const allowed = meta.commentAllowed || 0
-      const sendComment = truncateComment(comment, allowed)
+      const sendComment = shouldPublishMetadata(leg.recipient.address)
+        ? await showLegComment({
+          leg, allowed, episodeMeta, message, wireSenderName, boostSession,
+          totalMsats: amountTotalMsats ?? totalMsats,
+        })
+        : truncateComment(comment, allowed)
 
       update({ status: STATUSES.REQUESTING })
       const { pr, verify } = await fetchLnurlInvoice(meta.callback, leg.msats, sendComment, leg.recipient.address)
@@ -915,7 +958,11 @@ export async function presignAllowlistedLegs({
           if (!meta) meta = await fetchLnurlMeta(r.address)
           if (typeof meta.minSendable === 'number' && leg.msats < meta.minSendable) continue
           if (typeof meta.maxSendable === 'number' && leg.msats > meta.maxSendable) continue
-          const sendComment = truncateComment(comment, meta.commentAllowed || 0)
+          // Allowlisted legs only reach here: the show's own, with its link.
+          const sendComment = await showLegComment({
+            leg, allowed: meta.commentAllowed || 0, episodeMeta, message, wireSenderName,
+            boostSession, totalMsats: amountTotalMsats ?? totalMsats,
+          })
 
           ;({ pr, verify } = await fetchLnurlInvoice(meta.callback, leg.msats, sendComment, r.address))
           paymentHash = bolt11PaymentHash(pr)

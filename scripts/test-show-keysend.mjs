@@ -65,6 +65,36 @@ await ok('byte budget, code-point boundaries, never a lone surrogate', () => {
   assert.ok(new TextEncoder().encode(truncateComment('é'.repeat(300), 255)).length <= 255)
 })
 
+console.log('\nthe Helipad link on the show\'s invoice leg')
+// Helipad, src/metadata.rs#find_payment_url: anywhere in the memo
+const HELIPAD_RE = /rss::payment::\w+ (https:\/\/\S+)/
+const URL = 'https://tardbox.com/boost/01JABCDEFGHJKMNPQRSTVWXYZ0'
+await ok('tag, then the link, then From and message; bots and Helipad both read it', () => {
+  const c = formatBoostComment({ episodeNumber: 24, senderName: 'Josh', message: 'great show', descriptorUrl: URL, allowed: 255 })
+  assert.equal(c, `YATAEp024 | rss::payment::boost ${URL} | From: Josh | great show`)
+  assert.equal(BOT_RE.exec(c)[1], '024')
+  assert.equal(HELIPAD_RE.exec(c)[1], URL)
+})
+await ok('a long message is trimmed before the link is dropped, and the link is never cut', () => {
+  const c = formatBoostComment({ episodeNumber: 24, senderName: 'Josh', message: 'x'.repeat(500), descriptorUrl: URL, allowed: 255 })
+  assert.ok(new TextEncoder().encode(c).length <= 255)
+  assert.equal(HELIPAD_RE.exec(c)[1], URL)
+  assert.equal(BOT_RE.exec(c)[1], '024')
+  // too small for the link: the link goes whole, the tag stays
+  const s = formatBoostComment({ episodeNumber: 24, senderName: 'Josh', message: 'hi', descriptorUrl: URL, allowed: 40 })
+  assert.equal(HELIPAD_RE.exec(s), null)
+  assert.ok(!s.includes('rss::payment'))
+  assert.equal(BOT_RE.exec(s)[1], '024')
+  // exactly the head: no dangling separator
+  const head = `YATAEp024 | rss::payment::boost ${URL}`
+  assert.equal(formatBoostComment({ episodeNumber: 24, senderName: 'Josh', descriptorUrl: URL, allowed: head.length + 2 }), head)
+})
+await ok('no descriptor, or a non-https one, is the comment without a link', () => {
+  assert.equal(formatBoostComment({ episodeNumber: 24, message: 'hi', descriptorUrl: '', allowed: 255 }), 'YATAEp024 | hi')
+  assert.equal(formatBoostComment({ episodeNumber: 24, message: 'hi', descriptorUrl: 'javascript:x', allowed: 255 }), 'YATAEp024 | hi')
+  assert.equal(formatBoostComment({ episodeNumber: 24, descriptorUrl: URL, allowed: 0 }), '')
+})
+
 console.log('\nbuildBoostagram')
 await ok('the show leg carries yata_tag, feedID, the feed url and the episode page', () => {
   const b = buildBoostagram({
@@ -111,7 +141,11 @@ await ok('a settled keysend under another hash re-keys the 30078 and the leg', (
   assert.ok(fn.includes('yataTag: formatEpisodeComment('))
 })
 await ok('invoices are fetched with the rich comment, cut by truncateComment', () => {
-  assert.equal((src.match(/formatBoostComment\(/g) || []).length, 2)
+  assert.equal((src.match(/formatBoostComment\(/g) || []).length, 3)
+  // the show's own invoice leg gets its comment from showLegComment, in both
+  // the presign and the run paths
+  assert.equal((src.match(/await showLegComment\(/g) || []).length, 2)
+  assert.ok(src.includes('fetchBoostDescriptor('))
   assert.ok(!/comment\.slice\(0, allowed\)/.test(src))
 })
 

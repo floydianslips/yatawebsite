@@ -253,7 +253,9 @@ function legSplitPercent(leg, ctx) {
 
 const DESCRIPTOR_TIMEOUT_MS = 7_000
 
-async function fetchBoostDescriptor(leg, ctx) {
+// Exported for the show's own invoice leg (payAllLegs.js#showLegComment),
+// which reaches a podcaster's Helipad, the show's, the same way.
+export async function fetchBoostDescriptor(leg, ctx) {
   if (ctx.donation) return ''
   const ctrl = new AbortController()
   const timer = setTimeout(() => ctrl.abort(), DESCRIPTOR_TIMEOUT_MS)

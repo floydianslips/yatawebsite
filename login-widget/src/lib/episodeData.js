@@ -51,13 +51,38 @@ function oneLine(s) {
  * the endpoint's `commentAllowed` cuts from the right, so it eats the message,
  * never the tag. Everything after the tag is the payee's to read, not ours.
  */
-export function formatBoostComment({ episodeNumber, senderName, message } = {}) {
-  const parts = [formatEpisodeComment(episodeNumber)]
+//
+// `descriptorUrl` (the show's own leg only, since 2026-12-17) puts a BoostBox
+// link right after the tag, `rss::payment::boost <url>`, which Helipad finds
+// anywhere in an invoice memo and fetches the whole boost from (when its
+// fetch-metadata setting is on), so the show's Helipad files the boost under
+// YATA. With `allowed` the comment is fitted to it here: the tag always; the
+// link whole or not at all (a cut link is a dead fetch); then From / message,
+// trimmed from the right.
+export function formatBoostComment({ episodeNumber, senderName, message, descriptorUrl, allowed } = {}) {
+  const tag = formatEpisodeComment(episodeNumber)
+  const rest = []
   const name = oneLine(senderName)
-  if (name) parts.push(`From: ${name}`)
+  if (name) rest.push(`From: ${name}`)
   const msg = oneLine(message)
-  if (msg) parts.push(msg)
-  return parts.join(' | ')
+  if (msg) rest.push(msg)
+  const url = oneLine(descriptorUrl)
+  const link = /^https:\/\/\S+$/.test(url) ? `rss::payment::boost ${url}` : ''
+
+  if (allowed == null) return [tag, link, ...rest].filter(Boolean).join(' | ')
+  const max = Number(allowed) || 0
+  if (max <= 0) return ''
+  let head = tag
+  if (link && utf8Length(`${tag} | ${link}`) <= max) head = `${tag} | ${link}`
+  if (!rest.length) return truncateComment(head, max)
+  const cut = truncateComment(`${head} | ${rest.join(' | ')}`, max)
+  // Never leave a dangling separator, and never cut into the head.
+  const out = cut.replace(/\s*\|\s*$/, '')
+  return out.length >= head.length ? out : truncateComment(head, max)
+}
+
+function utf8Length(s) {
+  return new TextEncoder().encode(s).length
 }
 
 /**

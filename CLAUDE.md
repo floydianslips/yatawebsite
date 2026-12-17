@@ -123,6 +123,13 @@ fail silently if missed:
   handed our preimage, so presign signs over sha256 of it; if the wallet
   settles under another (or it is WebLN, which takes none) the leg's
   `paymentHash` is replaced and a burner 30078 is published for it.
+- **The show's invoice leg carries a Helipad link after the tag** (lb-v154):
+  `YATAEp024 | rss::payment::boost https://tardbox.com/boost/… | From: … | …`
+  (`showLegComment` → `fetchBoostDescriptor` → `/api/boostbox`, which needs
+  the `BOOSTBOX_API_KEY` secret; without it the link is simply left out).
+  Helipad finds the link anywhere in the memo and, with its fetch-metadata
+  setting on, files the boost under YATA. The link goes whole or not at
+  all; From / message are trimmed first.
 - **`website_comment_re` accepts the tag bare or followed by ` |…`**
   (`feeds.py`); the tag always leads the comment. `scripts/test-show-keysend.mjs`
   and `bots/shared/test_feed_gate.py` (`test_website_keysend`) hold both.

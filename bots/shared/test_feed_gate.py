@@ -595,6 +595,21 @@ def test_website_keysend():
               and info.get("sender_npub") is None
               and info["total_sats"] == 1000)
 
+        # the invoice leg's comment with the Helipad link after the tag
+        cache = _offline_cache()
+        ph3 = "48" * 32
+        cache["kind_30078"][ph3] = {
+            "content": "hi", "tags": [["d", ph3], ["sender", ""], ["amount", "330000"],
+                                      ["boost_session", "sess-inv"], ["item_guid", "guid-028"]]}
+        cache["kind_30078_by_d"]["sess-inv"] = []
+        desc = "YATAEp028 | rss::payment::boost https://tardbox.com/boost/01JX | From: Josh | hi"
+        tx = {"type": "incoming", "state": "settled", "appId": 35, "amount": 330000,
+              "description": desc, "paymentHash": ph3, "settledAt": "2026-12-17T12:00:00Z"}
+        info = bf.classify_lb_tx(tx, cache)
+        check("an invoice comment carrying the Helipad link is still a website boost",
+              info is not None and info["source"] == "website"
+              and info.get("episode_number") == "028")
+
         # an ordinary app keysend is untouched
         plain = dict(bg)
         plain.pop("yata_tag")
