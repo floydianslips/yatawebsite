@@ -477,7 +477,14 @@ function parseValueBlock(valueXml, source) {
     const splitStr = (attrs.match(/\bsplit=["']([^"']*)["']/) || [])[1] || "";
     const splitWeight = parseFloat(splitStr);
     if (!address || !Number.isFinite(splitWeight) || splitWeight <= 0) continue;
-    recipients.push({ name, address, splitWeight, type });
+    const rec = { name, address, splitWeight, type };
+    // The record that routes a keysend to an account on a shared node
+    // (boostr@getalby.com: 696969 = 273). Without it the node gets sats it
+    // cannot credit to anyone. Key and value only together, key numeric.
+    const customKey = ((attrs.match(/\bcustomKey=["']([^"']*)["']/) || [])[1] || "").trim();
+    const customValue = ((attrs.match(/\bcustomValue=["']([^"']*)["']/) || [])[1] || "").trim();
+    if (/^\d+$/.test(customKey) && customValue) { rec.customKey = customKey; rec.customValue = customValue; }
+    recipients.push(rec);
   }
   if (recipients.length === 0) return null;
   const totalWeight = recipients.reduce((acc, r) => acc + r.splitWeight, 0);

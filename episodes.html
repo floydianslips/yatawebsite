@@ -1038,7 +1038,13 @@
       // dropped (which silently renormalized their split onto the other legs).
       if (type !== 'lnaddress' && type !== 'node') continue;
       if (!address || !Number.isFinite(splitWeight) || splitWeight <= 0) continue;
-      recipients.push({ name, address, splitWeight, type });
+      const rec = { name, address, splitWeight, type };
+      // The record routing a keysend to an account on a shared node
+      // (boostr@getalby.com: 696969 = 273); see functions/_middleware.js.
+      const customKey = (r.getAttribute('customKey') || '').trim();
+      const customValue = (r.getAttribute('customValue') || '').trim();
+      if (/^\d+$/.test(customKey) && customValue) { rec.customKey = customKey; rec.customValue = customValue; }
+      recipients.push(rec);
     }
     if (recipients.length === 0) return null;
     const totalWeight = recipients.reduce((acc, r) => acc + r.splitWeight, 0);

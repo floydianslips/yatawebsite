@@ -149,5 +149,17 @@ await ok('invoices are fetched with the rich comment, cut by truncateComment', (
   assert.ok(!/comment\.slice\(0, allowed\)/.test(src))
 })
 
+console.log('\nvalue-block parsers keep the routing record (source scan)')
+await ok('the /ep### middleware, index.html and episodes.html carry customKey/customValue', () => {
+  // boostr@getalby.com is a node leg with 696969 = 273; dropped, the keysend
+  // reaches Alby's node with no account to credit.
+  for (const rel of ['functions/_middleware.js', 'index.html', 'episodes.html']) {
+    const text = readFileSync(join(ROOT, rel), 'utf8')
+    const at = text.indexOf('function parseValueBlock')
+    const body = text.slice(at, text.indexOf('function parseSplits', at))
+    assert.ok(/rec\.customKey = customKey; rec\.customValue = customValue/.test(body), `${rel} drops the routing record`)
+  }
+})
+
 if (failed) { console.log(`\n${failed} FAILED`); process.exit(1) }
 console.log('\nall show-keysend checks passed')
