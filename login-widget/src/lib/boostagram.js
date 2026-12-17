@@ -25,6 +25,7 @@
  *   payments by filtering kind 30078 #d=<payment_hash>.
  */
 
+import { boostNotesPaused } from './notePause.js'
 import { generateSecretKey, finalizeEvent, SimplePool } from 'nostr-tools'
 import { nip19 } from 'nostr-tools'
 import { NDKEvent } from '@nostr-dev-kit/ndk'
@@ -1150,6 +1151,16 @@ export async function publishSignedKindOne(signedEvent) {
     }
   })
   return { published }
+}
+
+/**
+ * A boost's public kind 1 note: publishSignedKindOne unless boost notes are
+ * paused (notePause.js), when nothing is published and `paused` is set.
+ * Every boost note goes through here; event announcements do not.
+ */
+export async function publishBoostNote(signedEvent) {
+  if (await boostNotesPaused()) return { published: false, paused: true }
+  return publishSignedKindOne(signedEvent)
 }
 
 // The donor's own write relays, via NDK. Their followers read here.

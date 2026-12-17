@@ -138,6 +138,20 @@ fail silently if missed:
   (`feeds.py`); the tag always leads the comment. `scripts/test-show-keysend.mjs`
   and `bots/shared/test_feed_gate.py` (`test_website_keysend`) hold both.
 
+## Pausing the site's boost notes (lb-v158, 2026-12-17)
+
+Josh: "can the nostr posting be paused while trying to sort out helipad?"
+The kind 1 boost notes (the booster's own, and the show-key one from
+`/api/sign-boost`) are paused when the Cloudflare variable
+`BOOST_NOTES_PAUSED` is `true`/`1`/`yes`, and ALWAYS on a `*.pages.dev`
+host, so a preview deployment never posts (`functions/_shared/boost-notes-pause.js`,
+`/api/boost-notes`, the widget's `notePause.js`). `/api/sign-boost` refuses
+while paused (a cached older widget cannot post through it). Payments, the
+hidden 30078 records and the boost receipts go on; a paused note reads as
+`share_status: failed` on the receipt, so the bots post their own standalone
+when they run. Every boost note goes through `publishBoostNote`;
+`scripts/test-note-pause.mjs` holds it. Event announcements are not paused.
+
 ## After the Primal worm (security-port, ported from upstream Local Bitcoiners 2026-12-15)
 
 On 2026-12-09 a worm spread through primal.net (PrimalHQ/primal-web-app

@@ -46,7 +46,8 @@ import { isSafeUrl } from '../lib/utils.js'
 import * as wallet from '../lib/wallet.js'
 import { payExternalBoost, distributeSats, STATUS, confirmLegSettled, legIsCheckable } from '../lib/externalBoost.js'
 import { buildExternalNoteTemplate, buildDonationNoteTemplate, sanitizeSenderName, MAX_MESSAGE_CHARS, MAX_SENDER_NAME_CHARS } from '../lib/externalBoostagram.js'
-import { signKindOneShareWithUser, publishSignedKindOne, fetchLnurlMeta } from '../lib/boostagram.js'
+import { signKindOneShareWithUser, publishBoostNote, fetchLnurlMeta } from '../lib/boostagram.js'
+import { boostNotesPaused, BOOST_NOTES_PAUSED_MESSAGE } from '../lib/notePause.js'
 import { signKindOneWithSite } from '../lib/siteSign.js'
 import { setBoostModalProgressVisible } from '../lib/boostModalSignal.js'
 import { fireConfetti } from '../lib/confetti.js'
@@ -651,10 +652,12 @@ export default function ExternalBoostModal({ user, onClose, onRequestSignIn, onR
       // comes from. Both produce a signed event and both publish it from the
       // browser through the same relay set, so a bot-signed boost reaches the
       // same audience a donor-signed one does.
+      if (await boostNotesPaused()) throw new Error(BOOST_NOTES_PAUSED_MESSAGE)
       const signed = noteRoute === 'bot'
         ? await signKindOneWithSite(template)
         : await signKindOneShareWithUser(template)
-      await publishSignedKindOne(signed)
+      const r = await publishBoostNote(signed)
+      if (r?.paused) throw new Error(BOOST_NOTES_PAUSED_MESSAGE)
       if (cancelledRef.current) return
       setShareState('shared')
     } catch (e) {
@@ -680,7 +683,8 @@ export default function ExternalBoostModal({ user, onClose, onRequestSignIn, onR
     setShareState('signing')
     setShareError('')
     try {
-      await publishSignedKindOne(event)
+      const r = await publishBoostNote(event)
+      if (r?.paused) throw new Error(BOOST_NOTES_PAUSED_MESSAGE)
       if (cancelledRef.current) return
       setShareState('shared')
     } catch (e) {

@@ -28,7 +28,8 @@
  */
 
 import { payAllLegs } from './payAllLegs.js'
-import { SITE_URL, publishSignedKindOne, publishBoostReceipt } from './boostagram.js'
+import { SITE_URL, publishBoostNote, publishBoostReceipt } from './boostagram.js'
+import { boostNotesPaused } from './notePause.js'
 import { pushToast } from './toast.js'
 import { withTimeout } from './utils.js'
 
@@ -285,6 +286,16 @@ export function submitBoost({
     // wrong value would cost a duplicate one.
     const sessionId = result?.boostSession || boostSession || ''
     let share
+    // Boost notes paused (a preview host, or BOOST_NOTES_PAUSED): no note is
+    // signed or posted, and the receipt says 'failed', the same as a note
+    // that could not be posted, so the bots know none is coming.
+    let notesPaused = false
+    try { notesPaused = await boostNotesPaused() } catch {}
+    if (notesPaused && (signedKindOne || signNoteAfterSettle)) {
+      signedKindOne = null
+      signNoteAfterSettle = null
+      shareStatus = 'failed'
+    }
     if (!signedKindOne && signNoteAfterSettle && (status === 'paid' || status === 'partial')) {
       // Site-signed route. The note reports what settled, so it is built and
       // signed now rather than at the press. A failure here is a failure to
@@ -304,7 +315,7 @@ export function submitBoost({
       share = { noteId: signedKindOne.id, status: '' }
       if (status === 'paid' || status === 'partial') {
         try {
-          const r = await withTimeout(publishSignedKindOne(signedKindOne), SHARE_PUBLISH_TIMEOUT_MS)
+          const r = await withTimeout(publishBoostNote(signedKindOne), SHARE_PUBLISH_TIMEOUT_MS)
           share.status = r?.published ? 'published' : 'failed'
         } catch (e) {
           // Timed out with no ack yet: leave the status unknown. The publish

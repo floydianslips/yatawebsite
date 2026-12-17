@@ -62,6 +62,7 @@
  * in the template fails loudly here rather than being signed silently.
  */
 import { finalizeEvent, nip19, sanitizeUntrusted } from '../_shared/nostr-sign.js'
+import { boostNotesPaused } from '../_shared/boost-notes-pause.js'
 
 // ⚠️ EVERY FAMILY SIGNS ONLY CONTENT THE UNTRUSTED-TEXT RULE LEAVES UNCHANGED
 // (the Coordinator's review after the Primal worm, 2026-12-09). The text after
@@ -527,6 +528,11 @@ export async function overRateLimit(kv, ip, now = Date.now()) {
 }
 
 export async function onRequestPost({ request, env }) {
+  // The public boost notes are paused (BOOST_NOTES_PAUSED, or any preview
+  // host): sign nothing, so even a cached older widget cannot post one.
+  if (boostNotesPaused(env, new URL(request.url).host)) {
+    return bad('posting boost notes is paused', 503)
+  }
   const sk = secretKeyFrom(env.LB_SIGN_NSEC)
   if (!sk) return bad('site signing identity not configured', 503)
 
