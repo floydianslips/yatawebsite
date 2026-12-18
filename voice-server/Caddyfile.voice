@@ -1,0 +1,41 @@
+# voice.youarethealgo.com: appended to /etc/caddy/Caddyfile on the VPS.
+# Approved clips are served straight from disk; everything else (uploads,
+# the 404 / 410 answers for held and deleted clips, the review pages) goes
+# to yata_voice.py on 127.0.0.1:8787. Replace PASTE_HASH_HERE with the
+# output of `caddy hash-password`.
+voice.youarethealgo.com {
+	request_body {
+		max_size 2MB
+	}
+
+	@approved {
+		path_regexp ^/[0-9a-f]{64}\.mp3$
+		file {
+			root /srv/yata-voice/approved
+		}
+	}
+	handle @approved {
+		root * /srv/yata-voice/approved
+		header Access-Control-Allow-Origin "*"
+		header Cache-Control "public, max-age=300"
+		header X-Content-Type-Options nosniff
+		file_server
+	}
+
+	handle /review* {
+		basicauth {
+			josh PASTE_HASH_HERE
+		}
+		reverse_proxy 127.0.0.1:8787 {
+			header_up X-Voice-Review 1
+			header_up X-Real-IP {remote_host}
+		}
+	}
+
+	handle {
+		reverse_proxy 127.0.0.1:8787 {
+			header_up -X-Voice-Review
+			header_up X-Real-IP {remote_host}
+		}
+	}
+}

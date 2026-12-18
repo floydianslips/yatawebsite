@@ -1,0 +1,13 @@
+[Unit]
+Description=YATA voice boosts: delete unpaid uploads older than a week
+
+[Service]
+Type=oneshot
+User=yata-voice
+Group=yata-voice
+ExecStart=/usr/bin/python3 -I /opt/yata-voice/yata_voice.py purge
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ReadWritePaths=/srv/yata-voice

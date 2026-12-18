@@ -1,0 +1,17 @@
+[Unit]
+Description=YATA voice boosts: upload and review service
+After=network.target
+
+[Service]
+User=yata-voice
+Group=yata-voice
+ExecStart=/usr/bin/python3 -I /opt/yata-voice/yata_voice.py serve
+Restart=on-failure
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ReadWritePaths=/srv/yata-voice
+
+[Install]
+WantedBy=multi-user.target

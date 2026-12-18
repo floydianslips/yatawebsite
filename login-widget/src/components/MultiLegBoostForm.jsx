@@ -44,6 +44,9 @@ import { presignAllowlistedLegs, newBoostSession } from '../lib/payAllLegs.js'
 import { shouldPublishMetadata } from '../lib/recipientOverrides.js'
 import BoostExpectations from './BoostExpectations.jsx'
 import BoostProgressView from './BoostProgressView.jsx'
+import VoiceRecorder from './VoiceRecorder.jsx'
+import { uploadVoiceClip } from '../lib/voiceUpload.js'
+import { composeVoiceMessage, voiceFilename, VOICE_TEXT_MAX } from '../lib/voiceMessage.js'
 
 const MIN_SATS = 100
 const MAX_SATS = 5_000_000
@@ -78,6 +81,9 @@ export default function MultiLegBoostForm({
   // only the show-boost host wires it, to signal "this npub just boosted"
   // so the community-status chip can flip to its pending-member state.
   onSettled,
+  // The voice message (components/VoiceRecorder.jsx). Show and episode boosts
+  // only, as upstream: the Feature boost leaves it off.
+  allowVoice = false,
 }) {
   // Cancellation flag for the presign step. Set true when the form's
   // parent begins to close so a slow signer prompt that resolves after
@@ -109,6 +115,34 @@ export default function MultiLegBoostForm({
   }, [defaultMessage])
   const [anonymous, setAnonymous] = useState(false)
   const [error, setError] = useState('')
+
+  // The recorded clip, { blob, url, seconds, peaks }. This form owns its
+  // object URL, not the recorder, because the done screen still offers "Save a
+  // copy" after the recorder has unmounted; it is revoked when the clip is
+  // replaced or removed and when the modal closes.
+  const [voiceClip, setVoiceClipState] = useState(null)
+  const voiceClipRef = useRef(null)
+  const setVoiceClip = useCallback((next) => {
+    const prev = voiceClipRef.current
+    if (prev?.url && prev.url !== next?.url) URL.revokeObjectURL(prev.url)
+    voiceClipRef.current = next
+    setVoiceClipState(next)
+  }, [])
+  useEffect(() => () => {
+    if (voiceClipRef.current?.url) URL.revokeObjectURL(voiceClipRef.current.url)
+  }, [])
+  const [voiceBusy, setVoiceBusy] = useState(false)
+  // The clip's URL once uploaded, keyed by the blob, so pressing Boost again
+  // after a failure later in the press does not upload it twice.
+  const voiceUploadRef = useRef(null)
+  // The message as the initial run sent it (the clip's link included), which
+  // a single-leg retry must report unchanged.
+  const sentMessageRef = useRef('')
+  const hasClip = !!(allowVoice && voiceClip)
+  // With a clip attached the show note's 1,500 characters must hold the words
+  // AND the link, so words past VOICE_TEXT_MAX are cut at the press
+  // (`composeVoiceMessage`). Say so before it happens.
+  const voiceOverBy = hasClip ? message.trim().length - VOICE_TEXT_MAX : 0
 
   /**
    * ⚠️ ANONYMOUS AND PRIVATE ARE DIFFERENT ANSWERS TO DIFFERENT QUESTIONS
@@ -240,7 +274,7 @@ export default function MultiLegBoostForm({
     setError('')
     payStartedRef.current = true
 
-    const trimmedMessage = message.trim()
+    let trimmedMessage = message.trim()
     const senderNpub = usingProfile ? donorNpub : ''
     const allowlisted = (recipients || [])
       .filter(r => r?.address && shouldPublishMetadata(r.address))
@@ -262,6 +296,30 @@ export default function MultiLegBoostForm({
     let presigned = null
     let signedKindOne = null
     try {
+      // ⚠️ THE CLIP IS UPLOADED BEFORE ANY PAYMENT, because its link rides in
+      // the message, and the message leaves with the payment (the keysend TLV,
+      // the receipt). A failed upload stops the press with nothing paid. The
+      // upload carries no Nostr identity (lib/voiceUpload.js).
+      const clip = allowVoice ? voiceClipRef.current : null
+      if (clip) {
+        let clipUrl = voiceUploadRef.current?.blob === clip.blob ? voiceUploadRef.current.url : ''
+        if (!clipUrl) {
+          setPrepareLabel('Uploading your voice message…')
+          try {
+            const { url } = await uploadVoiceClip(clip.blob)
+            clipUrl = url
+            voiceUploadRef.current = { blob: clip.blob, url }
+          } catch (e) {
+            console.warn('[lb] voice upload failed', e?.message || e)
+            setError(`Your voice message couldn’t be uploaded (${e?.message || 'unknown error'}). Nothing was paid. Press Boost to try again, or remove the clip to boost without it.`)
+            return
+          }
+          if (cancelledRef.current) return
+        }
+        trimmedMessage = composeVoiceMessage(trimmedMessage, clipUrl)
+      }
+      sentMessageRef.current = trimmedMessage
+
       if (senderNpub && allowlisted > 0) {
         setPrepareLabel(allowlisted === 1
           ? 'Approve the boost receipt in your signer…'
@@ -432,7 +490,11 @@ export default function MultiLegBoostForm({
   // modal, an at-rest unlock and a wallet connected in another tab all land
   // the same way.
   useEffect(() => {
-    if (!awaitingWallet || !walletStatus.connected) return
+    // A recording in progress calls the resume off (upstream's review,
+    // 2026-12-06): paying now would send the message without the clip.
+    if (!awaitingWallet) return
+    if (voiceBusy) { setAwaitingWallet(false); return }
+    if (!walletStatus.connected) return
     if (phase !== 'form' || payStartedRef.current) return
     setAwaitingWallet(false)
     const sats = parseInt(amount, 10)
@@ -444,7 +506,7 @@ export default function MultiLegBoostForm({
       includeShare: true,
     })
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [awaitingWallet, walletStatus.connected, phase])
+  }, [awaitingWallet, walletStatus.connected, phase, voiceBusy])
 
   // Retry a SINGLE leg, in place — the modal stays on the done view and only
   // that row re-runs. Handles both 'failed' (confirmed not paid) and
@@ -537,7 +599,7 @@ export default function MultiLegBoostForm({
           totalMsats: legSats * 1000,          // distribute = this leg's share
           amountTotalMsats: parentTotalSats * 1000,  // report = parent total
           boostSession: parentSession || undefined,  // reuse the parent session
-          message: message.trim(),
+          message: sentMessageRef.current || message.trim(),
           donorNpub: senderNpub,
           pageUrl: SITE_URL,
           episodeMeta,
@@ -557,7 +619,7 @@ export default function MultiLegBoostForm({
       totalSats: legSats,                 // pay only this leg's share
       amountTotalSats: parentTotalSats,   // but report the parent boost total
       boostSession: parentSession || undefined,   // under the parent session
-      message: message.trim(),
+      message: sentMessageRef.current || message.trim(),
       donorNpub: senderNpub,
       lnurlCache,
       wallet: wallet.getActiveWallet(),
@@ -591,6 +653,7 @@ export default function MultiLegBoostForm({
         result={result}
         onDone={cancelAndClose}
         onRetryLeg={handleRetryLeg}
+        voiceCopy={voiceClip && voiceUploadRef.current?.blob === voiceClip.blob ? { url: voiceClip.url, filename: voiceFilename(episodeMeta?.number) } : null}
       />
     )
   }
@@ -758,7 +821,22 @@ export default function MultiLegBoostForm({
           className="w-full bg-[var(--modal-field,#fffdf7)] border border-[var(--modal-line,#d4c4a0)] rounded-lg px-3 py-2 text-sm text-[var(--ink,#2d2010)] focus:outline-none focus:border-[var(--brand,#f7931a)] focus:ring-2 focus:ring-[var(--brand-ring,rgba(247,147,26,0.35))] resize-none max-h-40 overflow-y-auto leading-relaxed"
           placeholder={messagePlaceholder}
         />
+        {voiceOverBy > 0 && (
+          <p className="mt-1 text-[10px] text-[var(--danger,#b3261e)] leading-snug" aria-live="polite">
+            {voiceOverBy.toLocaleString('en-US')} characters over: the end of your message will be cut to make room for the voice message’s link.
+          </p>
+        )}
       </div>
+
+      {allowVoice && (
+        <VoiceRecorder
+          clip={voiceClip}
+          onChange={setVoiceClip}
+          filename={voiceFilename(episodeMeta?.number)}
+          disabled={!!prepareLabel}
+          onBusyChange={setVoiceBusy}
+        />
+      )}
 
 
       <BoostExpectations
@@ -792,7 +870,7 @@ export default function MultiLegBoostForm({
 
       <button
         onClick={handleBoost}
-        disabled={!!prepareLabel}
+        disabled={!!prepareLabel || voiceBusy}
         className="w-full inline-flex items-center justify-center gap-2 py-3 rounded-lg bg-[var(--brand-dd,#a85500)] hover:bg-[var(--brand-ddd,#8a4500)] disabled:opacity-40 disabled:cursor-not-allowed text-sm font-medium text-white transition-colors"
       >
         <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">

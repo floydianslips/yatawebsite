@@ -333,7 +333,12 @@
 //   cached HTML.
 // lb-v137 (2026-12-16): /api/sats fills in the npub on known people's name-only
 //   rows (functions/_shared/supporter-aliases.js): Reed's cards merge, Havok gets a picture.
-const VERSION = 'lb-v164';
+// lb-v165 (2026-12-18): voice boosts, ported from upstream LB's lb-v120 and hosted
+//   on the show's own server (voice.youarethealgo.com), held for Josh's approval. The
+//   widget bundle, link-preview.js, note-media.js, voice-player.js, boosts-thread.css
+//   and every page's CSP (blob: in media-src) are cached; the worklet, the worker and
+//   the vendored lamejs under /assets/widgets/ are new.
+const VERSION = 'lb-v165';
 const STATIC_CACHE = `${VERSION}-static`;
 const HTML_CACHE = `${VERSION}-html`;
 const WIDGET_CACHE = `${VERSION}-widgets`;

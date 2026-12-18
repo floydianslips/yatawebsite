@@ -441,6 +441,45 @@ group since lb-v136 (Josh); no Nostr feed (a `/friends` page was tried in lb-v13
 is dropped by `assets/js/partners.js`, and the test fails on that. Links
 carry `rel="sponsored"`; keep the disclosure line.
 
+## Voice boosts, held for review (lb-v165, 2026-12-18)
+
+Josh's ask: upstream LB's voice boosts (their lb-v120, record up to 3:00 in
+the show and episode boost forms), but hosted on the show's VPS instead of
+Primal's Blossom, deletable, and private until he approves each clip. Only
+the voice parts were ported (no @mentions, GIFs or phone login). The
+server is `voice-server/` (its README has the layout and commands). Things
+that fail silently if missed:
+
+- **The link rides in the MESSAGE, last, and the text yields to it**
+  (`composeVoiceMessage` in `login-widget/src/lib/voiceMessage.js`): the
+  show note cuts at 1,500, so the words are cut, never the 100-character
+  link. No bots change was needed, and the byte-identical show-note rule
+  holds. The show's invoice-leg comment (`formatBoostComment`) may cut it;
+  the TLV and the 30078 carry it whole.
+- **The upload happens on the Boost press, before any payment**, with no
+  Nostr auth (`voiceUpload.js`; an anonymous boost must not put an npub on
+  its upload). The answer must be `https://voice.youarethealgo.com/<sha256
+  of our bytes>.mp3` (`voiceClipHash`) or it never reaches a payment. A
+  failed upload stops the press with nothing paid. No Primal fallback: it
+  would skip the approval and cannot delete.
+- **A clip plays only once approved.** The server answers 404 for a held
+  clip and 410 for a deleted one; `voice-player.js` turns those into
+  "Voice message awaiting review" / "Voice message removed" for links on
+  `VOICE_HOST`, and other audio links fall back to a plain link as upstream.
+  The host is restated in `voiceMessage.js`, `voice-player.js` and the
+  server's `PUBLIC_BASE`; change all three together.
+- **Every page's CSP needs `blob:` in media-src** (the review player plays
+  an object URL); `scripts/test-voice-message.mjs` scans all eleven.
+- **Three static files under `/assets/widgets/`** (`voice-capture-worklet.js`,
+  `voice-encoder-worker.js`, vendored `lamejs.js`, LGPL-3.0, unmodified
+  apart from its header), loaded with `?v=1` from `voiceRecorder.js`: bump
+  it when their messages change. iOS: `startVoiceRecording` stays the first
+  call in the click handler.
+- **The server only keeps a 64 kbps mono layer III MP3 of 3:01 or less**
+  (`mp3_info` walks every frame), 10 uploads an hour per IP, 500 MB pending
+  at most; unpaid uploads (no ledger row names them) are purged after 7
+  days. Tests: `python3 -I voice-server/test_yata_voice.py`.
+
 ## Known names on name-only boosts (lb-v137, 2026-12-16)
 
 Josh's ask: Havok's and Reed's keysend boosts (OnlyBoosts, BoostMeBuddy,
