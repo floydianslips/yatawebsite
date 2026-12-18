@@ -479,6 +479,11 @@ that fail silently if missed:
   (`mp3_info` walks every frame), 10 uploads an hour per IP, 500 MB pending
   at most; unpaid uploads (no ledger row names them) are purged after 7
   days. Tests: `python3 -I voice-server/test_yata_voice.py`.
+- **The email alert says only how many clips wait** (Josh, 2026-12-18):
+  `alert_soon` batches uploads into one email (60 s after the first, at
+  most one per 10 min), configured from `/etc/yata-voice/alert.env`; no
+  clip link, message or listener address goes in it, and a failed send
+  never fails an upload.
 
 ## Known names on name-only boosts (lb-v137, 2026-12-16)
 

@@ -35,6 +35,14 @@ Commands:
     yata_voice.py approve <hash>   make a clip public
     yata_voice.py delete <hash>    delete a clip for good (pending or approved)
     yata_voice.py purge            delete unpaid uploads older than PURGE_DAYS
+    yata_voice.py test-alert       send one alert email now (checks the SMTP login)
+
+Email alert: when VOICE_ALERT_TO and VOICE_SMTP_HOST are set (the unit reads
+/etc/yata-voice/alert.env), a new upload sends Josh an email saying how many
+clips wait and linking the review page. No clip, message or address of the
+listener is in it. Uploads close together share one email: at most one per
+VOICE_ALERT_MIN_SECONDS (default 600), sent VOICE_ALERT_DELAY_SECONDS (60)
+after the first. A failed send is logged and never fails the upload.
 """
 
 import hashlib
@@ -42,11 +50,14 @@ import html
 import json
 import os
 import re
+import smtplib
+import ssl
 import sys
 import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from email.message import EmailMessage
 from urllib.parse import urlsplit
 
 # ── Configuration (environment, with the VPS defaults) ─────────────────
@@ -210,7 +221,101 @@ def store_upload(data, claimed_sha=""):
         _write_atomic(pending / f"{sha}.mp3", data, 0o600)
         meta = {"uploaded_at": int(time.time()), "bytes": len(data), "seconds": round(info["seconds"], 2)}
         _write_atomic(pending / f"{sha}.json", json.dumps(meta).encode(), 0o600)
+    alert_soon()
     return 201, {"url": clip_url(sha), "sha256": sha, "status": "pending"}
+
+
+# ── The email alert ──────────────────────────────────────────────────
+def alert_config():
+    env = os.environ
+    to = env.get("VOICE_ALERT_TO", "").strip()
+    host = env.get("VOICE_SMTP_HOST", "").strip()
+    if not to or not host:
+        return None
+    return {
+        "to": to,
+        "from": env.get("VOICE_ALERT_FROM", "").strip() or env.get("VOICE_SMTP_USER", "").strip() or to,
+        "host": host,
+        "port": int(env.get("VOICE_SMTP_PORT", "587")),
+        "user": env.get("VOICE_SMTP_USER", "").strip(),
+        "password": env.get("VOICE_SMTP_PASSWORD", ""),
+        "min_seconds": float(env.get("VOICE_ALERT_MIN_SECONDS", "600")),
+        "delay_seconds": float(env.get("VOICE_ALERT_DELAY_SECONDS", "60")),
+    }
+
+
+def alert_message(cfg, waiting):
+    msg = EmailMessage()
+    noun = "voice boost is" if waiting == 1 else "voice boosts are"
+    msg["Subject"] = f"YATA: {waiting} {noun} waiting for review"
+    msg["From"] = cfg["from"]
+    msg["To"] = cfg["to"]
+    msg.set_content(
+        f"{waiting} {noun} waiting for your review.\n\n"
+        f"Listen and approve or delete: {PUBLIC_BASE}/review\n\n"
+        "Nothing plays on the site until you approve it.\n"
+    )
+    return msg
+
+
+def smtp_send(cfg, msg):
+    ctx = ssl.create_default_context()
+    if cfg["port"] == 465:
+        with smtplib.SMTP_SSL(cfg["host"], 465, context=ctx, timeout=30) as s:
+            if cfg["user"]:
+                s.login(cfg["user"], cfg["password"])
+            s.send_message(msg)
+    else:
+        with smtplib.SMTP(cfg["host"], cfg["port"], timeout=30) as s:
+            s.starttls(context=ctx)
+            if cfg["user"]:
+                s.login(cfg["user"], cfg["password"])
+            s.send_message(msg)
+
+
+# Swapped out by the tests.
+alert_sender = smtp_send
+_alert = {"timer": None, "last_sent": 0.0}
+_alert_lock = threading.Lock()
+
+
+def send_alert_now():
+    cfg = alert_config()
+    if not cfg:
+        return False
+    waiting = len(listing("pending"))
+    if waiting == 0:
+        return False
+    try:
+        alert_sender(cfg, alert_message(cfg, waiting))
+    except Exception as e:      # an alert never fails an upload
+        sys.stderr.write(f"alert: send failed: {type(e).__name__}: {e}\n")
+        return False
+    sys.stderr.write(f"alert: sent ({waiting} waiting)\n")
+    return True
+
+
+def _alert_fire():
+    with _alert_lock:
+        _alert["timer"] = None
+        _alert["last_sent"] = time.time()
+    send_alert_now()
+
+
+def alert_soon(now=None):
+    """Schedule one email for this upload and any that follow it closely."""
+    cfg = alert_config()
+    if not cfg:
+        return
+    now = now or time.time()
+    with _alert_lock:
+        if _alert["timer"] is not None:
+            return
+        wait = max(cfg["delay_seconds"], _alert["last_sent"] + cfg["min_seconds"] - now)
+        t = threading.Timer(wait, _alert_fire)
+        t.daemon = True
+        _alert["timer"] = t
+        t.start()
 
 
 def approve(sha):
@@ -544,6 +649,18 @@ def main(argv):
         ok = approve(args[0]) if cmd == "approve" else delete(args[0])
         print(("done" if ok else f"nothing to {cmd}: the clip is " + str(state_of(args[0]))))
         return 0 if ok else 1
+    if cmd == "test-alert":
+        cfg = alert_config()
+        if not cfg:
+            print("no alert configured: set VOICE_ALERT_TO and VOICE_SMTP_HOST", file=sys.stderr)
+            return 2
+        try:
+            alert_sender(cfg, alert_message(cfg, max(1, len(listing("pending")))))
+        except Exception as e:
+            print(f"send failed: {type(e).__name__}: {e}", file=sys.stderr)
+            return 1
+        print(f"sent to {cfg['to']}")
+        return 0
     if cmd == "purge":
         gone = purge()
         print(f"purged {len(gone)} unpaid upload(s)")

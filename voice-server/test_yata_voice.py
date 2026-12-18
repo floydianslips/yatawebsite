@@ -239,5 +239,66 @@ class Http(Store):
             yv.UPLOADS_PER_HOUR = old
 
 
+class Alert(Store):
+    ENV = {"VOICE_ALERT_TO": "josh@example.test", "VOICE_SMTP_HOST": "smtp.example.test",
+           "VOICE_ALERT_DELAY_SECONDS": "0.2", "VOICE_ALERT_MIN_SECONDS": "600"}
+
+    def setUp(self):
+        super().setUp()
+        self.sent = []
+        self.saved_env = {k: os.environ.get(k) for k in self.ENV}
+        self.saved_sender = yv.alert_sender
+        yv.alert_sender = lambda cfg, msg: self.sent.append(msg)
+        yv._alert.update(timer=None, last_sent=0.0)
+
+    def tearDown(self):
+        yv.alert_sender = self.saved_sender
+        for k, v in self.saved_env.items():
+            if v is None:
+                os.environ.pop(k, None)
+            else:
+                os.environ[k] = v
+        t = yv._alert["timer"]
+        if t:
+            t.cancel()
+        super().tearDown()
+
+    def test_no_alert_without_configuration(self):
+        for k in self.ENV:
+            os.environ.pop(k, None)
+        yv.store_upload(clip(2))
+        time.sleep(0.4)
+        self.assertEqual(self.sent, [])
+        self.assertIsNone(yv._alert["timer"])
+
+    def test_uploads_close_together_share_one_email_with_no_listener_data(self):
+        os.environ.update(self.ENV)
+        yv.store_upload(clip(2))
+        yv.store_upload(clip(3))
+        time.sleep(0.5)
+        self.assertEqual(len(self.sent), 1)
+        msg = self.sent[0]
+        self.assertIn("2 voice boosts are waiting", msg["Subject"])
+        body = msg.get_content()
+        self.assertIn("https://voice.youarethealgo.com/review", body)
+        self.assertNotIn(".mp3", body)
+
+    def test_the_next_alert_waits_for_the_minimum_gap(self):
+        os.environ.update(self.ENV)
+        yv._alert["last_sent"] = time.time()
+        yv.store_upload(clip(2))
+        time.sleep(0.4)
+        self.assertEqual(self.sent, [])
+        self.assertGreater(yv._alert["timer"].interval, 500)
+
+    def test_a_failed_send_never_fails_the_upload(self):
+        os.environ.update(self.ENV)
+        def boom(cfg, msg):
+            raise OSError("smtp down")
+        yv.alert_sender = boom
+        self.assertEqual(yv.store_upload(clip(2))[0], 201)
+        time.sleep(0.4)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)

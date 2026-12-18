@@ -40,6 +40,19 @@ runuser -u yata-voice -- python3 -I /opt/yata-voice/yata_voice.py approve <sha25
 runuser -u yata-voice -- python3 -I /opt/yata-voice/yata_voice.py delete <sha256>
 ```
 
+## Email alert
+
+When `/etc/yata-voice/alert.env` (root, mode 600) sets `VOICE_ALERT_TO` and
+`VOICE_SMTP_HOST`, a new upload emails Josh "N voice boosts waiting for
+review" with the review link; nothing about the clip or the listener is in
+it. Clips arriving close together share one email, at most one every 10
+minutes. Settings: `VOICE_ALERT_TO`, `VOICE_ALERT_FROM` (defaults to the
+SMTP user), `VOICE_SMTP_HOST`, `VOICE_SMTP_PORT` (587 STARTTLS, or 465),
+`VOICE_SMTP_USER`, `VOICE_SMTP_PASSWORD`, `VOICE_ALERT_MIN_SECONDS` (600),
+`VOICE_ALERT_DELAY_SECONDS` (60). Check the login with
+`set -a; . /etc/yata-voice/alert.env; set +a; runuser -u yata-voice -- python3 -I /opt/yata-voice/yata_voice.py test-alert`
+(as root), and restart the service after editing the file.
+
 ## Limits (environment variables on the unit, defaults shown)
 
 `VOICE_MAX_BYTES` 2000000 · `VOICE_MAX_SECONDS` 181 · 64 kbps mono layer III
