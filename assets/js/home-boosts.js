@@ -19,6 +19,7 @@ const $loading = document.getElementById('home-boosts-loading')
 const $error = document.getElementById('home-boosts-error')
 const $list = document.getElementById('home-boosts-list')
 const $arrows = document.getElementById('home-boosts-arrows')
+const $rewind = document.getElementById('home-boosts-rewind')
 
 // shown: how many of the wall are drawn; rot: how many cards the endless
 // loop has moved from the front to the back (kept so a repaint, a like or a
@@ -82,8 +83,9 @@ function syncArrows() {
   const overflow = t && t.scrollWidth > t.clientWidth + 4
   $arrows.hidden = !overflow
   if (!overflow) return
-  const [prev, next] = $arrows.querySelectorAll('.hb-arrow')
+  const [prev, next] = $arrows.querySelectorAll('.hb-arrow[data-dir]')
   prev.disabled = t.scrollLeft <= 4
+  if ($rewind) $rewind.disabled = t.scrollLeft <= 4 && !state.rot
   next.disabled = t.scrollLeft + t.clientWidth >= t.scrollWidth - 4
 }
 
@@ -153,6 +155,29 @@ $arrows?.addEventListener('click', (e) => {
   if (target) glideTo(t, cardLeft(t, target))
 })
 window.addEventListener('resize', syncArrows, { passive: true })
+
+// Back to the start (Josh, 2026-12-17: "a start from the beginning"): the
+// newest boost at the left edge again. Before the loop has turned it glides
+// back; once cards have moved to the back (state.rot), the row is redrawn in
+// wall order and set at the start in one step, since a glide over a
+// reordered row would pass the newest cards on the way. The drift holds for
+// RESUME_MS like any other use of the row, then carries on from there.
+$rewind?.addEventListener('click', () => {
+  const t = track()
+  if (!t) return
+  stopGlide()
+  if (state.rot) {
+    state.rot = 0
+    t.scrollLeft = 0
+    paint()
+    const fresh = track()
+    if (fresh) { fresh.scrollLeft = 0; drift.pos = 0 }
+    syncArrows()
+  } else {
+    drift.pos = 0
+    glideTo(t, 0)
+  }
+})
 
 // The drift (Josh, 2026-12-17: "just scroll continuously, same speed"): a
 // steady SPEED px/s, the pace of the old one card every 3 s (80 since the
