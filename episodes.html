@@ -368,6 +368,38 @@
 
     #episodes-list { margin-top: 2rem; }
 
+    /* ── Episode order: the title on the left, a Newest / Oldest segment on
+       the right (the site's .pcast-range look, in the page's green). A
+       linocut-style pill: hand-cut border, inked active half. Wraps under
+       the title on a phone. ── */
+    .episodes-head {
+      display: flex; align-items: flex-end; justify-content: space-between;
+      flex-wrap: wrap; gap: 0.75rem 1rem;
+    }
+    .episodes-head .section-title { margin-bottom: 0; }
+    .ep-order {
+      display: inline-flex; flex-shrink: 0; margin-left: auto;
+      padding: 3px; gap: 2px;
+      background: var(--cream);
+      border: 1.5px solid var(--navy);
+      border-radius: 999px 980px 999px 970px / 970px 999px 980px 999px;
+    }
+    .ep-order-btn {
+      display: inline-flex; align-items: center; gap: 0.35rem;
+      min-height: 36px; padding: 0.3rem 0.95rem;
+      font-family: 'IM Fell English SC', Georgia, serif;
+      font-size: 0.95rem; font-weight: 700; line-height: 1.1; letter-spacing: 0.02em;
+      color: var(--muted); background: transparent;
+      border: none; border-radius: 999px; cursor: pointer;
+      transition: background 0.12s, color 0.12s;
+    }
+    .ep-order-btn:hover { color: var(--green-d); background: var(--cream-d); }
+    .ep-order-btn:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+    .ep-order-btn[aria-pressed="true"] {
+      color: var(--cream); background: var(--navy);
+    }
+    .ep-order-btn svg { width: 0.85em; height: 0.85em; flex-shrink: 0; }
+
     /* Skeleton placeholder card. Matches .episode-card's outer geometry
        so the swap to real cards doesn't reflow the page. The shimmering
        bars give visible activity while RSS resolves. */
@@ -875,7 +907,13 @@
 <!-- ══════════════════════════════ EPISODES ══════════════════════════════ -->
 <section id="episodes">
   <div class="section-wide">
-    <h2 class="section-title">Episodes</h2>
+    <div class="episodes-head">
+      <h2 class="section-title">Episodes</h2>
+      <div class="ep-order" role="group" aria-label="Episode order">
+        <button type="button" class="ep-order-btn" data-order="newest" aria-pressed="true"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M5 9.2 1 3.6h2.6V.8h2.8v2.8H9z" fill="currentColor"/></svg>Newest</button>
+        <button type="button" class="ep-order-btn" data-order="oldest" aria-pressed="false"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M5 .8 9 6.4H6.4v2.8H3.6V6.4H1z" fill="currentColor"/></svg>Oldest</button>
+      </div>
+    </div>
 
     <div id="episodes-loading">
       <div class="loading-spinner"></div><br />
@@ -1426,8 +1464,48 @@
     actions.appendChild(subscribe);
 
     card.appendChild(actions);
+    // Feed position and air time, for the Newest / Oldest order.
+    card.dataset.feedIndex = String(index);
+    const ts = Date.parse(pubDate);
+    card.dataset.ts = Number.isFinite(ts) ? String(ts) : '';
     $list.appendChild(card);
   }
+
+  /* ── Newest / Oldest order ──
+     Cards render in feed order; this re-appends them by air date (feed
+     position breaks ties and stands in for a missing date). Moving the
+     nodes, not re-rendering, keeps an open player or menu as it is. The
+     choice is remembered on this device. */
+  const ORDER_KEY = 'yata-episode-order';
+  let episodeOrder = 'newest';
+  try { if (localStorage.getItem(ORDER_KEY) === 'oldest') episodeOrder = 'oldest'; } catch {}
+  const orderBtns = Array.from(document.querySelectorAll('.ep-order-btn'));
+
+  function applyOrder() {
+    orderBtns.forEach((b) => b.setAttribute('aria-pressed', b.dataset.order === episodeOrder ? 'true' : 'false'));
+    const cards = Array.from($list.querySelectorAll(':scope > .episode-card'));
+    if (cards.length < 2) return;
+    const key = (c) => {
+      const ts = c.dataset.ts ? Number(c.dataset.ts) : NaN;
+      return { ts, idx: Number(c.dataset.feedIndex) || 0 };
+    };
+    // Newest first: later air time first; feed order (newest-first) on ties.
+    cards.sort((a, b) => {
+      const A = key(a), B = key(b);
+      if (Number.isFinite(A.ts) && Number.isFinite(B.ts) && A.ts !== B.ts) return B.ts - A.ts;
+      return A.idx - B.idx;
+    });
+    if (episodeOrder === 'oldest') cards.reverse();
+    $list.append(...cards);
+  }
+
+  orderBtns.forEach((b) => b.addEventListener('click', () => {
+    if (b.dataset.order === episodeOrder) return;
+    episodeOrder = b.dataset.order === 'oldest' ? 'oldest' : 'newest';
+    try { localStorage.setItem(ORDER_KEY, episodeOrder); } catch {}
+    applyOrder();
+  }));
+  applyOrder();
 
   /* Skeleton placeholder cards — rendered immediately on page load so
      the page never sits empty while RSS resolves. Shape mirrors the
@@ -1484,6 +1562,7 @@
     for (let i = 0; i < items.length; i++) {
       renderCard(items[i], i, items.length);
     }
+    applyOrder();
     return true;
   }
 
