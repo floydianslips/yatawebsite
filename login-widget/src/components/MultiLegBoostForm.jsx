@@ -24,7 +24,7 @@
  *     close doesn't queue a boost the user already aborted.
  */
 
-import { useState, useEffect, useRef, useCallback } from 'react'
+import { useState, useEffect, useRef, useCallback, useMemo } from 'react'
 import { isSafeUrl } from '../lib/utils.js'
 import {
   SITE_URL,
@@ -47,6 +47,8 @@ import BoostProgressView from './BoostProgressView.jsx'
 import VoiceRecorder from './VoiceRecorder.jsx'
 import { uploadVoiceClip } from '../lib/voiceUpload.js'
 import { composeVoiceMessage, voiceFilename, VOICE_TEXT_MAX } from '../lib/voiceMessage.js'
+import MentionAutocomplete from './MentionAutocomplete.jsx'
+import { createMentionMap, insertMention, mentionedPubkeys } from '../../../assets/js/mention-search.js'
 
 const MIN_SATS = 100
 const MAX_SATS = 5_000_000
@@ -65,7 +67,7 @@ export default function MultiLegBoostForm({
   // Who the free-text message is addressed to. The default names the show
   // because the episode flow is this form's usual host; the site-tip wrapper
   // overrides it, where there is no show and the note goes to YATA.
-  messagePlaceholder = 'Leave a note for the show + guests',
+  messagePlaceholder = 'Leave a note for the show + guests. Type @ to mention someone.',
   onCancelled,
   // Phase 2 of the OnlyBoosts port: there is no login gate in front of this
   // form any more, so it needs a way to OFFER a login (the checkout-skin
@@ -138,11 +140,41 @@ export default function MultiLegBoostForm({
   // The message as the initial run sent it (the clip's link included), which
   // a single-leg retry must report unchanged.
   const sentMessageRef = useRef('')
+  /**
+   * @mentions (upstream LB's port of OnlyBoosts' feature, brought to YATA on
+   * Josh's ask of 2026-12-19, lb-v169). The field shows `@Name`; everything
+   * the boost sends carries `nostr:npub1…`, the NIP-27 form Nostr clients and
+   * Helipad render as a mention. `mentionMapRef` holds the labels picked from
+   * the menu and `expandedMessage` is the only form of the message anything
+   * below reads: the TLV, the 30078 receipts, the show note, the booster's
+   * own note and a retry. A note that says `@Name` would mention nobody,
+   * which is why `scripts/test-mentions.mjs` holds those reads by text scan.
+   * The `p` tags a mention earns go on the booster's own note alone; the show
+   * note carries the mention as text (the signer refuses any p but the host's).
+   */
+  const mentionMapRef = useRef(null)
+  if (!mentionMapRef.current) mentionMapRef.current = createMentionMap()
+  const messageRef = useRef(null)
+  const [caret, setCaret] = useState(0)
+  const expandedMessage = useMemo(() => mentionMapRef.current.expand(message), [message])
+  const isMentionPicked = useCallback((label) => mentionMapRef.current.has(label), [])
+  const onMentionPick = useCallback((profile, range) => {
+    const label = mentionMapRef.current.label(profile)
+    const { text, caret: nextCaret } = insertMention(message, range, label)
+    setMessage(text)
+    setCaret(nextCaret)
+    requestAnimationFrame(() => {
+      const ta = messageRef.current
+      if (ta) { ta.focus(); ta.setSelectionRange(nextCaret, nextCaret) }
+    })
+  }, [message])
+
   const hasClip = !!(allowVoice && voiceClip)
   // With a clip attached the show note's 1,500 characters must hold the words
   // AND the voost line, so words past VOICE_TEXT_MAX are cut at the press
-  // (`composeVoiceMessage`). Say so before it happens.
-  const voiceOverBy = hasClip ? message.trim().length - VOICE_TEXT_MAX : 0
+  // (`composeVoiceMessage`). Say so before it happens. Measured on the
+  // expanded text: a mention is 69 characters once sent.
+  const voiceOverBy = hasClip ? expandedMessage.trim().length - VOICE_TEXT_MAX : 0
 
   /**
    * ⚠️ ANONYMOUS AND PRIVATE ARE DIFFERENT ANSWERS TO DIFFERENT QUESTIONS
@@ -274,7 +306,8 @@ export default function MultiLegBoostForm({
     setError('')
     payStartedRef.current = true
 
-    let trimmedMessage = message.trim()
+    // ⚠️ THE EXPANDED MESSAGE, never the field (see `expandedMessage`).
+    let trimmedMessage = expandedMessage.trim()
     const senderNpub = usingProfile ? donorNpub : ''
     const allowlisted = (recipients || [])
       .filter(r => r?.address && shouldPublishMetadata(r.address))
@@ -357,6 +390,9 @@ export default function MultiLegBoostForm({
             episode: episodeMeta,
             pageUrl: SITE_URL,
             boostSession,
+            // Read off the composed text, so only people the note names
+            // are tagged.
+            mentionPubkeys: mentionedPubkeys(trimmedMessage),
           })
           signedKindOne = await signKindOneShareWithUser(template)
         } catch (e) {
@@ -599,7 +635,7 @@ export default function MultiLegBoostForm({
           totalMsats: legSats * 1000,          // distribute = this leg's share
           amountTotalMsats: parentTotalSats * 1000,  // report = parent total
           boostSession: parentSession || undefined,  // reuse the parent session
-          message: sentMessageRef.current || message.trim(),
+          message: sentMessageRef.current || expandedMessage.trim(),
           donorNpub: senderNpub,
           pageUrl: SITE_URL,
           episodeMeta,
@@ -619,7 +655,7 @@ export default function MultiLegBoostForm({
       totalSats: legSats,                 // pay only this leg's share
       amountTotalSats: parentTotalSats,   // but report the parent boost total
       boostSession: parentSession || undefined,   // under the parent session
-      message: sentMessageRef.current || message.trim(),
+      message: sentMessageRef.current || expandedMessage.trim(),
       donorNpub: senderNpub,
       lnurlCache,
       wallet: wallet.getActiveWallet(),
@@ -804,10 +840,15 @@ export default function MultiLegBoostForm({
 
       <div>
         <label className="block text-xs text-[var(--muted,#6b5a3e)] mb-1.5">Message (optional)</label>
+        <div className="relative">
         <textarea
+          ref={messageRef}
           value={message}
+          onClick={(e) => setCaret(e.target.selectionStart)}
+          onKeyUp={(e) => { if (/^Arrow|^Home$|^End$/.test(e.key)) setCaret(e.target.selectionStart) }}
           onChange={(e) => {
             setMessage(e.target.value)
+            setCaret(e.target.selectionStart)
             const el = e.target
             el.style.height = 'auto'
             // Cap auto-grow at MAX_PX so long messages (e.g. naddr-interpolated
@@ -821,6 +862,8 @@ export default function MultiLegBoostForm({
           className="w-full bg-[var(--modal-field,#fffdf7)] border border-[var(--modal-line,#d4c4a0)] rounded-lg px-3 py-2 text-sm text-[var(--ink,#2d2010)] focus:outline-none focus:border-[var(--brand,#f7931a)] focus:ring-2 focus:ring-[var(--brand-ring,rgba(247,147,26,0.35))] resize-none max-h-40 overflow-y-auto leading-relaxed"
           placeholder={messagePlaceholder}
         />
+        <MentionAutocomplete textareaRef={messageRef} value={message} caret={caret} onPick={onMentionPick} isPicked={isMentionPicked} />
+        </div>
         {voiceOverBy > 0 && (
           <p className="mt-1 text-[10px] text-[var(--danger,#b3261e)] leading-snug" aria-live="polite">
             {voiceOverBy.toLocaleString('en-US')} characters over: the end of your message will be cut to make room for the voice message’s link.

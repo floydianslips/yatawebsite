@@ -31,6 +31,7 @@
  * link and the player still handles them.
  */
 import { SHOW_NOTE_MAX_MESSAGE, HOST_NPUB } from './boostagram.js'
+import { sliceOutsideMentions } from '../../../assets/js/mention-search.js'
 
 // The recorder stops itself here and an attached file longer than this (plus
 // the slack below) is refused. The server holds the same limit.
@@ -87,7 +88,8 @@ export function composeVoiceMessage(text, url) {
   const room = Math.max(0, SHOW_NOTE_MAX_MESSAGE - clip.length - 1)
   // Measured in UTF-16 units, as the show note's slice counts, and never
   // left ending in half of a surrogate pair (half an emoji).
-  let kept = body.length > room ? body.slice(0, room) : body
+  // An @mention is kept whole or dropped (`sliceOutsideMentions`).
+  let kept = body.length > room ? sliceOutsideMentions(body, room) : body
   if (/[\uD800-\uDBFF]$/.test(kept)) kept = kept.slice(0, -1)
   kept = kept.trimEnd()
   return kept ? `${kept}\n${clip}` : clip

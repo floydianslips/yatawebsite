@@ -32,6 +32,7 @@ import { NDKEvent } from '@nostr-dev-kit/ndk'
 import { getNDK, signWithTimeout } from './ndk.js'
 import { withTimeout } from './utils.js'
 import { sanitizeUntrusted, sanitizeName, SENDER_NAME_CHARS } from './untrustedText.js'
+import { sliceOutsideMentions } from '../../../assets/js/mention-search.js'
 
 // ─── Recipient constants ────────────────────────────────────────────────────
 // Hardcoded lightning address for the show. No runtime kind-0 lookup —
@@ -982,7 +983,10 @@ export function buildShowSiteNoteTemplate({
   const from = sanitizeShowSender(senderName) || 'A YATA Listener'
   // The message through the untrusted-text rule, then cut (YATA has no
   // mentions or GIF links to keep whole, so it is the plain slice it was).
-  const msg = sanitizeUntrusted(message).slice(0, SHOW_NOTE_MAX_MESSAGE)
+  // The cut keeps an @mention whole or drops it (`sliceOutsideMentions`,
+  // lb-v169): half an npub names nobody. A plain slice for every message of
+  // 1500 characters or fewer.
+  const msg = sliceOutsideMentions(sanitizeUntrusted(message), SHOW_NOTE_MAX_MESSAGE)
   const epNum = episode?.number != null ? String(episode.number) : ''
   const episodeUrl = epNum ? `${SITE_URL}/ep${epNum.padStart(3, '0')}` : pageUrl
   // The 🔗 line is this site's /ep page, as the bot's is (since 2026-11-25,
@@ -1049,6 +1053,7 @@ export function buildEpisodeBoostShareTemplate({
   episode,        // { number, title, guid?, fountainUrl? }
   pageUrl,
   boostSession,   // same uuid as the boost receipt's d tag
+  mentionPubkeys = [],   // hex pubkeys the message @mentions (NIP-27 `p` tags)
 }) {
   const epNum = episode?.number != null ? String(episode.number) : ''
   const rawTitle = (episode?.title || '').trim()
@@ -1112,6 +1117,16 @@ export function buildEpisodeBoostShareTemplate({
   // published on the donor's behalf ever coexists with this one for the same
   // payment, this tag is the exact key the pair collapses on.
   if (boostSession) tags.push(['boost_session', String(boostSession)])
+  // NIP-27: a `p` for every person the message @mentions, so their client
+  // notifies them (Josh, 2026-12-19, lb-v169; upstream LB's rule); last, so
+  // every tag above keeps its place. ⚠️ THIS NOTE ONLY, BECAUSE THE BOOSTER
+  // SIGNS IT. The show note carries the mention as text and no `p` for it:
+  // /api/sign-boost accepts only the host's p, or the show key would notify
+  // whoever a stranger typed. Deduplicated against the show's and the host's.
+  for (const pk of Array.isArray(mentionPubkeys) ? mentionPubkeys : []) {
+    const hex = String(pk || '').toLowerCase()
+    if (/^[0-9a-f]{64}$/.test(hex) && !tags.some((t) => t[0] === 'p' && t[1] === hex)) tags.push(['p', hex])
+  }
 
   return {
     kind: 1,

@@ -345,7 +345,10 @@
 //   widget bundle is cached.
 // lb-v168 (2026-12-19): the voost line mentions Permanerd (nostr:npub…), and every
 //   show boost note p-tags him (Josh). The widget bundle is cached.
-const VERSION = 'lb-v168';
+// lb-v169 (2026-12-19): @mentions in the show and episode boost forms (upstream
+//   LB's port of OnlyBoosts'); the booster's own note p-tags each mention (Josh).
+//   The widget bundle and the new /assets/js/mention-search.js are cached.
+const VERSION = 'lb-v169';
 const STATIC_CACHE = `${VERSION}-static`;
 const HTML_CACHE = `${VERSION}-html`;
 const WIDGET_CACHE = `${VERSION}-widgets`;

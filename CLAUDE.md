@@ -507,6 +507,27 @@ show key would notify whoever a caller named. The hex lives in three places
 `SHOW_HOST_PUBKEY` in `sign-boost.js`); `scripts/test-sign-boost.mjs` fails
 on drift. Podcast Boosts and donation notes are not tagged.
 
+## @mentions in the boost forms (lb-v169, 2026-12-19)
+
+Josh: "The booster should be able to tag others as well." Upstream LB's port
+of OnlyBoosts' @mentions, show and episode forms only (`MultiLegBoostForm`;
+the Podcast Boosts form has none). `assets/js/mention-search.js` and
+`MentionAutocomplete.jsx` are upstream's files, copied whole (the lookup is
+Primal's `user_search` on cache1.primal.net, most followed first). Things
+that fail silently if missed:
+
+- **`expandedMessage` is the message.** The field shows `@Name`; every copy
+  sent (TLV, receipts, show note, the booster's note, a retry) carries
+  `nostr:npub1…`. A read of the raw field would publish a mention of nobody;
+  `scripts/test-mentions.mjs` scans for one.
+- **Only the booster's own note p-tags a mention** (`mentionPubkeys` on
+  `buildEpisodeBoostShareTemplate`, read off the composed text). The show
+  note carries the mention as text; `/api/sign-boost` accepts no p but the
+  host's.
+- **No cut lands inside a mention**: the show note's 1,500 and the voost
+  line's room use `sliceOutsideMentions`. The show-leg invoice comment
+  (`formatBoostComment`) still cuts plainly in bytes.
+
 ## Known names on name-only boosts (lb-v137, 2026-12-16)
 
 Josh's ask: Havok's and Reed's keysend boosts (OnlyBoosts, BoostMeBuddy,

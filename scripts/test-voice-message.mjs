@@ -191,8 +191,9 @@ ok('the upload carries no Nostr identity and checks the answer', () => {
 console.log('wiring')
 ok('a retry reports the message the initial run sent, never a fresh copy of the text box', () => {
   const src = readFileSync(new URL('../login-widget/src/components/MultiLegBoostForm.jsx', import.meta.url), 'utf8')
-  assert.equal((src.match(/message:\s*message\.trim\(\)/g) || []).length, 0)
-  assert.equal((src.match(/message:\s*sentMessageRef\.current \|\| message\.trim\(\)/g) || []).length, 2)
+  assert.equal((src.match(/message:\s*(expandedMessage|message)\.trim\(\)/g) || []).length, 0)
+  // Since lb-v169 the fallback is the mention-expanded text (test-mentions.mjs).
+  assert.equal((src.match(/message:\s*sentMessageRef\.current \|\| expandedMessage\.trim\(\)/g) || []).length, 2)
   // The clip is uploaded before any payment, and its link composed into the message.
   const up = src.indexOf('uploadVoiceClip(clip.blob)')
   assert.ok(up > 0 && up < src.indexOf('submitBoost('), 'the upload comes before the payment')
