@@ -61,7 +61,12 @@ export const VOICE_URL_LENGTH = VOICE_SERVER.length + 1 + 64 + 4
 // How many hex characters of the sha256 the message carries; the server
 // matches the same prefix length (CLIP_CODE_LEN in yata_voice.py).
 export const VOICE_CODE_LENGTH = 12
-export const VOOST_TEXT = '🎤 Voost! Listen to the next YATA episode to hear it.'
+// Permanerd, as a `nostr:` mention clients draw as @Permanerd (Josh,
+// 2026-12-19). Already prefixed, so the bots' nostrify_mentions leaves it as
+// it is and the show note stays byte-identical to their standalone. No p tag:
+// a mention in the text does not notify him.
+export const PERMANERD_NPUB = 'npub1zqdpzty2mshxncqqxy2078qax6mlehsxmpx5095wtxw4tpepkr0s2ce6fj'
+export const VOOST_TEXT = `🎤 Voost! Listen to the next YATA episode to hear nostr:${PERMANERD_NPUB} play it.`
 
 export function voostLine(sha256) {
   return `${VOOST_TEXT} (clip ${String(sha256 || '').slice(0, VOICE_CODE_LENGTH)})`

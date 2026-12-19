@@ -453,7 +453,8 @@ that fail silently if missed:
 - **Since lb-v167 the message carries no link** (Josh, 2026-12-19: "just
   says there is a voice boost (voost) and to listen to the next YATA episode
   to hear it"). Its last line is `voostLine(sha)`: "🎤 Voost! Listen to the
-  next YATA episode to hear it. (clip <first 12 hex>)". The server's
+  next YATA episode to hear nostr:<Permanerd's npub> play it. (clip <first
+  12 hex>)" (the mention since lb-v168, text only, no p tag). The server's
   `ledger_by_hash` expands that code to the stored clip (review page, purge;
   `CLIP_CODE_LEN` = `VOICE_CODE_LENGTH`). Older boosts carry the full link,
   which the rules below still describe.

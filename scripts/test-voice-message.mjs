@@ -56,7 +56,7 @@ ok('any other host, scheme, extension or hash shape is refused', () => {
 console.log('composeVoiceMessage')
 const LINE = voostLine(HASH)
 ok('the voost line names the clip by its first 12 hex, and never carries the link', () => {
-  assert.equal(LINE, `🎤 Voost! Listen to the next YATA episode to hear it. (clip ${HASH.slice(0, 12)})`)
+  assert.equal(LINE, `🎤 Voost! Listen to the next YATA episode to hear nostr:npub1zqdpzty2mshxncqqxy2078qax6mlehsxmpx5095wtxw4tpepkr0s2ce6fj play it. (clip ${HASH.slice(0, 12)})`)
   assert.equal(LINE.length, VOOST_LINE_LENGTH)
   assert.ok(!composeVoiceMessage('hi', CLIP).includes('https://'))
 })

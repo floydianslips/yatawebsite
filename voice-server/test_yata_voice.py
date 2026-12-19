@@ -138,7 +138,7 @@ class Queue(Store):
     def test_the_voost_code_in_a_message_names_its_clip(self):
         paid = yv.store_upload(clip(2))[1]["sha256"]
         unpaid = yv.store_upload(clip(3))[1]["sha256"]
-        self.ledger([f"great show\\n🎤 Voost! Listen to the next YATA episode to hear it. (clip {paid[:12]})"])
+        self.ledger([f"great show\\n🎤 Voost! Listen to the next YATA episode to hear nostr:npub1zqdpzty2mshxncqqxy2078qax6mlehsxmpx5095wtxw4tpepkr0s2ce6fj play it. (clip {paid[:12]})"])
         known = yv.ledger_by_hash()
         self.assertIn(paid, known)
         self.assertNotIn(unpaid, known)
