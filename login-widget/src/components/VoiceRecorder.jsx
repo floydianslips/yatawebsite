@@ -261,7 +261,7 @@ export default function VoiceRecorder({ clip, onChange, filename, disabled = fal
             </a>
           </div>
           <p className="text-[10px] text-[var(--muted,#6b5a3e)] leading-snug">
-            When you boost, this clip is uploaded to the show’s own server. It plays on the site once the show approves it, and the show can delete it. Its link is part of your boost’s message, which is public.
+            When you boost, this clip is uploaded to the show’s own server and stays private. The show may play it on a coming episode, and can delete it. Your boost’s public message says it carried a voice message, with a short clip code.
           </p>
         </div>
       )}

@@ -140,7 +140,7 @@ export default function MultiLegBoostForm({
   const sentMessageRef = useRef('')
   const hasClip = !!(allowVoice && voiceClip)
   // With a clip attached the show note's 1,500 characters must hold the words
-  // AND the link, so words past VOICE_TEXT_MAX are cut at the press
+  // AND the voost line, so words past VOICE_TEXT_MAX are cut at the press
   // (`composeVoiceMessage`). Say so before it happens.
   const voiceOverBy = hasClip ? message.trim().length - VOICE_TEXT_MAX : 0
 

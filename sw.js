@@ -340,7 +340,10 @@
 //   the vendored lamejs under /assets/widgets/ are new.
 // lb-v166 (2026-12-19): on phones the episodes page's Newest / Oldest toggle sits
 //   on the "Episodes" heading's line as a smaller pill. episodes.html is cached.
-const VERSION = 'lb-v166';
+// lb-v167 (2026-12-19): a voice boost's message says "🎤 Voost! Listen to the next
+//   YATA episode to hear it. (clip <12 hex>)" instead of the clip's link (Josh). The
+//   widget bundle is cached.
+const VERSION = 'lb-v167';
 const STATIC_CACHE = `${VERSION}-static`;
 const HTML_CACHE = `${VERSION}-html`;
 const WIDGET_CACHE = `${VERSION}-widgets`;

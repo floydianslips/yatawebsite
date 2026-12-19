@@ -21,6 +21,14 @@
  * message at SHOW_NOTE_MAX_MESSAGE, so a long text with the link after it
  * would lose the link and the clip with it. `composeVoiceMessage` cuts the
  * TEXT instead.
+ *
+ * ⚠️ SINCE lb-v167 THE MESSAGE CARRIES NO LINK (Josh, 2026-12-19: "just says
+ * there is a voice boost (voost) and to listen to the next YATA episode to
+ * hear it"). The last line is `voostLine(sha)`: the invitation plus a
+ * 12-hex "(clip …)" code, the clip's sha256 prefix, which the server's
+ * `ledger_by_hash` matches to the stored clip (review page, purge). Clips are
+ * for the show, not the site. Messages sent before lb-v167 carry the full
+ * link and the player still handles them.
  */
 import { SHOW_NOTE_MAX_MESSAGE } from './boostagram.js'
 
@@ -49,10 +57,25 @@ export function voiceClipUrl(sha256) {
 
 // The server, a slash, 64 hex characters and ".mp3".
 export const VOICE_URL_LENGTH = VOICE_SERVER.length + 1 + 64 + 4
-export const VOICE_TEXT_MAX = SHOW_NOTE_MAX_MESSAGE - VOICE_URL_LENGTH - 1
 
+// How many hex characters of the sha256 the message carries; the server
+// matches the same prefix length (CLIP_CODE_LEN in yata_voice.py).
+export const VOICE_CODE_LENGTH = 12
+export const VOOST_TEXT = '🎤 Voost! Listen to the next YATA episode to hear it.'
+
+export function voostLine(sha256) {
+  return `${VOOST_TEXT} (clip ${String(sha256 || '').slice(0, VOICE_CODE_LENGTH)})`
+}
+
+// In UTF-16 units, as the show note's slice counts (the 🎤 is two).
+export const VOOST_LINE_LENGTH = VOOST_TEXT.length + ' (clip '.length + VOICE_CODE_LENGTH + 1
+export const VOICE_TEXT_MAX = SHOW_NOTE_MAX_MESSAGE - VOOST_LINE_LENGTH - 1
+
+// `url` is the server's answer for the upload; the message gets the voost
+// line for it, never the link itself.
 export function composeVoiceMessage(text, url) {
-  const clip = String(url || '').trim()
+  const sha = voiceClipHash(String(url || '').trim())
+  const clip = sha ? voostLine(sha) : ''
   const body = String(text || '').trim()
   if (!clip) return body
   if (!body) return clip

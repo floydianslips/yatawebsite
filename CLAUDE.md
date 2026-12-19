@@ -450,6 +450,13 @@ the voice parts were ported (no @mentions, GIFs or phone login). The
 server is `voice-server/` (its README has the layout and commands). Things
 that fail silently if missed:
 
+- **Since lb-v167 the message carries no link** (Josh, 2026-12-19: "just
+  says there is a voice boost (voost) and to listen to the next YATA episode
+  to hear it"). Its last line is `voostLine(sha)`: "🎤 Voost! Listen to the
+  next YATA episode to hear it. (clip <first 12 hex>)". The server's
+  `ledger_by_hash` expands that code to the stored clip (review page, purge;
+  `CLIP_CODE_LEN` = `VOICE_CODE_LENGTH`). Older boosts carry the full link,
+  which the rules below still describe.
 - **The link rides in the MESSAGE, last, and the text yields to it**
   (`composeVoiceMessage` in `login-widget/src/lib/voiceMessage.js`): the
   show note cuts at 1,500, so the words are cut, never the 100-character

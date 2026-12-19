@@ -375,6 +375,9 @@ def listing(state):
 
 
 # ── The ledger: which boost carried a clip ───────────────────────────
+CLIP_CODE_LEN = 12
+
+
 def ledger_by_hash():
     """{sha256: [row, ...]} for every ledger row whose message names a clip
     on this server. An unreadable ledger is an empty one (the review page
@@ -385,9 +388,18 @@ def ledger_by_hash():
         return None
     host = re.escape(urlsplit(PUBLIC_BASE).netloc)
     link = re.compile(rf"https://{host}/([0-9a-f]{{64}})\.mp3")
+    # Since lb-v167 the message says "(clip <first 12 hex>)" instead of the
+    # link (voostLine in the widget's voiceMessage.js); the code is expanded
+    # to the stored clip it starts.
+    code = re.compile(rf"\(clip ([0-9a-f]{{{CLIP_CODE_LEN}}})\)")
+    stored = [m["sha256"] for m in listing("pending") + listing("approved")]
     out = {}
     for r in rows:
-        for sha in set(link.findall(str(r.get("message") or ""))):
+        msg = str(r.get("message") or "")
+        shas = set(link.findall(msg))
+        for c in set(code.findall(msg)):
+            shas.update(s for s in stored if s.startswith(c))
+        for sha in shas:
             out.setdefault(sha, []).append(r)
     return out
 

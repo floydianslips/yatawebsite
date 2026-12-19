@@ -6,8 +6,9 @@
 //
 //   node scripts/test-voice-message.mjs
 //
-// The clip's link rides in the boost message, last, and the text yields to
-// it; the show note (site-signed, validated by /api/sign-boost) and the
+// Since lb-v167 the message carries a voost line with a 12-hex clip code
+// instead of the link (Josh: listen on the next episode). It goes last and
+// the text yields to it; the show note (site-signed, validated by /api/sign-boost) and the
 // donor's own note must both carry it whole. A retry must report the message
 // the initial run sent, link included. Every page's CSP must allow blob:
 // media, or the recorder's review player is refused without a word.
@@ -17,6 +18,7 @@ import { readFileSync } from 'node:fs'
 import {
   composeVoiceMessage, voiceClipHash, voiceFilename, formatClock, bucketPeaks,
   VOICE_TEXT_MAX, VOICE_URL_LENGTH, VOICE_MAX_SECONDS, VOICE_SERVER, voiceClipUrl,
+  voostLine, VOOST_LINE_LENGTH,
 } from '../login-widget/src/lib/voiceMessage.js'
 import { buildShowSiteNoteTemplate, buildEpisodeBoostShareTemplate, SHOW_NOTE_MAX_MESSAGE } from '../login-widget/src/lib/boostagram.js'
 import { validateShowBoostTemplate } from '../functions/api/sign-boost.js'
@@ -52,60 +54,67 @@ ok('any other host, scheme, extension or hash shape is refused', () => {
 })
 
 console.log('composeVoiceMessage')
-ok('text, then the link on its own line', () => {
-  assert.equal(composeVoiceMessage('  Great episode!  ', CLIP), `Great episode!\n${CLIP}`)
+const LINE = voostLine(HASH)
+ok('the voost line names the clip by its first 12 hex, and never carries the link', () => {
+  assert.equal(LINE, `🎤 Voost! Listen to the next YATA episode to hear it. (clip ${HASH.slice(0, 12)})`)
+  assert.equal(LINE.length, VOOST_LINE_LENGTH)
+  assert.ok(!composeVoiceMessage('hi', CLIP).includes('https://'))
 })
-ok('no text is the link alone; no link is the text alone', () => {
-  assert.equal(composeVoiceMessage('', CLIP), CLIP)
-  assert.equal(composeVoiceMessage('   ', CLIP), CLIP)
+ok('text, then the voost line on its own line', () => {
+  assert.equal(composeVoiceMessage('  Great episode!  ', CLIP), `Great episode!\n${LINE}`)
+})
+ok('no text is the line alone; no clip, or an unexpected address, is the text alone', () => {
+  assert.equal(composeVoiceMessage('', CLIP), LINE)
+  assert.equal(composeVoiceMessage('   ', CLIP), LINE)
   assert.equal(composeVoiceMessage('hello', ''), 'hello')
+  assert.equal(composeVoiceMessage('hello', `https://evil.test/${HASH}.mp3`), 'hello')
 })
-ok('a text too long for the show note is cut so the link survives', () => {
-  const long = 'x'.repeat(3000)
-  const out = composeVoiceMessage(long, CLIP)
+ok('a text too long for the show note is cut so the line survives', () => {
+  const out = composeVoiceMessage('x'.repeat(3000), CLIP)
   assert.ok(out.length <= SHOW_NOTE_MAX_MESSAGE)
-  assert.ok(out.endsWith(`\n${CLIP}`))
-  assert.equal(VOICE_TEXT_MAX + 1 + VOICE_URL_LENGTH, SHOW_NOTE_MAX_MESSAGE)
+  assert.ok(out.endsWith(`\n${LINE}`))
+  assert.equal(VOICE_TEXT_MAX + 1 + VOOST_LINE_LENGTH, SHOW_NOTE_MAX_MESSAGE)
   assert.equal(composeVoiceMessage('y'.repeat(VOICE_TEXT_MAX), CLIP).length, SHOW_NOTE_MAX_MESSAGE)
 })
 ok('the cut never leaves half an emoji', () => {
   const out = composeVoiceMessage('😀'.repeat(1000), CLIP)
   assert.ok(out.length <= SHOW_NOTE_MAX_MESSAGE)
-  assert.ok(out.endsWith(`\n${CLIP}`))
-  assert.ok(!/[\uD800-\uDBFF]\n/.test(out), 'a lone high surrogate before the link')
+  assert.ok(out.endsWith(`\n${LINE}`))
+  assert.ok(!/[\uD800-\uDBFF]\n/.test(out), 'a lone high surrogate before the line')
 })
 
-console.log('the notes carry the link whole')
+console.log('the notes carry the voost line whole')
 const episode = { number: 106, title: 'YATA • #106 Something', guid: 'abc-123' }
-ok('the site-signed show note ends its 💬 line with the link, and /api/sign-boost accepts it', () => {
+ok('the site-signed show note carries the line, and /api/sign-boost accepts it', () => {
   const message = composeVoiceMessage('Loved this one. '.repeat(120), CLIP)
   const tpl = buildShowSiteNoteTemplate({
     paidSats: 2100, intendedSats: 2100, legsFailed: 0, message, senderName: '',
     episode, pageUrl: 'https://youarethealgo.com', boostSession: '7d0f1a52-3c43-4b0e-9a55-1d1b2f0c9e11',
   })
-  assert.ok(tpl.content.includes(`\n${CLIP}\n`), 'the link is on its own line, uncut')
+  assert.ok(tpl.content.includes(`\n${LINE}\n`), 'the line is on its own line, uncut')
+  assert.ok(!tpl.content.includes('voice.youarethealgo.com'))
   const signed = validateShowBoostTemplate({ ...tpl, created_at: Math.floor(Date.now() / 1000) })
   assert.equal(signed.content, tpl.content)
 })
-ok('a show note with only a clip says 💬 and the link', () => {
+ok('a show note with only a clip says 💬 and the line', () => {
   const tpl = buildShowSiteNoteTemplate({
     paidSats: 500, intendedSats: 500, legsFailed: 0, message: composeVoiceMessage('', CLIP), senderName: 'Sam',
     episode: { number: null, title: '', guid: '', kind: 'show' }, pageUrl: 'https://youarethealgo.com',
     boostSession: '7d0f1a52-3c43-4b0e-9a55-1d1b2f0c9e11',
   })
-  assert.ok(tpl.content.split('\n').includes(`💬 ${CLIP}`))
+  assert.ok(tpl.content.split('\n').includes(`💬 ${LINE}`))
 })
-ok('the donor’s own note carries the link as the message’s last line', () => {
+ok('the donor’s own note carries the line as the message’s last line', () => {
   const tpl = buildEpisodeBoostShareTemplate({
     amountSats: 1000, message: composeVoiceMessage('Hi Permanerd', CLIP), episode,
     pageUrl: 'https://youarethealgo.com', boostSession: '7d0f1a52-3c43-4b0e-9a55-1d1b2f0c9e11',
   })
-  assert.ok(tpl.content.includes(`Hi Permanerd\n${CLIP}\n`))
+  assert.ok(tpl.content.includes(`Hi Permanerd\n${LINE}\n`))
 })
-ok('the boost cards read the link as audio, and the boilerplate strip keeps it', () => {
+ok('older boosts with the link still read as audio, and the boilerplate strip keeps the link and the line', () => {
   assert.equal(mediaKindOf(CLIP), 'audio')
   assert.equal(stripBoilerplate(`Great show\n${CLIP}`), `Great show\n${CLIP}`)
-  assert.equal(stripBoilerplate(CLIP), CLIP)
+  assert.equal(stripBoilerplate(`Great show\n${LINE}`), `Great show\n${LINE}`)
 })
 
 console.log('small helpers')

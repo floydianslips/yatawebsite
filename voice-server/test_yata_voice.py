@@ -135,6 +135,16 @@ class Queue(Store):
         self.assertEqual(yv.state_of(fresh), "pending")
         self.assertIsNone(yv.state_of(unpaid))   # no tombstone: its link was never published
 
+    def test_the_voost_code_in_a_message_names_its_clip(self):
+        paid = yv.store_upload(clip(2))[1]["sha256"]
+        unpaid = yv.store_upload(clip(3))[1]["sha256"]
+        self.ledger([f"great show\\n🎤 Voost! Listen to the next YATA episode to hear it. (clip {paid[:12]})"])
+        known = yv.ledger_by_hash()
+        self.assertIn(paid, known)
+        self.assertNotIn(unpaid, known)
+        old = time.time() + 8 * 86400
+        self.assertEqual(yv.purge(now=old), [unpaid])
+
     def test_purge_keeps_everything_without_a_ledger(self):
         sha = yv.store_upload(clip(2))[1]["sha256"]
         meta = yv.ROOT / "pending" / f"{sha}.json"
