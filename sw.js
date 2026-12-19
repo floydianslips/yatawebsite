@@ -343,8 +343,8 @@
 // lb-v167 (2026-12-19): a voice boost's message says "🎤 Voost! Listen to the next
 //   YATA episode to hear it. (clip <12 hex>)" instead of the clip's link (Josh). The
 //   widget bundle is cached.
-// lb-v168 (2026-12-19): the voost line mentions Permanerd (nostr:npub…). The
-//   widget bundle is cached.
+// lb-v168 (2026-12-19): the voost line mentions Permanerd (nostr:npub…), and every
+//   show boost note p-tags him (Josh). The widget bundle is cached.
 const VERSION = 'lb-v168';
 const STATIC_CACHE = `${VERSION}-static`;
 const HTML_CACHE = `${VERSION}-html`;

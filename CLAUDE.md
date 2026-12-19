@@ -454,7 +454,7 @@ that fail silently if missed:
   says there is a voice boost (voost) and to listen to the next YATA episode
   to hear it"). Its last line is `voostLine(sha)`: "🎤 Voost! Listen to the
   next YATA episode to hear nostr:<Permanerd's npub> play it. (clip <first
-  12 hex>)" (the mention since lb-v168, text only, no p tag). The server's
+  12 hex>)" (the mention since lb-v168). The server's
   `ledger_by_hash` expands that code to the stored clip (review page, purge;
   `CLIP_CODE_LEN` = `VOICE_CODE_LENGTH`). Older boosts carry the full link,
   which the rules below still describe.
@@ -492,6 +492,20 @@ that fail silently if missed:
   most one per 10 min), configured from `/etc/yata-voice/alert.env`; no
   clip link, message or listener address goes in it, and a failed send
   never fails an upload.
+
+## Permanerd is p-tagged on every show boost note (lb-v168, 2026-12-19)
+
+Josh's ask: a tag on voosts "and regular boosts as well", so he is notified.
+One `["p", <Permanerd hex>]` goes on the site-signed show note
+(`buildShowSiteNoteTemplate`), the booster's own share notes (beside the show
+key's p) and the bots' STANDALONE note (`host_mention_tags` in
+`boost_formatter.py`, live and dry run; never the boost-board reply, which
+would notify him twice). `/api/sign-boost` accepts exactly that one p
+(`SHOW_HOST_PUBKEY`, two items, at most one) and refuses any other, or the
+show key would notify whoever a caller named. The hex lives in three places
+(`HOST_PUBKEY_HEX` in `boostagram.js` and `boost_formatter.py`,
+`SHOW_HOST_PUBKEY` in `sign-boost.js`); `scripts/test-sign-boost.mjs` fails
+on drift. Podcast Boosts and donation notes are not tagged.
 
 ## Known names on name-only boosts (lb-v137, 2026-12-16)
 

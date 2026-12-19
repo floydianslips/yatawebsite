@@ -2789,6 +2789,18 @@ def build_podcast_guid_tags(info, cache=None):
     return tags
 
 
+# The host (Permanerd), p-tagged on every standalone boost note so he is
+# notified (Josh, 2026-12-19). The site's show note carries the same tag
+# (HOST_PUBKEY_HEX in login-widget/src/lib/boostagram.js; /api/sign-boost
+# accepts this one p and no other). Standalone only: the boost-board reply is
+# the same text and would notify him twice.
+HOST_PUBKEY_HEX = "101a112c8adc2e69e0003114ff1c1d36b7fcde06d84d47968e599d558721b0df"
+
+
+def host_mention_tags():
+    return [["p", HOST_PUBKEY_HEX]]
+
+
 def build_boost_claim_tags(info):
     """Payment-evidence tags that make our standalone note count AS the boost.
 

@@ -17,7 +17,7 @@ from boost_formatter import (
     build_note_from_tx, load_published_events, save_published_events,
     record_published_event, record_reply_event, published_sessions,
     make_cache, is_dry_run,
-    persist_cache, build_podcast_guid_tags, build_boost_claim_tags,
+    persist_cache, build_podcast_guid_tags, build_boost_claim_tags, host_mention_tags,
     resolve_item_guid, build_rss_item_index, fetch_event, record_donor_note,
 )
 import lnbits_source
@@ -593,6 +593,7 @@ def main():
             # own. Flag off → byte-identical to what this bot published before.
             all_tags = zap_tags + build_podcast_guid_tags(info, cache if CLAIM_BOOST_TAGS else None)
             all_tags += claim_tags(decision, why, info, cache, donor_out=donor)
+            all_tags += host_mention_tags()
 
             print("  Publishing standalone note...")
             # Banner image on the STANDALONE note only; the board reply below
@@ -637,7 +638,8 @@ def main():
             else:
                 all_tags = (zap_tags
                             + build_podcast_guid_tags(info, cache if CLAIM_BOOST_TAGS else None)
-                            + claim_tags(decision, why, info, cache, donor_out=donor))
+                            + claim_tags(decision, why, info, cache, donor_out=donor)
+                            + host_mention_tags())
                 path, standalone_id = write_dry_run_event(
                     with_header_image(note, STANDALONE_BOOST_IMAGE), nsec, prefix="boosts", extra_tags=all_tags, suffix=suffix,
                 )

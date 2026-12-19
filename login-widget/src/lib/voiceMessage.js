@@ -30,7 +30,7 @@
  * for the show, not the site. Messages sent before lb-v167 carry the full
  * link and the player still handles them.
  */
-import { SHOW_NOTE_MAX_MESSAGE } from './boostagram.js'
+import { SHOW_NOTE_MAX_MESSAGE, HOST_NPUB } from './boostagram.js'
 
 // The recorder stops itself here and an attached file longer than this (plus
 // the slack below) is refused. The server holds the same limit.
@@ -63,9 +63,9 @@ export const VOICE_URL_LENGTH = VOICE_SERVER.length + 1 + 64 + 4
 export const VOICE_CODE_LENGTH = 12
 // Permanerd, as a `nostr:` mention clients draw as @Permanerd (Josh,
 // 2026-12-19). Already prefixed, so the bots' nostrify_mentions leaves it as
-// it is and the show note stays byte-identical to their standalone. No p tag:
-// a mention in the text does not notify him.
-export const PERMANERD_NPUB = 'npub1zqdpzty2mshxncqqxy2078qax6mlehsxmpx5095wtxw4tpepkr0s2ce6fj'
+// it is and the show note stays byte-identical to their standalone. The notes
+// carry his p tag (HOST_PUBKEY_HEX in boostagram.js), so he is notified.
+export const PERMANERD_NPUB = HOST_NPUB
 export const VOOST_TEXT = `🎤 Voost! Listen to the next YATA episode to hear nostr:${PERMANERD_NPUB} play it.`
 
 export function voostLine(sha256) {

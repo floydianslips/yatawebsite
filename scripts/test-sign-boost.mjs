@@ -11,11 +11,12 @@
  * Run: node scripts/test-sign-boost.mjs
  */
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { validateBoostTemplate, validateDonationTemplate, validateShowBoostTemplate, validateTemplate, secretKeyFrom, overRateLimit, onRequestPost } from '../functions/api/sign-boost.js'
 import { verifyEvent, getPublicKey, nip19 } from '../functions/_shared/nostr-sign.js'
 import { buildExternalNoteTemplate, buildDonationNoteTemplate, donationHeadline, sanitizeSenderName, MAX_SENDER_NAME_CHARS } from '../login-widget/src/lib/externalBoostagram.js'
 import { SITE_SIGN_MAX_SATS } from '../login-widget/src/lib/siteSign.js'
-import { buildShowSiteNoteTemplate, SHOW_NOTE_HEADLINE, sanitizeShowSender, SHOW_SENDER_NAME_CHARS } from '../login-widget/src/lib/boostagram.js'
+import { buildShowSiteNoteTemplate, SHOW_NOTE_HEADLINE, sanitizeShowSender, SHOW_SENDER_NAME_CHARS, HOST_NPUB, HOST_PUBKEY_HEX } from '../login-widget/src/lib/boostagram.js'
 import { BOOST_BANNER_URL, DONATION_BANNER_URL, DONATION_URL } from '../login-widget/src/lib/externalBoostagram.js'
 
 let passed = 0
@@ -507,11 +508,23 @@ await ok('a blank name is "A YATA Listener", and a show boost links the site', (
   assert.equal(t.tags.some((x) => x[0] === 'i' && x[1].startsWith('podcast:item:guid:')), false)
   validateShowBoostTemplate(t)
 })
-await ok('no p, no P, no e — ever', () => {
+await ok('one p, the host (Permanerd, lb-v168); no other p, no P, no e', () => {
   const t = showTemplate()
-  assert.equal(t.tags.some((x) => ['p', 'P', 'e'].includes(x[0])), false)
+  assert.deepEqual(t.tags.filter((x) => x[0] === 'p'), [['p', HOST_PUBKEY_HEX]])
+  assert.equal(nip19.decode(HOST_NPUB).data, HOST_PUBKEY_HEX)
+  assert.equal(t.tags.some((x) => ['P', 'e'].includes(x[0])), false)
+  const noHost = t.tags.filter((x) => x[0] !== 'p')
   showRejects('a P tag is refused', { ...t, tags: [...t.tags, ['P', 'a'.repeat(64)]] }, /unsupported tag/)
-  showRejects('a p tag is refused', { ...t, tags: [...t.tags, ['p', 'a'.repeat(64)]] }, /unsupported tag/)
+  showRejects('another p tag is refused', { ...t, tags: [...noHost, ['p', 'a'.repeat(64)]] }, /unsupported tag/)
+  showRejects('a second p tag is refused', { ...t, tags: [...t.tags, ['p', HOST_PUBKEY_HEX]] }, /invalid tags/)
+  showRejects('a p tag with a relay hint is refused', { ...t, tags: [...noHost, ['p', HOST_PUBKEY_HEX, 'wss://x']] }, /unsupported tag/)
+  validateShowBoostTemplate({ ...t, tags: noHost })
+})
+await ok('the bots tag the same host on their standalone note', () => {
+  const py = readFileSync(new URL('../bots/shared/boost_formatter.py', import.meta.url), 'utf8')
+  assert.ok(py.includes(`HOST_PUBKEY_HEX = "${HOST_PUBKEY_HEX}"`))
+  const bot = readFileSync(new URL('../bots/boost-publisher/local_bitcoiners_boosts.py', import.meta.url), 'utf8')
+  assert.equal(bot.match(/host_mention_tags\(\)/g).length, 2, 'live and dry-run standalone')
 })
 await ok('the 💰 line and the amount tag must agree', () => {
   const t = showTemplate()

@@ -227,8 +227,12 @@ const SHOW_NOTE_HEADLINE = '⚡ New boost on YATA!'
 const SHOW_AMOUNT_LINE_RE = /^💰 ([0-9]{1,10}) sats 📱 via youarethealgo\.com( \(([0-9]{1,10}) sats intended; ([0-9]{1,3}) legs? failed\))?$/
 // `boost_session` is the key the bots collapse a boost's receipt and its note
 // on (uuid4 from payAllLegs#newBoostSession). The others are the claim tags
-// `build_boost_claim_tags` emits plus the NIP-73 pair. No `p`, no `P`.
-const SHOW_ALLOWED_TAGS = new Set(['i', 'k', 'r', 't', 'client', 'amount', 'boost_session'])
+// `build_boost_claim_tags` emits plus the NIP-73 pair, and since lb-v168 ONE
+// `p`: the host (Permanerd), so he is notified. Any other p is refused, or the
+// show key would notify whoever a caller named. Restates HOST_PUBKEY_HEX in
+// the widget's boostagram.js. No `P`.
+const SHOW_HOST_PUBKEY = '101a112c8adc2e69e0003114ff1c1d36b7fcde06d84d47968e599d558721b0df'
+const SHOW_ALLOWED_TAGS = new Set(['i', 'k', 'r', 't', 'client', 'amount', 'boost_session', 'p'])
 const SHOW_FEED_GUID = 'cb8c973f-ed99-4658-b0d8-51524529a31d'
 const SHOW_SITE_ORIGIN = 'https://youarethealgo.com'
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -461,7 +465,9 @@ export function validateShowBoostTemplate(body) {
     }
     if (tag[0] === 'client' && tag[1] !== CLIENT_TAG) throw new Error('unsupported client')
     if (tag[0] === 'boost_session' && !UUID_RE.test(tag[1] || '')) throw new Error('invalid tags')
+    if (tag[0] === 'p' && (tag.length !== 2 || tag[1] !== SHOW_HOST_PUBKEY)) throw new Error('unsupported tag')
   }
+  if (tags.filter((tag) => tag[0] === 'p').length > 1) throw new Error('invalid tags')
 
   const amounts = tags.filter((tag) => tag[0] === 'amount')
   if (amounts.length !== 1) throw new Error('invalid amount')

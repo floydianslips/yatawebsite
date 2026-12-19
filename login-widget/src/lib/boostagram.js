@@ -51,6 +51,13 @@ export const RECIPIENT_PUBKEY_HEX = (() => {
   } catch { return '' }
 })()
 
+// The host, p-tagged on every show boost note so he is notified (Josh,
+// 2026-12-19, lb-v168): the site-signed show note, the booster's own share
+// notes, and the bots' standalone (HOST_P_TAG in bots/shared/boost_formatter.py).
+// /api/sign-boost restates the hex (SHOW_HOST_PUBKEY) and refuses any other p.
+export const HOST_NPUB = 'npub1zqdpzty2mshxncqqxy2078qax6mlehsxmpx5095wtxw4tpepkr0s2ce6fj'
+export const HOST_PUBKEY_HEX = '101a112c8adc2e69e0003114ff1c1d36b7fcde06d84d47968e599d558721b0df'
+
 // Site URL used in event tags + kind 1 share body. Hardcoded prod URL
 // regardless of where the modal was authored from — readers should land
 // on the live site, not localhost / preview env.
@@ -1015,6 +1022,7 @@ export function buildShowSiteNoteTemplate({
     ['amount', String(sats * 1000)],
     ['i', `podcast:guid:${FEED_GUID}`],
     ['k', 'podcast:guid'],
+    ['p', HOST_PUBKEY_HEX],
   ]
   const epGuid = (episode?.guid || '').trim()
   if (epGuid) {
@@ -1086,6 +1094,7 @@ export function buildEpisodeBoostShareTemplate({
     ['client', 'youarethealgo.com'],
   ]
   if (RECIPIENT_PUBKEY_HEX) tags.push(['p', RECIPIENT_PUBKEY_HEX])
+  tags.push(['p', HOST_PUBKEY_HEX])
   if (fountainUrl) tags.push(['r', fountainUrl])
   // Machine-readable boost amount in millisats (NIP-57 convention). Without
   // it the amount lives only in the free-text content and consumers can't
@@ -1255,6 +1264,7 @@ export async function publishBoostShareNote({
     ['client', 'youarethealgo.com'],
   ]
   if (RECIPIENT_PUBKEY_HEX) tags.push(['p', RECIPIENT_PUBKEY_HEX])
+  tags.push(['p', HOST_PUBKEY_HEX])
   // Machine-readable boost amount in millisats (NIP-57 convention).
   tags.push(['amount', String(Math.round((Number(amountSats) || 0) * 1000))])
   // NIP-73 external-content tags. Show-level share: feed GUID only.
