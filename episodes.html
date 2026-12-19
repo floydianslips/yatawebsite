@@ -399,6 +399,18 @@
       color: var(--cream); background: var(--navy);
     }
     .ep-order-btn svg { width: 0.85em; height: 0.85em; flex-shrink: 0; }
+    /* Phones: keep the segment on the heading's line as a smaller pill,
+       centred on the word "Episodes" (not on its underline), instead of
+       letting it wrap onto a row of its own. */
+    @media (max-width: 600px) {
+      .episodes-head { flex-wrap: nowrap; align-items: center; gap: 0.6rem; }
+      .episodes-head .section-title { flex-shrink: 1; min-width: 0; }
+      .ep-order { padding: 2px; margin-bottom: 0.6rem; }
+      .ep-order-btn {
+        min-height: 30px; padding: 0.2rem 0.6rem; gap: 0.25rem;
+        font-size: 0.8rem; letter-spacing: 0.01em;
+      }
+    }
 
     /* Skeleton placeholder card. Matches .episode-card's outer geometry
        so the swap to real cards doesn't reflow the page. The shimmering

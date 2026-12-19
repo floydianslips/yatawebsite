@@ -338,7 +338,9 @@
 //   widget bundle, link-preview.js, note-media.js, voice-player.js, boosts-thread.css
 //   and every page's CSP (blob: in media-src) are cached; the worklet, the worker and
 //   the vendored lamejs under /assets/widgets/ are new.
-const VERSION = 'lb-v165';
+// lb-v166 (2026-12-19): on phones the episodes page's Newest / Oldest toggle sits
+//   on the "Episodes" heading's line as a smaller pill. episodes.html is cached.
+const VERSION = 'lb-v166';
 const STATIC_CACHE = `${VERSION}-static`;
 const HTML_CACHE = `${VERSION}-html`;
 const WIDGET_CACHE = `${VERSION}-widgets`;
