@@ -435,7 +435,8 @@ def _boost_lines(rows):
     for r in rows:
         who = r.get("sender_name") or r.get("sender_npub") or "anonymous"
         ep = f"Ep. {r.get('episode_num')}" if r.get("episode_num") else "Show boost"
-        msg = re.sub(r"https://\S+\.mp3", "", str(r.get("message") or "").replace("\\n", "\n")).strip()
+        msg = str(r.get("message") or "").replace("\\n", "\n")
+        msg = re.sub(r"https://\S+\.mp3|🎤 Voost! .*?\(clip [0-9a-f]+\)", "", msg).strip()
         out.append(
             f"<p><b>{_esc(r.get('total_sats') or r.get('our_sats'))} sats</b> from {_esc(who)}"
             f" · {_esc(ep)} · {_esc(r.get('app'))} · {_esc(r.get('settled_at'))}</p>"
