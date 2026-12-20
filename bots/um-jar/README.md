@@ -76,11 +76,15 @@ filler, sats go into a jar: an Alby Hub sub-wallet of its own. The page is
 
 ## Running it on the VPS
 
-Neither script needs the LAN: NWC talks to the wallet through a relay. So
-both can run on the VPS, next to Caddy. There, write the JSON straight into
-the served folder instead of rsyncing it:
+Neither script needs the LAN: NWC talks to the wallet through a relay. Both
+run on the VPS as user `yata`, from `/home/yata/yatawebsite`, with the other
+bots. `um_jar.py` pushes `um-jar.json` to localhost as `deploy-yata`, into
+`/srv/yata-data/` (`RELAY_VPS_HOST=localhost` in yata's credentials.env), and
+reads the boosts from `UM_JAR_BOOSTS_FILE=/srv/yata-data/sats.json`.
+`audio/` is gitignored: copy the heard episodes up once from wherever the
+backlog was run. Nightly, in yata's crontab:
 
-    python3 um_jar.py --pay --no-push --out /home/deploy-lbboosts/
+    0 3 * * * cd $HOME/yatawebsite && .venv/bin/python bots/um-jar/audio_pass.py --device cpu --compute-type int8 --limit 1 >> $HOME/um-jar.log 2>&1; .venv/bin/python bots/um-jar/um_jar.py >> $HOME/um-jar.log 2>&1
 
 ## If a payment is left pending
 

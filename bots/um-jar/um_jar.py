@@ -43,7 +43,7 @@ Config, in ~/.config/nostr-bots/credentials.env (the bots' usual file):
   UM_JAR_SATS_PER_LIKE=20                 # optional; defaults to the um rate
   UM_JAR_PAYERS=Permanerd,Oshi            # whose fillers are billed (the default);
                                           # everyone else's are shown, not billed
-  UM_JAR_BOOSTS_FILE=/home/deploy-lbboosts/sats.json   # on the VPS; else
+  UM_JAR_BOOSTS_FILE=/srv/yata-data/sats.json   # on the VPS; else
                                           # UM_JAR_BOOSTS_URL (default data.youarethealgo.com/sats.json)
   UM_JAR_HOSTS=Permanerd                  # counted on every episode (the default); anyone
                                           # the feed credits on an episode counts there too
@@ -57,7 +57,8 @@ Usage:
   python3 um_jar.py --pay           # …and pay the unpaid episodes (real sats)
   python3 um_jar.py --pay --limit 1 # at most one payment this run
   python3 um_jar.py --episode 24    # print one episode's count and its fillers in context
-  python3 um_jar.py --no-push --out /home/deploy-lbboosts/   # run ON the VPS: write where Caddy serves
+  # On the VPS: runs as user yata from /home/yata/yatawebsite and pushes to
+  # localhost as deploy-yata, into /srv/yata-data/ (RELAY_VPS_HOST=localhost).
 
 It needs no LAN access (NWC goes through a relay), so it can run on the VPS
 next to audio_pass.py, which is where Whisper fits best.
@@ -101,7 +102,7 @@ DEFAULT_HOSTS = "Permanerd"
 DEFAULT_PAYERS = "Permanerd,Oshi"
 # Where the show's boosts are (the sats-log bot's sats.json): a boost whose
 # message names the jar counts as paid into it. On the VPS, read the file in
-# place with UM_JAR_BOOSTS_FILE=/home/deploy-lbboosts/sats.json.
+# place with UM_JAR_BOOSTS_FILE=/srv/yata-data/sats.json.
 DEFAULT_BOOSTS_URL = "https://data.youarethealgo.com/sats.json"
 BOOSTS_MAX_BYTES = 16 * 1024 * 1024
 # Credit name=transcript name, for a person the feed and Podhome spell apart.
