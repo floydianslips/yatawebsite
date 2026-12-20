@@ -1,0 +1,89 @@
+# The Like'um Jar
+
+A swear jar for filler words. Every time a host says "um", or "like" as a
+filler, sats go into a jar: an Alby Hub sub-wallet of its own. The page is
+[youarethealgo.com/likeum-jar](https://youarethealgo.com/likeum-jar)
+(`/um-jar` redirects there).
+
+| File | What it does |
+|---|---|
+| `um_jar.py` | Counts each episode's ums and filler likes, reads the jar's balance, pays the jar per filler (`--pay` only), writes `data/um-jar.json` |
+| `audio_pass.py` | Runs Whisper on each episode's MP3 with the fillers kept, into `audio/yata-ep###.vtt` |
+| `test_um_jar.py` | `python3 -m pytest bots/um-jar/test_um_jar.py` |
+
+## Where the words come from
+
+- **Likes** come from Podhome's transcripts in the feed. They keep filler
+  likes and name the speakers.
+- **Ums** need the audio pass. Podhome's transcripts leave every um out:
+  across all 24 episodes, checked 2026-12-20, there isn't one. Once
+  `audio_pass.py` has heard an episode, its ums count, each one credited to
+  whoever Podhome's transcript says is talking at that moment.
+- `UM_JAR_HOSTS` (Permanerd) counts on every episode. Everyone else counts only
+  on the episodes the feed credits them on (`<podcast:person>`): Oshi, guest
+  hosts and guests alike. `UM_JAR_ALIASES` maps a credit name to the
+  transcript's (`Normie Eric=Eric Veal`). Lines labelled "Unknown" go to the
+  one credited person the transcript never names, when there is exactly one;
+  otherwise they count as "Speaker not named".
+- Only `UM_JAR_PAYERS` (Permanerd, Oshi) are billed, 20 sats a filler. Anyone
+  else's fillers are shown "on the house"; listeners can cover them from the
+  page, and boosts that mention the jar are credited under "Chipped in".
+- A "like" counts only when the transcript marks it as a filler: set off by a
+  comma ("it was, like, huge"), next to another filler, or doubled. It never
+  counts after a subject or modal ("I like", "I'd like"). Both counts are a
+  floor.
+
+## Setup
+
+1. **In Alby Hub**, create a sub-wallet named "Like'um Jar" and give it a
+   lightning address. Then make two connections:
+   - On the jar: a connection with only **Read your balance** (`get_balance`).
+   - On the wallet that pays in (Permanerd's, or the show's): a connection
+     with **Send payments** and a monthly **budget** (for example 25,000
+     sats). The budget caps what a bug could ever spend.
+2. **Add to `~/.config/nostr-bots/credentials.env`:**
+
+   ```
+   UM_JAR_LN_ADDRESS=likeum@getalby.com
+   UM_JAR_NWC=nostr+walletconnect://…        # the jar's read-only one
+   UM_JAR_PAYER_NWC=nostr+walletconnect://…  # the payer's, with a budget
+   UM_JAR_SATS_PER_UM=21
+   UM_JAR_SATS_PER_LIKE=21
+   UM_JAR_HOSTS=Permanerd
+   UM_JAR_PAY_FROM_EPISODE=25                # the first episode billed
+   UM_JAR_MAX_SATS_PER_EPISODE=10000
+   ```
+
+3. **Whisper**, in a venv at the repo root:
+
+   ```
+   python3 -m venv .venv-whisper
+   .venv-whisper/bin/pip install faster-whisper requests nvidia-cublas-cu12 nvidia-cudnn-cu12
+   bots/um-jar/run-audio-pass.sh --episode 24
+   ```
+
+   `run-audio-pass.sh` puts the NVIDIA libraries on the library path. On a
+   machine without a GPU, skip the two `nvidia-` packages and add
+   `--device cpu --model small.en`.
+4. **A dry run:** `python3 um_jar.py --dry-run` prints every episode's count
+   and what `--pay` would pay, and pays nothing.
+5. **The first live payment:** `python3 um_jar.py --pay --limit 1`. This
+   moves real sats, so check the jar in Alby Hub afterwards.
+6. **On a timer:** run `audio_pass.py` and then `um_jar.py --pay` nightly.
+
+## Running it on the VPS
+
+Neither script needs the LAN: NWC talks to the wallet through a relay. So
+both can run on the VPS, next to Caddy. There, write the JSON straight into
+the served folder instead of rsyncing it:
+
+    python3 um_jar.py --pay --no-push --out /home/deploy-lbboosts/
+
+## If a payment is left pending
+
+A payment the wallet didn't confirm (a crash, a lost reply) is saved as
+`pending` and never retried. Nothing more is paid until you settle it. Look
+in the payer wallet, then run one of these:
+
+    python3 um_jar.py --mark-paid 24      # it went through
+    python3 um_jar.py --clear-pending 24  # it did not

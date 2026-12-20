@@ -1,0 +1,10 @@
+# Boosts counted as paid into the Like'um Jar whatever their message says.
+# One payment hash (12+ characters is enough) a line; '-' in front leaves a boost out
+# even if its message names the jar. Boosts that mention the jar count without a line here.
+# Candidates (Josh, 2026-12-20): remove the leading '# ' to count one.
+
+# 66ea8cebb6980393   # 2026-09-03, 101 sats: At least you guys don’t say riiiiiiiiiiiiight!? As a filler.
+# fef18968c54acf41   # 2026-07-02, 1111 sats: It’s like, uh, totally, uh all our fault, sorry🫃🏽\n#dickrichard
+# e3e412cf434579d8   # 2026-06-09, 333 sats: Adding to the #TakeMySats jar 🧡🤙
+# 5256ac17370cdd85   # 2026-05-23, 420 sats: An annoying part of listening to your own pods is noticing your own ba
+# 91daae0027f82445   # 2026-04-25, 100 sats: Way to talk good, guys!

@@ -441,6 +441,75 @@ group since lb-v136 (Josh); no Nostr feed (a `/friends` page was tried in lb-v13
 is dropped by `assets/js/partners.js`, and the test fails on that. Links
 carry `rel="sponsored"`; keep the disclosure line.
 
+## The Like'um Jar (lb-v170, 2026-12-20)
+
+Josh's asks: "an um jar that links to another alby subwallet. the jar gets
+added to every time a host says um. like a swear jar", "the total broken
+down by speaker", then "a like'um jar page that has a breakdown. also the use
+of 'like' when it is out of context and used as a filler word". He chose
+both ways in: the bot pays per filler from a payer wallet, and listeners can
+tip the jar's lightning address from the page. Page `/likeum-jar` (`/um-jar`
+and `/umjar` 301 there); code and data keep the `um-jar` names. Setup is in
+`bots/um-jar/README.md`.
+
+- **Podhome's transcripts have NO ums.** All 24 episodes were checked on
+  2026-12-20: not one. They keep filler likes (717) and name the speakers.
+  So the likes come from the feed transcript and the ums from
+  `bots/um-jar/audio_pass.py` (faster-whisper on the MP3, prompted with
+  fillers and `condition_on_previous_text=False` so it keeps them) in
+  `bots/um-jar/audio/yata-ep###.vtt` (gitignored). `load_episode_transcript`
+  merges the two: feed segments count only likes, audio segments only ums,
+  and each audio um gets the speaker the feed transcript has at that moment
+  (`label_by_time`).
+- **"uh" counts as an um** (Josh, 2026-12-20: "use the uhs as well"), but
+  not the "uh" of "uh-huh" or "uh-oh" (`UM_RE`).
+- **`count_likes` is a punctuation rule, not grammar.** A like counts when
+  a comma or dash follows it, when it sits next to an um or uh, or when it
+  is doubled. It never counts after a subject, modal or "to" ("I like",
+  "I'd like", "to like"). Change it with a case in
+  `test_filler_likes`.
+- **Speakers:** `UM_JAR_HOSTS` (default Permanerd) count on every episode;
+  anyone else (Oshi, guest hosts, guests) only on the episodes the feed's
+  `<podcast:person>` credits them on (Josh, 2026-12-20). `UM_JAR_ALIASES`
+  maps credit names to transcript names (default `Normie Eric=Eric Veal`).
+  A generic label ("Unknown", "Speaker 2") or no label goes to the one
+  credited person the transcript never names, if exactly one; else to a
+  `name: null` bucket the page shows as "Speaker not named". `hosts[].role`
+  is the best credit (Host, Guest Host, Guest). Counts come from the final
+  mixed MP3 only, never per-host tracks (Josh, 2026-12-20).
+- **Who pays:** only `UM_JAR_PAYERS` (default Permanerd,Oshi) are billed, at
+  `UM_JAR_SATS_PER_UM` (default 20; likes default to the same). Each count's
+  `billed` part is theirs, plus the unnamed lines when everyone the episode
+  credits is a payer; `owed_sats` and `--pay` use only that. Everyone else's
+  fillers are "on the house" (`hosts[].pays` false); the page lets a
+  listener cover them with an invoice from the jar's address, through
+  `/api/lnurl`, its comment naming who ("Like'um Jar: for X's ums"), the
+  amount checked with `bolt11-amount.js`.
+- **Chipped in (`chipped_in`):** boosts in `sats.json` whose message names the
+  jar (`JAR_MENTION_RE`: um jar, like'um jar, #umjar, um tax, like & um, "for
+  X's ums") plus the jar wallet's incoming payments when `UM_JAR_NWC` may
+  `list_transactions` (the bot's own payments left out; a tip's comment is read
+  for whom it covers but never published). npub-only boosters are named from
+  Primal's cache. Credited per person, and per speaker in `for`.
+- **⚠️ `--pay` moves real sats** (confirm with Josh before a live run, as for
+  any bot payment). It refuses to bill until `UM_JAR_PAY_FROM_EPISODE` is set,
+  holds an episode over `UM_JAR_MAX_SATS_PER_EPISODE`, pays each episode once
+  (a later recount never re-bills), and saves a payment as `pending` with its
+  invoice BEFORE asking the wallet. An unconfirmed payment is never retried,
+  and it blocks further paying until `--mark-paid EP` or `--clear-pending EP`.
+  The payer and the jar have separate NWC strings; the payer's carries a
+  budget in Alby Hub. NIP-47 over NIP-04 with pynostr (`nwc_request`).
+- **The data:** `data/um-jar.json` (gitignored) is rsynced to the VPS like
+  sats.json, or written in place with `--no-push --out <dir>` when the bot
+  runs on the VPS. `/api/um-jar` proxies it. Caddy answers a missing .json
+  with the relay's plain-text 200, so the proxy turns a non-JSON body into
+  a 404, which the page shows as "the jar opens soon".
+- **The page** is `likeum-jar.html`, `assets/js/um-jar.js` (pure rules,
+  `scripts/test-um-jar.mjs`), `um-jar-section.js` and `um-jar.css` (tokens
+  only, except the dark ink on the orange "Open in wallet" button, which is
+  the same in both themes). The nav's jar icon is `ICONS.jar` in
+  `yata-icons.js`, so the nav now has 14 icons.
+
 ## Voice boosts, held for review (lb-v165, 2026-12-18)
 
 Josh's ask: upstream LB's voice boosts (their lb-v120, record up to 3:00 in

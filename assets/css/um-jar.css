@@ -1,0 +1,333 @@
+/* The Um Jar (/um-jar, assets/js/um-jar-section.js). Tokens only (the page's
+ * :root in feed-page.css and theme.css; dark.css re-maps them), so it needs
+ * no dark override of its own. The jar is a linocut print: flat colour, an
+ * uneven outline, a few gouges. */
+
+.umjar { max-width: var(--feed-track, 60rem); margin: 0 auto; padding: 0 1.25rem 2.5rem; }
+
+.umjar-hero {
+  display: grid;
+  grid-template-columns: minmax(10rem, 15rem) 1fr;
+  gap: 2rem;
+  align-items: center;
+  padding: 1.25rem 1.4rem;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--cream);
+}
+@media (max-width: 640px) {
+  .umjar-hero { grid-template-columns: 1fr; justify-items: center; text-align: center; gap: 1rem; }
+  .umjar-jar { max-width: 11rem; }
+}
+
+.umjar-jar { width: 100%; height: auto; overflow: visible; }
+.umjar-glass { fill: var(--white); }
+.umjar-sats { fill: var(--orange); }
+#umjar-fill, #umjar-surface { transition: y 0.9s ease-out, transform 0.9s ease-out; }
+@media (prefers-reduced-motion: reduce) { #umjar-fill, #umjar-surface { transition: none; } }
+.umjar-cut { fill: none; stroke: var(--white); stroke-width: 4; stroke-linecap: round; opacity: 0.85; }
+.umjar-outline { fill: none; stroke: var(--navy); stroke-width: 5; stroke-linejoin: round; }
+.umjar-lid { fill: var(--navy); }
+.umjar-lid-cut { fill: none; stroke: var(--cream); stroke-width: 2.2; stroke-linecap: round; }
+.umjar-label { fill: var(--cream); stroke: var(--navy); stroke-width: 3; stroke-linejoin: round; }
+.umjar-label-text { font-family: 'IM Fell English SC', Georgia, serif; font-size: 30px; fill: var(--navy); letter-spacing: 2px; }
+
+.umjar-stats { display: flex; flex-wrap: wrap; gap: 1rem 2.2rem; }
+@media (max-width: 640px) { .umjar-stats { justify-content: center; } }
+.umjar-stat dt { font-size: 0.92rem; color: var(--muted); }
+.umjar-stat dd { display: flex; flex-direction: column; }
+.umjar-stat-num { font-family: 'IM Fell English SC', Georgia, serif; font-size: 2.3rem; line-height: 1.1; color: var(--navy); }
+.umjar-stat-sub { font-size: 0.88rem; color: var(--muted); }
+
+.umjar-tip { margin-top: 1.25rem; padding-top: 1rem; border-top: 1px dashed var(--border); }
+.umjar-tip h2 { font-family: 'IM Fell English SC', Georgia, serif; font-size: 1.25rem; font-weight: normal; color: var(--navy); }
+.umjar-tip p { font-size: 0.95rem; color: var(--muted); margin: 0.2rem 0 0.6rem; }
+.umjar-tip-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+@media (max-width: 640px) { .umjar-tip-row { justify-content: center; } }
+.umjar-address {
+  padding: 0.25rem 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--white);
+  font-size: 0.95rem;
+  word-break: break-all;
+}
+.umjar-copy, .umjar-open {
+  font: inherit;
+  font-size: 0.92rem;
+  padding: 0.3rem 0.85rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--white);
+  color: var(--text);
+  cursor: pointer;
+  text-decoration: none;
+}
+/* Dark ink on the orange in both themes: the orange does not change, so neither does the ink. */
+.umjar-open { background: var(--orange); border-color: var(--orange); color: #2d2010; }
+.umjar-copy:hover, .umjar-open:hover { border-color: var(--navy); }
+
+.umjar-hosts { margin-top: 1.75rem; }
+.umjar-hosts h2, .umjar-eps-head {
+  font-family: 'IM Fell English SC', Georgia, serif;
+  font-weight: normal;
+  font-size: 1.5rem;
+  color: var(--navy);
+  margin-bottom: 0.6rem;
+}
+/* The total by speaker: one row each, name · bar · ums · sats · share. */
+.umjar-hosts-list { list-style: none; display: grid; gap: 0.5rem; }
+.umjar-host {
+  display: grid;
+  grid-template-columns: minmax(7rem, 12rem) 1fr auto auto 3rem;
+  gap: 0.4rem 1rem;
+  align-items: center;
+  padding: 0.55rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--cream);
+}
+.umjar-host-name { font-family: 'IM Fell English SC', Georgia, serif; color: var(--navy); font-size: 1.1rem; }
+.umjar-host.is-unnamed .umjar-host-name { font-family: inherit; font-style: italic; color: var(--muted); font-size: 1rem; }
+.umjar-host-ums, .umjar-host-sats { white-space: nowrap; font-size: 0.95rem; }
+.umjar-host-sats, .umjar-host-share { color: var(--muted); }
+.umjar-host-share { text-align: right; font-size: 0.9rem; }
+@media (max-width: 640px) {
+  .umjar-host { grid-template-columns: 1fr auto auto; }
+  .umjar-host .umjar-bar { grid-column: 1 / -1; grid-row: 2; }
+  .umjar-host-share { display: none; }
+}
+.umjar-eps-head { margin-top: 2rem; }
+.umjar-eps { list-style: none; display: grid; gap: 0.6rem; }
+.umjar-ep {
+  display: grid;
+  grid-template-columns: 1fr minmax(8rem, 14rem);
+  gap: 0.2rem 1rem;
+  align-items: center;
+  padding: 0.7rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--white);
+}
+.umjar-ep.is-top { border-color: var(--orange); box-shadow: inset 4px 0 0 var(--orange); }
+.umjar-ep-title { display: flex; gap: 0.6rem; align-items: baseline; color: var(--text); text-decoration: none; min-width: 0; }
+.umjar-ep-title:hover span:last-child { text-decoration: underline; }
+.umjar-ep-title span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.umjar-ep-num { font-family: 'IM Fell English SC', Georgia, serif; color: var(--navy); white-space: nowrap; }
+.umjar-ep-count { display: flex; align-items: center; gap: 0.6rem; }
+.umjar-bar { flex: 1; height: 0.7rem; border-radius: 999px; background: var(--cream-d, var(--cream)); position: relative; overflow: hidden; }
+.umjar-bar::after { content: ''; position: absolute; inset: 0 auto 0 0; width: var(--w, 0%); background: var(--orange); border-radius: inherit; }
+.umjar-ep-ums { white-space: nowrap; font-size: 0.95rem; min-width: 4.5rem; text-align: right; }
+.umjar-ep-meta { grid-column: 1 / -1; font-size: 0.86rem; color: var(--muted); }
+@media (max-width: 640px) { .umjar-ep { grid-template-columns: 1fr; } }
+.umjar-empty { color: var(--muted); font-style: italic; padding: 0.5rem 0; }
+
+.umjar-note, .umjar-how { margin-top: 1rem; font-size: 0.92rem; color: var(--muted); max-width: 46rem; }
+
+/* The Like'um Jar: two words on the label, the breakdown by word, and an
+ * episode's bar split into its ums (orange) and likes (green). */
+.umjar-label-text { font-size: 24px; }
+.umjar-label-small { font-size: 16px; }
+.umjar-words { margin-top: 1.75rem; }
+.umjar-words h2 {
+  font-family: 'IM Fell English SC', Georgia, serif;
+  font-weight: normal;
+  font-size: 1.5rem;
+  color: var(--navy);
+  margin-bottom: 0.6rem;
+}
+.umjar-words .umjar-host:nth-child(2) .umjar-bar::after { background: var(--green); }
+.umjar-bar-split { display: flex; }
+.umjar-bar-split::after { content: none; }
+.umjar-bar-um { background: var(--orange); height: 100%; }
+.umjar-bar-like { background: var(--green); height: 100%; }
+.umjar-ep-ums { min-width: 8rem; }
+
+/* Words and the filler share (Josh, 2026-12-20: "show the total words and
+ * percentage of words that are fillers. make it a fun page"): the
+ * Filler-o-meter, the Um-my Awards, and the fillers dropping into the jar. */
+.umjar-stats { gap: 1rem 1.8rem; }
+
+.umjar-meter, .umjar-awards { margin-top: 1.75rem; }
+.umjar-meter h2, .umjar-awards h2 {
+  font-family: 'IM Fell English SC', Georgia, serif;
+  font-weight: normal;
+  font-size: 1.5rem;
+  color: var(--navy);
+  margin-bottom: 0.6rem;
+}
+.umjar-meter {
+  padding: 1rem 1.4rem 1.1rem;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--cream);
+}
+.umjar-meter-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.3rem 0.8rem; }
+.umjar-meter-pct { font-family: 'IM Fell English SC', Georgia, serif; font-size: 3rem; line-height: 1; color: var(--navy); }
+.umjar-meter-of { color: var(--muted); }
+.umjar-meter-dial { margin: 0.9rem 0 0.3rem; }
+.umjar-meter-track {
+  position: relative;
+  height: 1.1rem;
+  border-radius: 999px;
+  overflow: visible;
+  background: var(--white);
+  border: 1px solid var(--border);
+}
+/* Five bands, green to orange: a quiet ramp, not traffic lights. */
+.umjar-meter-band { position: absolute; top: 0; bottom: 0; left: var(--from); width: calc(var(--to) - var(--from)); }
+.umjar-meter-band:nth-child(1) { background: var(--green); opacity: 0.55; border-radius: 999px 0 0 999px; }
+.umjar-meter-band:nth-child(2) { background: var(--green); opacity: 0.3; }
+.umjar-meter-band:nth-child(3) { background: var(--orange); opacity: 0.25; }
+.umjar-meter-band:nth-child(4) { background: var(--orange); opacity: 0.5; }
+.umjar-meter-band:nth-child(5) { background: var(--orange); opacity: 0.8; border-radius: 0 999px 999px 0; }
+.umjar-meter-needle {
+  position: absolute;
+  top: -0.45rem;
+  bottom: -0.45rem;
+  left: 0;
+  width: 0.3rem;
+  margin-left: -0.15rem;
+  border-radius: 2px;
+  background: var(--navy);
+  transform: translateX(0);
+  transition: left 1.2s cubic-bezier(.2, 1.4, .4, 1);
+}
+.umjar-meter:not([hidden]) .umjar-meter-needle { left: var(--at, 0%); }
+.umjar-meter-scale { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--muted); margin-top: 0.35rem; }
+.umjar-meter-verdict { margin-top: 0.5rem; }
+.umjar-meter-label { font-family: 'IM Fell English SC', Georgia, serif; color: var(--navy); font-size: 1.15rem; }
+
+.umjar-award-list { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(12.5rem, 1fr)); gap: 0.8rem; }
+.umjar-award {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.85rem 1rem 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--cream);
+  position: relative;
+  overflow: hidden;
+}
+/* A rosette ribbon cut into each card's corner. */
+.umjar-award::after {
+  content: '';
+  position: absolute;
+  top: -1.1rem;
+  right: -1.1rem;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 50%;
+  background: var(--orange);
+  opacity: 0.85;
+}
+.umjar-award-smooth::after, .umjar-award-likest::after { background: var(--green); }
+.umjar-award-title { font-size: 0.85rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.umjar-award-who { font-family: 'IM Fell English SC', Georgia, serif; font-size: 1.35rem; color: var(--navy); text-decoration: none; line-height: 1.2; }
+a.umjar-award-who:hover { text-decoration: underline; }
+.umjar-award-line { font-size: 0.92rem; color: var(--text); }
+
+.umjar-host-name small.umjar-host-sub {
+  display: block;
+  font-family: 'IM Fell English', Georgia, serif;
+  font-size: 0.8rem;
+  color: var(--muted);
+  letter-spacing: 0;
+}
+
+/* The fillers falling into the jar. */
+.umjar-jar-wrap { position: relative; cursor: pointer; }
+.umjar-bubbles { position: absolute; inset: -2.5rem 0 0; pointer-events: none; overflow: visible; z-index: 1; }
+.umjar-bubble {
+  position: absolute;
+  top: 0;
+  left: var(--x, 50%);
+  padding: 0.05rem 0.5rem;
+  border: 1.5px solid var(--navy);
+  border-radius: 999px;
+  background: var(--white);
+  color: var(--navy);
+  font-family: 'IM Fell English SC', Georgia, serif;
+  font-size: 0.95rem;
+  white-space: nowrap;
+  transform: translateX(-50%) rotate(var(--tilt, 0deg));
+  animation: umjar-drop 1.6s cubic-bezier(.5, 0, .9, .6) forwards;
+}
+@keyframes umjar-drop {
+  0%   { opacity: 0; transform: translate(-50%, -0.5rem) rotate(var(--tilt, 0deg)) scale(0.8); }
+  15%  { opacity: 1; transform: translate(-50%, 0) rotate(var(--tilt, 0deg)) scale(1); }
+  70%  { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, 7.5rem) rotate(calc(var(--tilt, 0deg) * -2)) scale(0.5); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .umjar-bubble { display: none; }
+  .umjar-meter-needle { transition: none; }
+}
+
+/* Who pays (lb-v170+, Josh 2026-12-20): the payers' tab, covering someone
+   else's ums, and credit for the listeners who chipped in. */
+.umjar-tab { margin: 0.1rem 0 0.8rem; font-size: 0.95rem; color: var(--muted); }
+.umjar-tab strong { color: var(--navy); font-weight: 600; }
+.umjar-host.is-free .umjar-bar { opacity: 0.55; }
+.umjar-cover-btn {
+  display: inline-block;
+  margin-top: 0.3rem;
+  font: inherit;
+  font-size: 0.8rem;
+  padding: 0.12rem 0.6rem;
+  border-radius: 999px;
+  border: 1px solid var(--orange);
+  background: transparent;
+  color: var(--navy);
+  cursor: pointer;
+}
+.umjar-cover-btn:hover { background: var(--orange); color: #2d2010; }
+.umjar-cover, .umjar-chipped { margin-top: 1.75rem; }
+.umjar-cover h2, .umjar-chipped h2 {
+  font-family: 'IM Fell English SC', Georgia, serif;
+  font-size: 1.35rem;
+  font-weight: normal;
+  color: var(--navy);
+}
+.umjar-cover > p, .umjar-chipped-total { font-size: 0.95rem; color: var(--muted); margin: 0.2rem 0 0.7rem; }
+.umjar-chipped-total strong { color: var(--navy); font-size: 1.15rem; }
+.umjar-cover-form { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1rem; }
+.umjar-cover-form label { display: inline-flex; align-items: center; gap: 0.4rem; color: var(--text); }
+.umjar-cover-form select, .umjar-cover-form input {
+  font: inherit;
+  padding: 0.3rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--cream);
+  color: var(--text);
+}
+.umjar-cover-form input { width: 8rem; }
+.umjar-cover-go {
+  font: inherit;
+  padding: 0.35rem 1rem;
+  border-radius: 999px;
+  border: 0;
+  background: var(--orange);
+  color: #2d2010;
+  cursor: pointer;
+}
+.umjar-cover-go:disabled { opacity: 0.6; cursor: progress; }
+.umjar-cover-out { margin-top: 0.7rem; }
+.umjar-cover-out p { margin: 0.3rem 0; }
+.umjar-invoice {
+  display: block;
+  margin-top: 0.5rem;
+  padding: 0.4rem 0.6rem;
+  font-size: 0.75rem;
+  word-break: break-all;
+  border: 1px dashed var(--border);
+  border-radius: 8px;
+  color: var(--muted);
+}
+.umjar-cover-err { color: var(--orange); }
+.umjar-cover-note { font-size: 0.88rem; color: var(--muted); }
+.umjar-chipped-recent { list-style: none; padding: 0; margin: 0.8rem 0 0; display: grid; gap: 0.5rem; }
+.umjar-chipped-recent li { padding: 0.5rem 0.8rem; border-left: 3px solid var(--green); background: var(--cream); border-radius: 0 8px 8px 0; }
+.umjar-chip-who { display: block; font-size: 0.82rem; color: var(--muted); }
+.umjar-chipped-recent q { color: var(--text); }
