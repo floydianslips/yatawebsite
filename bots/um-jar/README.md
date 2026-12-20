@@ -37,7 +37,9 @@ filler, sats go into a jar: an Alby Hub sub-wallet of its own. The page is
 
 1. **In Alby Hub**, create a sub-wallet named "Like'um Jar" and give it a
    lightning address. Then make two connections:
-   - On the jar: a connection with only **Read your balance** (`get_balance`).
+   - On the jar: a read-only connection with **Read your balance** and
+     **Read transaction history** (`get_balance`, `list_transactions`), so
+     the page shows the balance and credits listeners' tips.
    - On the wallet that pays in (Permanerd's, or the show's): a connection
      with **Send payments** and a monthly **budget** (for example 25,000
      sats). The budget caps what a bug could ever spend.
@@ -47,9 +49,10 @@ filler, sats go into a jar: an Alby Hub sub-wallet of its own. The page is
    UM_JAR_LN_ADDRESS=likeum@getalby.com
    UM_JAR_NWC=nostr+walletconnect://…        # the jar's read-only one
    UM_JAR_PAYER_NWC=nostr+walletconnect://…  # the payer's, with a budget
-   UM_JAR_SATS_PER_UM=21
-   UM_JAR_SATS_PER_LIKE=21
+   UM_JAR_SATS_PER_UM=20
+   UM_JAR_SATS_PER_LIKE=20
    UM_JAR_HOSTS=Permanerd
+   UM_JAR_PAYERS=Permanerd,Oshi
    UM_JAR_PAY_FROM_EPISODE=25                # the first episode billed
    UM_JAR_MAX_SATS_PER_EPISODE=10000
    ```
