@@ -348,7 +348,13 @@
 // lb-v169 (2026-12-19): @mentions in the show and episode boost forms (upstream
 //   LB's port of OnlyBoosts'); the booster's own note p-tags each mention (Josh).
 //   The widget bundle and the new /assets/js/mention-search.js are cached.
-const VERSION = 'lb-v169';
+// lb-v170 (2026-12-20): the Like'um Jar, /likeum-jar (Josh: an um jar "like a swear
+//   jar", then filler likes too), counted by bots/um-jar and read through /api/um-jar;
+//   the nav's Show group links it with a new jar icon. Every page's nav is cached HTML.
+// lb-v171 (2026-12-21): the Like'um Jar's strip under the home page's quick links
+//   (Josh: "add the jar to the home page at the top somewhere"), live from /api/um-jar
+//   through um-jar.js; home-umjar.js and um-jar.js are cached.
+const VERSION = 'lb-v171';
 const STATIC_CACHE = `${VERSION}-static`;
 const HTML_CACHE = `${VERSION}-html`;
 const WIDGET_CACHE = `${VERSION}-widgets`;
@@ -397,6 +403,8 @@ const PRECACHE_URLS = [
   '/assets/js/partners-section.js',
   '/assets/js/home-rails.js',
   '/assets/js/home-boosts.js',
+  '/assets/js/home-umjar.js',
+  '/assets/js/um-jar.js',
   '/assets/js/episode-rank.js',
   '/assets/js/feed-page.js',
   '/assets/js/episode-enhance.js',

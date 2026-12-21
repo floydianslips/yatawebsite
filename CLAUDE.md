@@ -480,6 +480,11 @@ and `/umjar` 301 there); code and data keep the `um-jar` names. Setup is in
   heard by large-v3-turbo, int8 (audio_pass.py default): medium.en dropped
   nearly every um (ep 21: 8 vs 146), turbo matched large-v3 (153). The VPS
   runs it nightly (`yata-umjar.timer`, MemoryMax=1200M plus a 4 GB swap file).
+- **On the home page (lb-v171):** one strip under the quick links
+  (`.home-umjar`, styles beside `.quick-link` in index.html's own style
+  block), the nav's jar icon, a line that reads fine with no data, and
+  `assets/js/home-umjar.js` filling in the live count, filler % and the
+  hosts' tab plus a small meter from `/api/um-jar` through `um-jar.js`.
 - **Who pays:** only `UM_JAR_PAYERS` (default Permanerd,Oshi) are billed, at
   `UM_JAR_SATS_PER_UM` (default 20; likes default to the same). Each count's
   `billed` part is theirs, plus the unnamed lines when everyone the episode

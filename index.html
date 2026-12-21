@@ -691,8 +691,54 @@
       color: var(--green-d);
     }
     .quick-link-icon { display: inline-flex; line-height: 1; }
+
+    /* The Like'um Jar strip: one wide pill under the three doors. */
+    .home-umjar {
+      box-sizing: border-box;
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+      padding: 0.75rem 1.1rem;
+      background: var(--cream);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      color: var(--text);
+      text-decoration: none;
+      transition: box-shadow 0.2s, transform 0.2s, border-color 0.2s;
+    }
+    /* Same column as .quick-links; its 1.5rem foot is the strip's top gap. */
+    .home-umjar-wrap { max-width: var(--feed-track); margin: -0.6rem auto 0; padding: 0 1.25rem 1.5rem; }
+    .home-umjar:hover {
+      box-shadow: 0 8px 26px rgba(30,58,95,0.10);
+      transform: translateY(-2px);
+      border-color: var(--orange);
+    }
+    .home-umjar-icon { display: inline-flex; line-height: 1; flex: none; }
+    .home-umjar-icon .nav-ico { width: 2.1rem; height: 2.1rem; }
+    .home-umjar:hover .home-umjar-icon { animation: umjar-wobble 0.6s ease-in-out; }
+    @keyframes umjar-wobble { 25% { transform: rotate(-8deg); } 75% { transform: rotate(6deg); } }
+    @media (prefers-reduced-motion: reduce) { .home-umjar:hover .home-umjar-icon { animation: none; } .home-umjar:hover { transform: none; } }
+    .home-umjar-text { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+    .home-umjar-title { font-family: 'IM Fell English SC', Georgia, serif; font-size: 1.1rem; font-weight: 700; color: var(--navy); }
+    .home-umjar-line { font-size: 0.9rem; color: var(--muted); }
+    .home-umjar-meter {
+      display: block;
+      flex: none;
+      width: 5.5rem;
+      height: 0.5rem;
+      border-radius: 999px;
+      background: var(--border);
+      overflow: hidden;
+    }
+    .home-umjar-meter[hidden] { display: none; }
+    .home-umjar-meter > span { display: block; height: 100%; width: 0; background: var(--orange); border-radius: inherit; transition: width 0.8s ease-out; }
+    .home-umjar-cta { flex: none; font-family: 'IM Fell English SC', Georgia, serif; font-weight: 700; color: var(--navy); white-space: nowrap; }
+    .home-umjar:hover .home-umjar-cta { color: var(--green-d); }
     .quick-link-icon .nav-ico { width: 1.5em; height: 1.5em; }
     @media (max-width: 600px) {
+      .home-umjar-wrap { margin-top: -0.4rem; padding: 0 1.1rem 1.2rem; }
+      .home-umjar { gap: 0.7rem; padding: 0.7rem 0.85rem; }
+      .home-umjar-meter, .home-umjar-meter[hidden], .home-umjar-cta { display: none; }
       .quick-links { gap: 0.6rem; padding: 0 1.1rem 1.2rem; }
       .quick-link { padding: 0.8rem 0.4rem; font-size: 0.98rem; gap: 0.4rem; }
     }
@@ -795,6 +841,7 @@
               <a href="/stats.html"><span class="nav-ico-wrap" aria-hidden="true"><svg class="nav-ico" data-yi="stats" viewBox="0 0 24 24" aria-hidden="true"><path class="f o" d="M11.3 12.8V3.5c-4.9.2-8.6 4.3-8.5 9.2.2 5 4.2 8.7 9.2 8.6 4.8-.1 8.6-4 8.7-8.7z"/><path class="c" d="M11.4 8.2c-2.6.2-4.4 2.3-4.3 4.8.1 2.6 2.3 4.4 4.8 4.3 2.4-.1 4.2-1.9 4.4-4.3M11.4 10.9c-1.1.1-1.8 1-1.7 2 .1 1.1 1 1.8 2 1.7.9-.1 1.6-.8 1.7-1.7"/><path class="f r" d="M13.2 10.9V1.7c4.8.2 8.7 4.1 9 9.1z"/><path class="c" d="M13.3 6.1c2.4.1 4.3 2.1 4.6 4.6"/></svg></span> Stats</a>
               <a href="/market"><span class="nav-ico-wrap" aria-hidden="true"><svg class="nav-ico" data-yi="market" viewBox="0 0 24 24" aria-hidden="true"><path class="f m" d="M8.1 2.8 2.3 6.3l2.5 5.1 2.5-1.2-.4 11.6 10.3.2-.2-11.7 2.6 1.3 2.5-5.2-5.9-3.5c-.7 1.8-2.2 2.8-4.1 2.8S8.8 4.6 8.1 2.8z"/><path class="f n" d="M11 14.5h2.1l0.3 3.1h-2.7z"/><path class="f r" d="M9 14.7Q11.8 9.2 15.2 14.4z"/></svg></span> Marketplace</a>
               <a href="/support"><span class="nav-ico-wrap" aria-hidden="true"><svg class="nav-ico" data-yi="support" viewBox="0 0 24 24" aria-hidden="true"><path class="s m" d="M3.8 18.3c3.1-.9 4.6-4 8.2-4.4 3.5-.4 5.2 2.4 8.3 1.3M12 13.9c-.4-2.4.5-4.3.1-6.3M8.1 16.2c-1.2-1.9-3-2.5-4.5-4.3M15.9 15.6c.7 2.1 2.4 3.4 4.3 3.6"/><circle class="f o" cx="3.8" cy="18.3" r="1.7"/><circle class="f o" cx="3.6" cy="11.8" r="1.7"/><circle class="f o" cx="20.3" cy="15.2" r="1.7"/><circle class="f o" cx="20.3" cy="19.3" r="1.7"/><path class="f r" d="M7.9 8.1c.4-3 2-4.6 4.1-4.6s3.8 1.6 4.2 4.6z"/><circle class="f n" cx="10.6" cy="5.9" r=".8"/></svg></span> Support the Algorithm</a>
+              <a href="/likeum-jar"><span class="nav-ico-wrap" aria-hidden="true"><svg class="nav-ico" data-yi="jar" viewBox="0 0 24 24" aria-hidden="true"><path class="f o" d="M7.2 6.2c-2 1.4-3.3 3.3-3.4 6l-.1 6.4c0 2.3 1.6 3.2 8.3 3.2s8.3-.9 8.3-3.2l-.1-6.4c-.1-2.7-1.4-4.6-3.4-6z"/><path class="c" d="M6.6 11.2c-.3 1.6-.3 3.4 0 5M9 13.2c2.1-.2 4.2-.2 6.2 0M9.1 16.4c2 .2 4.1.2 6.1-.1"/><path class="f n" d="M6.4 2.6l11.1-.2.3 3.6-11.4.2z"/></svg></span> The Like’um Jar</a>
             </div>
             <div class="nav-explore-group">
               <h4>Community</h4>
@@ -916,6 +963,19 @@
     <a class="quick-link" href="/boosts.html"><span class="quick-link-icon" aria-hidden="true"><svg class="nav-ico" data-yi="boosts" viewBox="0 0 24 24" aria-hidden="true"><path class="f o" d="M14.2 1.4 4.6 12.4l6.4-.1-1.4 5.3 8.8-9.9-6.3.2z"/><path class="s m" d="M2.6 18.6c6.4-.5 12.6-.5 18.8.1"/><path class="s o" d="M9.7 17.8c.2 1.6-.6 2.8-2 3.8M10 18.6c1.3.9 2.9 1.2 4.3 2.7M9.8 19c0 1.3.3 2.3.9 3.2"/></svg></span> Boosts</a>
     <a class="quick-link" href="/stats.html"><span class="quick-link-icon" aria-hidden="true"><svg class="nav-ico" data-yi="stats" viewBox="0 0 24 24" aria-hidden="true"><path class="f o" d="M11.3 12.8V3.5c-4.9.2-8.6 4.3-8.5 9.2.2 5 4.2 8.7 9.2 8.6 4.8-.1 8.6-4 8.7-8.7z"/><path class="c" d="M11.4 8.2c-2.6.2-4.4 2.3-4.3 4.8.1 2.6 2.3 4.4 4.8 4.3 2.4-.1 4.2-1.9 4.4-4.3M11.4 10.9c-1.1.1-1.8 1-1.7 2 .1 1.1 1 1.8 2 1.7.9-.1 1.6-.8 1.7-1.7"/><path class="f r" d="M13.2 10.9V1.7c4.8.2 8.7 4.1 9 9.1z"/><path class="c" d="M13.3 6.1c2.4.1 4.3 2.1 4.6 4.6"/></svg></span> Stats</a>
   </div>
+  <!-- The Like'um Jar (Josh, 2026-12-21: "add the jar to the home page at the
+       top somewhere. make it fit in well"): one strip under the three doors,
+       the same cream pill. The line below reads fine without data;
+       home-umjar.js swaps in the live count and fills the little meter. -->
+  <div class="home-umjar-wrap"><a class="home-umjar" href="/likeum-jar">
+    <span class="home-umjar-icon" aria-hidden="true"><svg class="nav-ico" data-yi="jar" viewBox="0 0 24 24" aria-hidden="true"><path class="f o" d="M7.2 6.2c-2 1.4-3.3 3.3-3.4 6l-.1 6.4c0 2.3 1.6 3.2 8.3 3.2s8.3-.9 8.3-3.2l-.1-6.4c-.1-2.7-1.4-4.6-3.4-6z"/><path class="c" d="M6.6 11.2c-.3 1.6-.3 3.4 0 5M9 13.2c2.1-.2 4.2-.2 6.2 0M9.1 16.4c2 .2 4.1.2 6.1-.1"/><path class="f n" d="M6.4 2.6l11.1-.2.3 3.6-11.4.2z"/></svg></span>
+    <span class="home-umjar-text">
+      <span class="home-umjar-title">The Like’um Jar</span>
+      <span class="home-umjar-line" id="home-umjar-line">Every “um” and filler “like” on the show puts sats in the jar.</span>
+    </span>
+    <span class="home-umjar-meter" aria-hidden="true" hidden><span id="home-umjar-fill"></span></span>
+    <span class="home-umjar-cta">Peek in the jar →</span>
+  </a></div>
 </section>
 
 <!-- ══════════════════════════════ COMMUNITY + FEED RAILS ══════════════════════════════
@@ -1966,6 +2026,7 @@
      each loads as it nears the viewport, through the feed pages' own
      loaders, and opens the page's card in a modal. -->
 <script type="module" src="/assets/js/home-rails.js"></script>
+<script type="module" src="/assets/js/home-umjar.js"></script>
 <script type="module" src="/assets/js/home-boosts.js"></script>
 <script type="module" src="/assets/js/mixtape-section.js"></script>
 <script type="module" src="/assets/js/partners-section.js"></script>
