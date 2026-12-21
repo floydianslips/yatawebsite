@@ -158,6 +158,8 @@ export function normalizeJar(raw) {
         role: h.name === null ? null : (str(h.role, 30) || 'Host'),
         // On the tab: they agreed to pay for their own fillers.
         pays: h.pays === true,
+        // What they have paid into the jar toward their own tab.
+        paidIn: nonNeg(h.paid_in),
         ...c,
         fillers: c.ums + c.likes,
         pct: fillerPct(c.ums + c.likes, c.words),
@@ -169,7 +171,7 @@ export function normalizeJar(raw) {
   const chippedIn = normalizeChipIns(d.chipped_in)
   const hosts = hostRows.map((h) => {
     const covered = h.name != null ? nonNeg(chippedIn?.for[h.name]) : 0
-    return { ...h, share: all ? h.fillers / all : 0, covered, left: h.pays ? 0 : Math.max(0, h.sats - covered) }
+    return { ...h, share: all ? h.fillers / all : 0, covered, left: Math.max(0, h.sats - (h.pays ? h.paidIn : covered)) }
   })
 
   const ums = nonNeg(t.ums) || episodes.reduce((s, e) => s + e.ums, 0)

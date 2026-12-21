@@ -354,7 +354,9 @@
 // lb-v171 (2026-12-21): the Like'um Jar's strip under the home page's quick links
 //   (Josh: "add the jar to the home page at the top somewhere"), live from /api/um-jar
 //   through um-jar.js; home-umjar.js and um-jar.js are cached.
-const VERSION = 'lb-v171';
+// lb-v172 (2026-12-21): the jar page shows what a payer has paid toward their own
+//   tab (Josh: Permanerd's 20,740 sats "was permanerd paying"); um-jar.js is cached.
+const VERSION = 'lb-v172';
 const STATIC_CACHE = `${VERSION}-static`;
 const HTML_CACHE = `${VERSION}-html`;
 const WIDGET_CACHE = `${VERSION}-widgets`;

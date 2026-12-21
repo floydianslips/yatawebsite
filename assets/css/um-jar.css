@@ -238,7 +238,9 @@ a.umjar-award-who:hover { text-decoration: underline; }
 
 /* The fillers falling into the jar. */
 .umjar-jar-wrap { position: relative; cursor: pointer; }
-.umjar-bubbles { position: absolute; inset: -2.5rem 0 0; pointer-events: none; overflow: visible; z-index: 1; }
+/* Ends at the lid's top edge (um-jar-section.js sets its height): a word is
+   cut off there, as if it dropped in through the lid. */
+.umjar-bubbles { position: absolute; top: -2.5rem; left: 0; right: 0; height: 4.3rem; pointer-events: none; overflow: hidden; z-index: 1; }
 .umjar-bubble {
   position: absolute;
   top: 0;
@@ -252,13 +254,12 @@ a.umjar-award-who:hover { text-decoration: underline; }
   font-size: 0.95rem;
   white-space: nowrap;
   transform: translateX(-50%) rotate(var(--tilt, 0deg));
-  animation: umjar-drop 1.6s cubic-bezier(.5, 0, .9, .6) forwards;
+  animation: umjar-drop 1.3s cubic-bezier(.5, 0, .9, .6) forwards;
 }
 @keyframes umjar-drop {
   0%   { opacity: 0; transform: translate(-50%, -0.5rem) rotate(var(--tilt, 0deg)) scale(0.8); }
   15%  { opacity: 1; transform: translate(-50%, 0) rotate(var(--tilt, 0deg)) scale(1); }
-  70%  { opacity: 1; }
-  100% { opacity: 0; transform: translate(-50%, 7.5rem) rotate(calc(var(--tilt, 0deg) * -2)) scale(0.5); }
+  100% { opacity: 1; transform: translate(-50%, var(--fall, 4.5rem)) rotate(calc(var(--tilt, 0deg) * -1)) scale(0.9); }
 }
 @media (prefers-reduced-motion: reduce) {
   .umjar-bubble { display: none; }

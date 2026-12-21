@@ -115,7 +115,12 @@ const tabRaw = {
 const tj = normalizeJar(tabRaw)
 ok('tab: billed part read', tj.billed.ums === 6 && tj.billed.sats === 160 && tj.payers.join() === 'Permanerd,Oshi')
 ok('tab: an older file bills everything', (() => { const o = normalizeJar({ sats_per_um: 20, totals: { ums: 3, likes: 1 } }); return o.billed.ums === 3 && o.billed.sats === 80 })())
-ok('tab: payers flagged, guests left to cover', tj.hosts[0].pays === true && tj.hosts[0].left === 0 && tj.hosts[1].pays === false && tj.hosts[1].covered === 100 && tj.hosts[1].left === 20)
+ok('tab: payers flagged, guests left to cover', tj.hosts[0].pays === true && tj.hosts[0].paidIn === 0 && tj.hosts[0].left === 160 && tj.hosts[1].pays === false && tj.hosts[1].covered === 100 && tj.hosts[1].left === 20)
+ok('tab: a payer who paid in is paid up', (() => {
+  const o = normalizeJar({ ...tabRaw, hosts: [{ ...tabRaw.hosts[0], paid_in: 160 }, { ...tabRaw.hosts[1], paid_in: 999 }] })
+  return o.hosts[0].paidIn === 160 && o.hosts[0].left === 0 && o.hosts[1].left === 20 // a guest's paid_in is not their cover
+})())
+ok('tab: part paid leaves the rest', normalizeJar({ ...tabRaw, hosts: [{ ...tabRaw.hosts[0], paid_in: 60 }] }).hosts[0].left === 100)
 ok('chip-ins: read and ranked', tj.chippedIn.totalSats === 150 && tj.chippedIn.people[0].name === 'Kade' && tj.chippedIn.people[1].name === null && tj.chippedIn.recent[0].via === 'boost')
 ok('chip-ins: none known is null', normalizeChipIns(null) === null && normalizeJar({}).chippedIn === null)
 ok('chip-ins: a bad npub is dropped', normalizeChipIns({ people: [{ npub: 'javascript:x', sats: 5 }] }).people[0].npub === null)

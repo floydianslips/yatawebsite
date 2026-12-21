@@ -290,7 +290,7 @@ def test_build_output_shape():
     assert out["episodes"][1]["likes"] == 2 and out["episodes"][1]["words"] == 2000
     assert out["episodes"][1]["by_speaker"] == {"Permanerd": {"ums": 10, "likes": 2, "words": 2000}}
     assert out["episodes"][0]["per_minute"] == {"minute": 5, "fillers": 2}
-    assert out["hosts"] == [{"name": "Permanerd", "role": "Host", "pays": False, "ums": 10, "uhs": 0, "likes": 2, "words": 2000, "sats": 252},
+    assert out["hosts"] == [{"name": "Permanerd", "role": "Host", "pays": False, "paid_in": 0, "ums": 10, "uhs": 0, "likes": 2, "words": 2000, "sats": 252},
                             {"name": None, "ums": 3, "uhs": 0, "likes": 0, "words": 300, "sats": 63}]
 
 
@@ -325,6 +325,21 @@ def test_audio_pass_vtt_roundtrip_and_prompt():
     segs = uj.parse_cues(vtt)
     assert [s.text for s in segs] == ["Um, so, like, welcome.", "umm yeah"]
     assert sum(uj.count_ums(s.text) for s in segs) == 2 and segs[1].start == 3700
+
+
+def test_host_payments_leave_the_chip_ins_and_count_as_paid(tmp_path=None):
+    import tempfile
+    d = Path(tmp_path or tempfile.mkdtemp())
+    f = d / "jar-payments.txt"
+    f.write_text("# note\n20740@2026-12-21 = Permanerd  # his tab\nabcdef0123456789 = Oshi\nshort = Nobody\n")
+    picks = uj.load_host_payment_picks(f)
+    assert picks == [("20740@2026-12-21", "Permanerd"), ("abcdef0123456789", "Oshi")]
+    items = [{"sats": 20740, "date": "2026-12-21", "id": "ff00", "via": "tip"},
+             {"sats": 500, "date": "2026-12-01", "id": "abcdef0123456789aa", "via": "tip"},
+             {"sats": 10, "date": "2026-12-21", "id": "ee11", "via": "tip"}]
+    keep, paid = uj.split_host_payments(items, picks)
+    assert [k["sats"] for k in keep] == [10]
+    assert paid == {"Permanerd": 20740, "Oshi": 500}
 
 
 if __name__ == "__main__":

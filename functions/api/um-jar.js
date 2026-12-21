@@ -39,7 +39,8 @@ export async function onRequest(context) {
   try {
     const resp = await fetch(UPSTREAM_URL, {
       headers: { "User-Agent": "YATA-UmJar-Proxy/1.0" },
-      cf: { cacheTtl: 300, cacheEverything: true },
+      // Short: jar_listen.py refreshes the file within a minute of a payment.
+      cf: { cacheTtl: 30, cacheEverything: true },
       signal: ctrl.signal,
     });
     if (resp.status === 404) {
@@ -85,7 +86,7 @@ export async function onRequest(context) {
       headers: {
         ...cors,
         "Content-Type": "application/json; charset=utf-8",
-        "Cache-Control": "public, max-age=300",
+        "Cache-Control": "public, max-age=30",
       },
     });
   } catch (err) {

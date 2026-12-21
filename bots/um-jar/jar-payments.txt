@@ -1,0 +1,6 @@
+# Payments into the Like'um Jar that are a payer paying their own tab, not a
+# listener chipping in. One a line:  MATCH = Name
+# MATCH is a payment hash (12+ characters; `um_jar.py --list-tips` shows them)
+# or SATS@YYYY-MM-DD for that amount on that day.
+
+20740@2026-12-21 = Permanerd   # Josh, 2026-12-21: "it was permanerd paying"

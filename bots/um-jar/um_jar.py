@@ -829,6 +829,42 @@ def jar_tip_chip_ins(txs, own_hashes=()):
     return out
 
 
+# Josh, 2026-12-21: a 20,740-sat payment to the jar "was permanerd paying".
+# A payer paying their own tab is not a listener chipping in: list it here.
+HOST_PAYMENTS_FILE = HERE / "jar-payments.txt"
+
+
+def load_host_payment_picks(path=HOST_PAYMENTS_FILE):
+    """[(match, name)]: match is a payment-hash prefix (12+ characters) or
+    'SATS@YYYY-MM-DD' (that amount on that day)."""
+    out = []
+    if Path(path).exists():
+        for line in Path(path).read_text().splitlines():
+            line = line.split("#", 1)[0].strip()
+            if "=" not in line:
+                continue
+            match, name = (x.strip() for x in line.split("=", 1))
+            match = match.lower()
+            if name and (re.fullmatch(r"\d+@\d{4}-\d{2}-\d{2}", match) or re.fullmatch(r"[0-9a-f]{12,64}", match)):
+                out.append((match, name))
+    return out
+
+
+def split_host_payments(items, picks):
+    """(chip_ins, {name: sats}): the jar payments listed in jar-payments.txt
+    are the payers paying their tab; the rest stay listeners' chip-ins."""
+    keep, paid = [], {}
+    for it in items:
+        h = str(it.get("id") or "").lower()
+        day = f"{it.get('sats')}@{it.get('date')}"
+        who = next((n for m, n in picks if (h and h.startswith(m)) or m == day), None)
+        if who:
+            paid[who] = paid.get(who, 0) + it["sats"]
+        else:
+            keep.append(it)
+    return keep, paid
+
+
 def summarize_chip_ins(items, names, aliases=None, recent=20):
     """The page's `chipped_in`: total, each person's sats, who they covered."""
     people, for_whom, seen = {}, {}, set()
@@ -968,7 +1004,8 @@ def cost(c, config):
     return b["ums"] * um + b["likes"] * like
 
 
-def build_output(episodes, counts, state, config, balance, now=None, payers=None, chipped=None):
+def build_output(episodes, counts, state, config, balance, now=None, payers=None, chipped=None,
+                 host_paid=None):
     um_rate, like_rate = rates(config)
     pays = state.get("payments", {})
     keys = WORDS + ("uhs", "words")
@@ -1007,7 +1044,9 @@ def build_output(episodes, counts, state, config, balance, now=None, payers=None
                 mine[w] += got.get(w, 0)
         for w in keys:
             unnamed[w] += c.get("unnamed", {}).get(w, 0)
-    paid_total = sum(p.get("sats", 0) for p in pays.values() if p.get("status") == "paid")
+    host_paid = {_norm_name(k): v for k, v in (host_paid or {}).items()}
+    paid_total = (sum(p.get("sats", 0) for p in pays.values() if p.get("status") == "paid")
+                  + sum(host_paid.values()))
     payer_keys = {_norm_name(p) for p in (payers or [])}
     billed = {w: sum(r["billed"][w] for r in rows) for w in ("ums", "uhs", "likes")}
     return {
@@ -1033,7 +1072,8 @@ def build_output(episodes, counts, state, config, balance, now=None, payers=None
         # The jar's total by speaker (Josh: "the total broken down by speaker"):
         # each host's ums and likes and what they cost at the current rates.
         # Fillers from a transcript that names no one are one bucket, name None.
-        "hosts": [{"name": k, "role": roles.get(k, "Host"), "pays": _norm_name(k) in payer_keys, **v, "sats": v["ums"] * um_rate + v["likes"] * like_rate}
+        "hosts": [{"name": k, "role": roles.get(k, "Host"), "pays": _norm_name(k) in payer_keys, **v,
+                  "paid_in": host_paid.get(_norm_name(k), 0), "sats": v["ums"] * um_rate + v["likes"] * like_rate}
                   for k, v in sorted(hosts.items(), key=lambda kv: -(kv[1]["ums"] + kv[1]["likes"]))]
                  + ([{"name": None, **unnamed, "sats": unnamed["ums"] * um_rate + unnamed["likes"] * like_rate}]
                     if unnamed["ums"] + unnamed["likes"] else []),
@@ -1138,6 +1178,7 @@ def main(argv=None):
     ap.add_argument("--episode", type=int, help="show one episode's ums in context and stop")
     ap.add_argument("--no-push", action="store_true", help="write the JSON but do not push it to the VPS")
     ap.add_argument("--out", help="also copy the JSON here (on the VPS: the Caddy-served dir, with --no-push)")
+    ap.add_argument("--list-tips", action="store_true", help="list the jar's incoming payments (with hashes) and stop")
     ap.add_argument("--clear-pending", metavar="EP", help="forget a pending payment that did NOT go through")
     ap.add_argument("--mark-paid", metavar="EP", help="record a pending payment that DID go through")
     args = ap.parse_args(argv)
@@ -1165,6 +1206,14 @@ def main(argv=None):
             save_state(state)
             print(f"ep{key}: {'marked paid' if status else 'pending cleared'}")
             return 0
+
+    if args.list_tips:
+        txs = jar_incoming(config)
+        if txs is None:
+            raise SystemExit("could not list the jar's payments (UM_JAR_NWC with transaction history?)")
+        for t in jar_tip_chip_ins(txs):
+            print(f"  {t['date']}  {t['sats']:>8,} sats  {(t['id'] or '')[:16]}  {t['name'] or '-'}: {t['message'][:70]}")
+        return 0
 
     from feeds import LB
     hosts = [h.strip() for h in (config.get("UM_JAR_HOSTS") or DEFAULT_HOSTS).split(",") if h.strip()]
@@ -1228,17 +1277,21 @@ def main(argv=None):
     balance = jar_balance_sats(config)
     rows = load_boost_rows(config, lambda u, n: _safe_text(u, n))
     txs = jar_incoming(config)
-    chipped = None
+    chipped, host_paid = None, {}
     if rows is not None or txs is not None:
         names = list(dict.fromkeys(payers + [n for c in counts.values() for n in c["by_speaker"]]))
         own = [p.get("payment_hash") for p in state.get("payments", {}).values() if p.get("payment_hash")]
         found = boost_chip_ins(rows, load_jar_boost_picks()) + jar_tip_chip_ins(txs, own)
+        found, host_paid = split_host_payments(found, load_host_payment_picks())
+        for who, sats in host_paid.items():
+            print(f"  {who} paid in {sats} sats (jar-payments.txt)")
         name_npubs(found)
         chipped = summarize_chip_ins(found, names,
                                      alias_pairs(config.get("UM_JAR_ALIASES") or DEFAULT_ALIASES))
         print(f"  chipped in: {chipped['total_sats']} sats from {len(chipped['people'])} people "
               f"({chipped['count']} payments)")
-    out = build_output(episodes, counts, state, config, balance, payers=payers, chipped=chipped)
+    out = build_output(episodes, counts, state, config, balance, payers=payers, chipped=chipped,
+                       host_paid=host_paid)
     print(f"\n  jar: {out['totals']['ums']} ums, {out['totals']['likes']} likes, {out['totals']['paid_sats']} sats paid in, "
           f"balance {'unknown' if balance is None else f'{balance} sats'}")
     if args.dry_run:

@@ -111,7 +111,19 @@ function dropBubble(word) {
   const box = $('umjar-bubbles')
   if (!box) return
   const b = h('span', { class: 'umjar-bubble', text: word || BUBBLE_WORDS[bubbleTurn++ % BUBBLE_WORDS.length] })
-  b.style.setProperty('--x', `${35 + Math.random() * 30}%`)
+  // Words vanish at the top of the lid (Josh, 2026-12-21: "disappear at the
+  // top of the lid"): the bubbles' box ends at the lid's top edge and clips
+  // them there, and each lands somewhere across the lid.
+  const lid = document.querySelector('#umjar-figure .umjar-lid')?.getBoundingClientRect()
+  const at = box.getBoundingClientRect()
+  if (lid && lid.width) {
+    const lidTop = Math.max(0, lid.top - at.top)
+    box.style.height = `${lidTop}px`
+    b.style.setProperty('--fall', `${lidTop + 4}px`)
+    b.style.setProperty('--x', `${lid.left - at.left + lid.width * (0.25 + Math.random() * 0.5)}px`)
+  } else {
+    b.style.setProperty('--x', `${35 + Math.random() * 30}%`)
+  }
   b.style.setProperty('--tilt', `${Math.round(Math.random() * 30 - 15)}deg`)
   b.addEventListener('animationend', () => b.remove())
   box.appendChild(b)
@@ -171,7 +183,8 @@ function drawHosts(j) {
   const canCover = !!j.address
   $('umjar-hosts-list').replaceChildren(...j.hosts.map((p) => {
     const tab = p.name == null ? null
-      : p.pays ? 'on the tab'
+      : p.pays ? (p.paidIn && !p.left ? `paid up · ${fmt(p.paidIn)} sats in`
+        : p.paidIn ? `on the tab · ${fmt(p.paidIn)} of ${fmt(p.sats)} sats paid` : 'on the tab')
         : p.covered ? `on the house · ${fmt(p.covered)} sats covered by listeners`
           : 'on the house'
     const li = row(speakerName(p.name), p.share, describeCounts(p), p.sats,
@@ -198,6 +211,7 @@ function drawTab(j) {
   $('umjar-tab-text').replaceChildren(
     h('strong', { text: `${names} agreed to pay ${plural(j.satsPerUm, 'sat')} per filler.` }), ' ',
     `Their tab: ${describeCounts(j.billed)}, or ${fmt(j.billed.sats)} sats.`,
+    j.paidSats ? ` So far they’ve paid in ${fmt(j.paidSats)} sats.` : '',
     (free.ums + free.likes) ? ` Everyone else’s ${describeCounts(free)} (${fmt(freeSats)} sats) are on the house, unless a listener covers them.` : '',
   )
   box.hidden = false
