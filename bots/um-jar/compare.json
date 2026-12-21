@@ -1,0 +1,151 @@
+{
+ "generated_at": "2026-12-21T23:00:37Z",
+ "model": "large-v3-turbo",
+ "per_show": 3,
+ "shows": [
+  {
+   "name": "The Joe Rogan Experience",
+   "feed": "https://feeds.megaphone.fm/GLT1412515089",
+   "ums": 207,
+   "uhs": 99,
+   "likes": 622,
+   "words": 96253,
+   "ums_per_100": 0.22,
+   "fillers_per_100": 0.86,
+   "episodes": [
+    {
+     "title": "#2599 - Lucy Biggers",
+     "date": "2026-12-19",
+     "ums": 61,
+     "uhs": 16,
+     "likes": 418,
+     "words": 35874
+    },
+    {
+     "title": "#2598 - Dave Smith",
+     "date": "2026-12-18",
+     "ums": 62,
+     "uhs": 32,
+     "likes": 169,
+     "words": 31217
+    },
+    {
+     "title": "#2597 - Timothy Alberino",
+     "date": "2026-12-17",
+     "ums": 84,
+     "uhs": 51,
+     "likes": 35,
+     "words": 29162
+    }
+   ]
+  },
+  {
+   "name": "Chad and Reeds Podcast",
+   "feed": "https://serve.podhome.fm/rss/7c6f7875-2b73-491e-b32c-e2c8d6e91d53",
+   "ums": 556,
+   "uhs": 165,
+   "likes": 228,
+   "words": 79233,
+   "ums_per_100": 0.7,
+   "fillers_per_100": 0.99,
+   "episodes": [
+    {
+     "title": "018. slapps",
+     "date": "2026-12-18",
+     "ums": 154,
+     "uhs": 51,
+     "likes": 94,
+     "words": 24367
+    },
+    {
+     "title": "017. Poverty Buttons",
+     "date": "2026-12-11",
+     "ums": 217,
+     "uhs": 56,
+     "likes": 66,
+     "words": 27835
+    },
+    {
+     "title": "016. vibing it into the site",
+     "date": "2026-12-04",
+     "ums": 185,
+     "uhs": 58,
+     "likes": 68,
+     "words": 27031
+    }
+   ]
+  },
+  {
+   "name": "Bitcoin And",
+   "feed": "https://serve.podhome.fm/rss/43a4f801-04a3-5897-bc32-9f905e163a36",
+   "ums": 257,
+   "uhs": 206,
+   "likes": 46,
+   "words": 33625,
+   "ums_per_100": 0.76,
+   "fillers_per_100": 0.9,
+   "episodes": [
+    {
+     "title": "Spaces Protocol: Own Your Digital Identity with Bitcoin",
+     "date": "2026-12-16",
+     "ums": 242,
+     "uhs": 193,
+     "likes": 37,
+     "words": 18534
+    },
+    {
+     "title": "I Have Trust Issues | Bitcoin News",
+     "date": "2026-12-15",
+     "ums": 5,
+     "uhs": 3,
+     "likes": 2,
+     "words": 6726
+    },
+    {
+     "title": "Permission to Do Math: Bitcoin Security | Bitcoin News",
+     "date": "2026-12-14",
+     "ums": 10,
+     "uhs": 10,
+     "likes": 7,
+     "words": 8365
+    }
+   ]
+  },
+  {
+   "name": "Local Bitcoiners",
+   "feed": "https://serve.podhome.fm/rss/56fbb1aa-da79-5e4b-bebc-3b934ab8914c",
+   "ums": 808,
+   "uhs": 351,
+   "likes": 214,
+   "words": 67298,
+   "ums_per_100": 1.2,
+   "fillers_per_100": 1.52,
+   "episodes": [
+    {
+     "title": "The Nine Forms of Capital: Meetups, Podcasting and Nostr | Ep. 041",
+     "date": "2026-12-16",
+     "ums": 152,
+     "uhs": 52,
+     "likes": 39,
+     "words": 18758
+    },
+    {
+     "title": "ATL BitLab and Repping Your Region w/Stephen: Atlanta, GA | Ep. 040",
+     "date": "2026-12-09",
+     "ums": 377,
+     "uhs": 167,
+     "likes": 71,
+     "words": 22875
+    },
+    {
+     "title": "PlebLab and Embracing DIY Culture in Bitcoin w/Car: Austin, TX | Ep. 039",
+     "date": "2026-12-02",
+     "ums": 279,
+     "uhs": 132,
+     "likes": 104,
+     "words": 25665
+    }
+   ]
+  }
+ ]
+}
