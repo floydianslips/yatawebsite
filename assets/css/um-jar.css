@@ -128,8 +128,8 @@
  * episode's bar split into its ums (orange) and likes (green). */
 .umjar-label-text { font-size: 24px; }
 .umjar-label-small { font-size: 16px; }
-.umjar-words { margin-top: 1.75rem; }
-.umjar-words h2 {
+.umjar-words, .umjar-compare { margin-top: 1.75rem; }
+.umjar-words h2, .umjar-compare h2 {
   font-family: 'IM Fell English SC', Georgia, serif;
   font-weight: normal;
   font-size: 1.5rem;
@@ -196,6 +196,24 @@
 .umjar-meter:not([hidden]) .umjar-meter-needle { left: var(--at, 0%); }
 .umjar-meter-scale { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--muted); margin-top: 0.35rem; }
 .umjar-meter-verdict { margin-top: 0.5rem; }
+/* Where everyday talk sits (ums and uhs per 100 words), for comparison. */
+.umjar-meter-everyday {
+  position: absolute;
+  top: -0.3rem;
+  bottom: -0.3rem;
+  left: var(--at, 85%);
+  border-left: 2px dashed var(--muted);
+}
+.umjar-meter-everyday span {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  transform: translateX(-50%);
+  font-size: 0.72rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.umjar-meter-vs { margin-top: 0.4rem; font-size: 0.92rem; color: var(--muted); }
 .umjar-meter-label { font-family: 'IM Fell English SC', Georgia, serif; color: var(--navy); font-size: 1.15rem; }
 
 .umjar-award-list { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(12.5rem, 1fr)); gap: 0.8rem; }
@@ -332,3 +350,10 @@ a.umjar-award-who:hover { text-decoration: underline; }
 .umjar-chipped-recent li { padding: 0.5rem 0.8rem; border-left: 3px solid var(--green); background: var(--cream); border-radius: 0 8px 8px 0; }
 .umjar-chip-who { display: block; font-size: 0.82rem; color: var(--muted); }
 .umjar-chipped-recent q { color: var(--text); }
+
+/* How YATA stacks up: YATA's bar in navy, everyday talk dashed. */
+.umjar-compare-note { font-size: 0.92rem; color: var(--muted); margin: 0.2rem 0 0.6rem; }
+.umjar-compare .umjar-host.is-yata .umjar-host-name { font-weight: bold; color: var(--navy); }
+.umjar-compare .umjar-host.is-yata .umjar-bar::after { background: var(--navy); }
+.umjar-compare .umjar-host.is-everyday .umjar-bar::after { background: transparent; border: 2px dashed var(--muted); box-sizing: border-box; }
+.umjar-compare .umjar-host.is-everyday .umjar-host-name { font-style: italic; }

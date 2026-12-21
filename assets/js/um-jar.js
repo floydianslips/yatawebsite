@@ -69,6 +69,35 @@ export const METER_BANDS = [
   { upTo: Infinity, label: 'Like, totally um' },
 ]
 
+// How often people um and uh in everyday conversation, for comparison (Josh,
+// 2026-12-21: "I want to put the average on the site"). Bortfeld, Leon,
+// Bloom, Schober & Brennan (2001), "Disfluency rates in conversation", Table 2:
+// 2.56 fillers (uh, um) per 100 words, from 48 pairs, about 192,000 words.
+// A fixed figure from a published study: nothing updates it.
+export const EVERYDAY_UMS = {
+  per100: 2.56,
+  source: 'Bortfeld et al., 2001',
+  url: 'https://researchconnect.stonybrook.edu/en/publications/disfluency-rates-in-conversation-effects-of-age-relationship-topi/',
+}
+
+// Ums and uhs (not likes) per 100 words: the figure the study counted.
+export function umsPer100(ums, words) {
+  return words > 0 ? (ums / words) * 100 : null
+}
+
+// Other podcasts heard and counted the same way (bots/um-jar/compare.py), with
+// YATA and everyday talk among them, most ums per 100 words first.
+export function compareRows(raw, yata) {
+  const shows = (raw && Array.isArray(raw.shows) ? raw.shows : [])
+    .filter((s) => s && typeof s.name === 'string' && s.name.trim() && nonNeg(s.words) > 0)
+    .map((s) => ({ name: str(s.name, 80), per100: umsPer100(nonNeg(s.ums), nonNeg(s.words)), episodes: nonNeg(s.episodes), words: nonNeg(s.words) }))
+  if (!shows.length) return []
+  const rows = [...shows, { name: 'Everyday conversation', per100: EVERYDAY_UMS.per100, everyday: true }]
+  const ours = yata && umsPer100(nonNeg(yata.ums), nonNeg(yata.words))
+  if (ours != null) rows.push({ name: 'YATA', per100: ours, yata: true, episodes: nonNeg(yata.episodes), words: nonNeg(yata.words) })
+  return rows.sort((a, b) => b.per100 - a.per100)
+}
+
 export function meter(p) {
   if (p == null) return { at: 0, label: 'Not counted yet' }
   const band = METER_BANDS.find((b) => p < b.upTo) || METER_BANDS[METER_BANDS.length - 1]
@@ -214,6 +243,7 @@ export function normalizeJar(raw) {
     paidSats: paid,
     hosts,
     episodes,
+    compare: compareRows(d.compare, { ums, words, episodes: episodes.length }),
     anyUnnamed: hosts.some((h) => h.name === null) || episodes.some((e) => !e.speakers && e.fillers > 0),
   }
 }

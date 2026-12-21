@@ -97,6 +97,18 @@ one run. It runs as the `yata-umjar-listen` systemd service; its log is
 `journalctl -u yata-umjar-listen`. `um_jar.py` takes a lock (`.run.lock`), so
 a refresh waits for the nightly run instead of racing it.
 
+## Comparing with other podcasts
+
+`compare.py` hears the latest full episodes (3 by default) of each show in
+`compare-shows.txt` with the same model, prompt and counting rules as YATA,
+and writes `compare.json`, which `um_jar.py` folds into the page's data
+("How YATA stacks up"). Run it where there is a GPU:
+
+    bots/um-jar/run-audio-pass.sh compare
+
+then commit `compare.json` and pull on the VPS. What it heard is kept in
+`compare-audio/` (gitignored), so a rerun only hears new episodes.
+
 ## If a payment is left pending
 
 A payment the wallet didn't confirm (a crash, a lost reply) is saved as

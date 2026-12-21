@@ -342,6 +342,20 @@ def test_host_payments_leave_the_chip_ins_and_count_as_paid(tmp_path=None):
     assert paid == {"Permanerd": 20740, "Oshi": 500}
 
 
+def test_load_compare_trims_and_computes_rates():
+    import tempfile
+    f = Path(tempfile.mkdtemp()) / "compare.json"
+    assert uj.load_compare(f) is None
+    f.write_text(json.dumps({"generated_at": "2026-12-21T00:00:00Z", "model": "large-v3-turbo", "shows": [
+        {"name": "Other Show", "feed": "https://x", "ums": 30, "uhs": 10, "likes": 10, "words": 1000,
+         "episodes": [{}, {}]},
+        {"name": "No words", "ums": 3, "words": 0}, "junk"]}))
+    got = uj.load_compare(f)
+    assert got["shows"] == [{"name": "Other Show", "ums": 30, "uhs": 10, "likes": 10, "words": 1000,
+                             "episodes": 2, "ums_per_100": 3.0, "fillers_per_100": 4.0}]
+    assert "feed" not in got["shows"][0]
+
+
 if __name__ == "__main__":
     import pytest
     sys.exit(pytest.main([__file__, "-q"]))

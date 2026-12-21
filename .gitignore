@@ -125,3 +125,4 @@ data/*.donor.json
 .venv-whisper/
 bots/um-jar/audio-large-v3/
 bots/um-jar/.run.lock
+bots/um-jar/compare-audio/

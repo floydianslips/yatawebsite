@@ -2,6 +2,7 @@
 # Runs audio_pass.py with the venv's NVIDIA libraries on the library path
 # (pip's nvidia-cublas-cu12 / nvidia-cudnn-cu12 are not on it by default).
 # Usage, from anywhere:  bots/um-jar/run-audio-pass.sh [audio_pass.py options]
+#                   or:  bots/um-jar/run-audio-pass.sh compare [compare.py options]
 # The venv is .venv-whisper at the repo root, else $UM_JAR_PYTHON.
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
@@ -18,4 +19,7 @@ if [ -n "$libs" ]; then
   export LD_LIBRARY_PATH="$libs${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 fi
 cd "$here"
-exec "$py" audio_pass.py "$@"
+# "run-audio-pass.sh compare …" hears the other shows instead (compare.py).
+script=audio_pass.py
+if [ "${1:-}" = compare ]; then script=compare.py; shift; fi
+exec "$py" "$script" "$@"

@@ -356,7 +356,11 @@
 //   through um-jar.js; home-umjar.js and um-jar.js are cached.
 // lb-v172 (2026-12-21): the jar page shows what a payer has paid toward their own
 //   tab (Josh: Permanerd's 20,740 sats "was permanerd paying"); um-jar.js is cached.
-const VERSION = 'lb-v172';
+// lb-v173 (2026-12-21): the Filler-o-meter compares the show with everyday talk
+//   (2.56 ums and uhs per 100 words, Bortfeld et al. 2001); um-jar.js is cached.
+// lb-v174 (2026-12-21): the jar page's "How YATA stacks up" (Josh: "check against a
+//   list of podcasts to compare"), from bots/um-jar/compare.py; um-jar.js is cached.
+const VERSION = 'lb-v174';
 const STATIC_CACHE = `${VERSION}-static`;
 const HTML_CACHE = `${VERSION}-html`;
 const WIDGET_CACHE = `${VERSION}-widgets`;

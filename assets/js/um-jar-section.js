@@ -4,7 +4,7 @@
 import {
   BUBBLE_WORDS,
   normalizeJar, fillFraction, nextMilestone, ummiest, fmt, plural, minuteLabel, speakerName, describeCounts,
-  pctLabel, everyLabel, meter, awards, chipperName, coverComment,
+  pctLabel, everyLabel, meter, awards, chipperName, coverComment, EVERYDAY_UMS, umsPer100,
 } from '/assets/js/um-jar.js'
 import { invoiceAmountProblem } from '/assets/js/bolt11-amount.js'
 
@@ -82,6 +82,19 @@ function drawMeter(j) {
   $('umjar-meter-label').textContent = `${m.label}:`
   $('umjar-meter-every').textContent = `${everyLabel(j.ums + j.likes, j.words)}, across ${fmt(j.words)} words.`
   $('umjar-meter-dial').setAttribute('aria-label', `Filler-o-meter at ${pctLabel(j.pct)}: ${m.label}`)
+  // Compared with everyday talk: ums and uhs only, as the study counted.
+  const ours = umsPer100(j.ums, j.words)
+  const vs = $('umjar-meter-vs')
+  if (vs && ours != null) {
+    $('umjar-meter-everyday').style.setProperty('--at', `${(meter(EVERYDAY_UMS.per100).at * 100).toFixed(1)}%`)
+    const word = ours < EVERYDAY_UMS.per100 * 0.9 ? 'less than' : ours > EVERYDAY_UMS.per100 * 1.1 ? 'more than' : 'about as much as'
+    vs.replaceChildren(
+      `In everyday conversation people say “um” or “uh” about ${EVERYDAY_UMS.per100.toFixed(1)} times in every 100 words (`,
+      h('a', { href: EVERYDAY_UMS.url, target: '_blank', rel: 'noopener', text: EVERYDAY_UMS.source }),
+      `). On YATA it’s ${ours.toFixed(1)}, so the show ums ${word} the average person.`)
+    vs.hidden = false
+    $('umjar-meter-everyday').hidden = false
+  }
   $('umjar-meter').hidden = false
 }
 
@@ -168,6 +181,27 @@ function row(name, share, countText, sats, cls = '', sub = null) {
     h('span', { class: 'umjar-host-sats', text: `${fmt(sats)} sats` }),
     h('span', { class: 'umjar-host-share', text: `${Math.round(share * 100)}%` }),
   ])
+}
+
+// How YATA stacks up against other podcasts (Josh, 2026-12-21).
+function drawCompare(j) {
+  const box = $('umjar-compare')
+  if (!box) return
+  if (!j.compare.length) { box.hidden = true; return }
+  const top = Math.max(...j.compare.map((r) => r.per100)) || 1
+  $('umjar-compare-list').replaceChildren(...j.compare.map((r) => {
+    const bar = h('span', { class: 'umjar-bar', 'aria-hidden': 'true' })
+    bar.style.setProperty('--w', `${Math.round((r.per100 / top) * 100)}%`)
+    const sub = r.everyday ? 'study average, counted by hand'
+      : `${plural(r.episodes, 'episode')} · ${fmt(r.words)} words`
+    return h('li', { class: 'umjar-host' + (r.yata ? ' is-yata' : r.everyday ? ' is-everyday' : '') }, [
+      h('span', { class: 'umjar-host-name' }, [r.name, h('small', { class: 'umjar-host-sub', text: sub })]),
+      bar,
+      h('span', { class: 'umjar-host-ums', text: r.per100.toFixed(1) }),
+      h('span', { class: 'umjar-host-sats', text: 'per 100 words' }),
+    ])
+  }))
+  box.hidden = false
 }
 
 function drawWords(j) {
@@ -361,6 +395,7 @@ async function load() {
   setFill(j.jarSats)
   drawStats(j)
   drawMeter(j)
+  drawCompare(j)
   drawAwards(j)
   drawTip(j)
   drawWords(j)

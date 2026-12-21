@@ -2,6 +2,7 @@
 import {
   normalizeJar, fillFraction, nextMilestone, isLightningAddress, ummiest, minuteLabel, speakerName, UNNAMED, describeCounts,
   fillerPct, pctLabel, everyLabel, meter, awards, MIN_WORDS_FOR_AWARD, BUBBLE_WORDS, normalizeChipIns, chipperName, coverComment,
+  EVERYDAY_UMS, umsPer100, compareRows,
 } from '../assets/js/um-jar.js'
 
 let fails = 0
@@ -121,6 +122,14 @@ ok('tab: a payer who paid in is paid up', (() => {
   return o.hosts[0].paidIn === 160 && o.hosts[0].left === 0 && o.hosts[1].left === 20 // a guest's paid_in is not their cover
 })())
 ok('tab: part paid leaves the rest', normalizeJar({ ...tabRaw, hosts: [{ ...tabRaw.hosts[0], paid_in: 60 }] }).hosts[0].left === 100)
+ok('everyday ums: the study figure, with a link', EVERYDAY_UMS.per100 === 2.56 && EVERYDAY_UMS.url.startsWith('https://'))
+ok('umsPer100', umsPer100(1736, 227846).toFixed(2) === '0.76' && umsPer100(5, 0) === null)
+ok('compare: none is empty', compareRows(null, { ums: 1, words: 100 }).length === 0 && normalizeJar({}).compare.length === 0)
+ok('compare: YATA and everyday talk ranked in', (() => {
+  const r = compareRows({ shows: [{ name: 'Big Show', ums: 300, words: 10000, episodes: 3 }, { name: '', ums: 1, words: 9 }, { name: 'Nowords', ums: 5, words: 0 }] },
+    { ums: 76, words: 10000, episodes: 24 })
+  return r.map((x) => x.name).join() === 'Big Show,Everyday conversation,YATA' && r[2].yata === true && r[1].everyday === true && r[0].per100 === 3
+})())
 ok('chip-ins: read and ranked', tj.chippedIn.totalSats === 150 && tj.chippedIn.people[0].name === 'Kade' && tj.chippedIn.people[1].name === null && tj.chippedIn.recent[0].via === 'boost')
 ok('chip-ins: none known is null', normalizeChipIns(null) === null && normalizeJar({}).chippedIn === null)
 ok('chip-ins: a bad npub is dropped', normalizeChipIns({ people: [{ npub: 'javascript:x', sats: 5 }] }).people[0].npub === null)

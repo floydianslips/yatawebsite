@@ -953,6 +953,32 @@ def jar_incoming(config):
         return None
 
 
+# Other podcasts, heard and counted the same way by compare.py (Josh,
+# 2026-12-21: "is there a way to check against a list of podcasts to compare?").
+COMPARE_FILE = HERE / "compare.json"
+
+
+def load_compare(path=COMPARE_FILE):
+    """compare.json trimmed for the page: [{name, ums, uhs, likes, words,
+    episodes, ums_per_100, fillers_per_100}], or None when there is none."""
+    try:
+        data = json.loads(Path(path).read_text())
+    except (OSError, ValueError):
+        return None
+    shows = []
+    for s in data.get("shows") or ():
+        if not isinstance(s, dict) or not s.get("name") or not s.get("words"):
+            continue
+        shows.append({"name": str(s["name"])[:80],
+                      **{k: int(s.get(k) or 0) for k in ("ums", "uhs", "likes", "words")},
+                      "episodes": len(s.get("episodes") or ()),
+                      "ums_per_100": round(int(s.get("ums") or 0) / int(s["words"]) * 100, 2),
+                      "fillers_per_100": round((int(s.get("ums") or 0) + int(s.get("likes") or 0)) / int(s["words"]) * 100, 2)})
+    if not shows:
+        return None
+    return {"generated_at": data.get("generated_at"), "model": data.get("model"), "shows": shows}
+
+
 # ---------------------------------------------------------------------------
 # State, output, payments
 # ---------------------------------------------------------------------------
@@ -1292,6 +1318,7 @@ def main(argv=None):
               f"({chipped['count']} payments)")
     out = build_output(episodes, counts, state, config, balance, payers=payers, chipped=chipped,
                        host_paid=host_paid)
+    out["compare"] = load_compare()
     print(f"\n  jar: {out['totals']['ums']} ums, {out['totals']['likes']} likes, {out['totals']['paid_sats']} sats paid in, "
           f"balance {'unknown' if balance is None else f'{balance} sats'}")
     if args.dry_run:
