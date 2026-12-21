@@ -11,7 +11,10 @@ moment, and keeps taking the likes from Podhome's transcript.
 
 It sends nothing anywhere: the MP3 is downloaded from the show's own feed and
 transcribed on this machine. A GPU makes it quick (an hour of audio in a few
-minutes on an RTX laptop with large-v3); on a CPU use a small model.
+minutes on an RTX laptop). Every episode is heard with large-v3-turbo (Josh,
+2026-12-20: "run all the episodes through this model for consistency"): on
+ep 21 and 24 it kept as many fillers as large-v3 (153 vs 146, 24 vs 21 ums),
+where medium.en dropped nearly all (8, 0), and it fits the VPS.
 
 Setup, once:   pip install faster-whisper requests
                (first run downloads the model from Hugging Face; for an NVIDIA
@@ -21,7 +24,7 @@ Usage:
   python3 audio_pass.py                    # every episode not heard yet, newest first
   python3 audio_pass.py --episode 24       # one episode (again, if already heard)
   python3 audio_pass.py --limit 1          # just the newest one not heard yet
-  python3 audio_pass.py --model small.en --device cpu
+  python3 audio_pass.py --device cpu --compute-type int8   # the VPS
 Then run um_jar.py as usual.
 """
 
@@ -129,7 +132,8 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description="Transcribe YATA episodes with the fillers kept.")
     ap.add_argument("--episode", type=int, help="this episode only, even if heard before")
     ap.add_argument("--limit", type=int, default=0, help="at most this many episodes this run")
-    ap.add_argument("--model", default="large-v3", help="faster-whisper model (large-v3, medium.en, small.en…)")
+    ap.add_argument("--model", default="large-v3-turbo",
+                    help="faster-whisper model; keep every episode on the same one (medium.en drops ums)")
     ap.add_argument("--device", default="auto", choices=["auto", "cuda", "cpu"])
     ap.add_argument("--compute-type", default="auto")
     args = ap.parse_args(argv)

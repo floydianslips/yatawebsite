@@ -67,7 +67,8 @@ filler, sats go into a jar: an Alby Hub sub-wallet of its own. The page is
 
    `run-audio-pass.sh` puts the NVIDIA libraries on the library path. On a
    machine without a GPU, skip the two `nvidia-` packages and add
-   `--device cpu --model small.en`.
+   `--device cpu --compute-type int8`. Every episode uses the same model,
+   large-v3-turbo (the default): medium.en and smaller drop most ums.
 4. **A dry run:** `python3 um_jar.py --dry-run` prints every episode's count
    and what `--pay` would pay, and pays nothing.
 5. **The first live payment:** `python3 um_jar.py --pay --limit 1`. This

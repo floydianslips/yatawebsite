@@ -476,7 +476,10 @@ and `/umjar` 301 there); code and data keep the `um-jar` names. Setup is in
   credited person the transcript never names, if exactly one; else to a
   `name: null` bucket the page shows as "Speaker not named". `hosts[].role`
   is the best credit (Host, Guest Host, Guest). Counts come from the final
-  mixed MP3 only, never per-host tracks (Josh, 2026-12-20).
+  mixed MP3 only, never per-host tracks (Josh, 2026-12-20). Every episode is
+  heard by large-v3-turbo, int8 (audio_pass.py default): medium.en dropped
+  nearly every um (ep 21: 8 vs 146), turbo matched large-v3 (153). The VPS
+  runs it nightly (`yata-umjar.timer`, MemoryMax=1200M plus a 4 GB swap file).
 - **Who pays:** only `UM_JAR_PAYERS` (default Permanerd,Oshi) are billed, at
   `UM_JAR_SATS_PER_UM` (default 20; likes default to the same). Each count's
   `billed` part is theirs, plus the unnamed lines when everyone the episode
