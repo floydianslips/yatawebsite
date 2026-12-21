@@ -16,6 +16,7 @@ formatted kind-1 notes to Nostr crediting the senders.
 | `top-boosts/` | Leaderboard: biggest single boosts of all time | manual |
 | `weekly-recap/` | Leaderboard: most-sat episodes (a.k.a. "episodesats") | manual |
 | `profiles/` | Resolves a kind-0 for every npub the site displays into `data/profiles.json` | daily, 09:45 UTC |
+| `um-jar/` | The Like'um Jar: hears each episode (`audio_pass.py`, Whisper), counts the hosts' ums and filler likes, pays the jar sub-wallet per filler (`--pay` only) and writes `data/um-jar.json` for `/likeum-jar` | nightly |
 
 The three leaderboards are typically fired together via `run-leaderboards.sh`
 about an hour before the weekly YATA recording.

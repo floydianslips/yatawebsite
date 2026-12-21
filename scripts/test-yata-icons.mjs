@@ -46,7 +46,7 @@ const footer = read('partials/footer.html')
 ok('footer has no emoji icons', !/[🎙🎧📡✉🟣💻⚡]/u.test(footer))
 ok('footer: 11 icons', (footer.match(COPY_RE) || []).length === 11)
 const nav = read('partials/nav.html')
-ok('nav: 13 icons', (nav.match(COPY_RE) || []).length === 13)
+ok('nav: 14 icons', (nav.match(COPY_RE) || []).length === 14)
 const index = read('index.html')
 ok('quick links draw their icons', /class="quick-link-icon" aria-hidden="true"><svg class="nav-ico" data-yi="episodes"/.test(index))
 for (const rel of ['index.html', 'episodes.html', 'functions/_middleware.js']) {

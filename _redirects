@@ -16,3 +16,8 @@
 # is a spoken URL, so it keeps working.
 /merch          /market                 301
 /merch.html     /market                 301
+
+# The Like'um Jar started life as the Um Jar (2026-12-20). /um-jar is a
+# spoken URL, so it keeps working.
+/um-jar         /likeum-jar             301
+/umjar          /likeum-jar             301

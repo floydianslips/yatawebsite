@@ -96,6 +96,10 @@ data/fountain-api.csv
 data/zaps.csv
 data/meetups.csv
 data/zapped-notes-cache.json
+# The Um Jar's count (bots/um-jar/um_jar.py): served from the VPS via /api/um-jar.
+data/um-jar.json
+# What bots/um-jar/audio_pass.py heard (regenerable from the episodes' audio).
+bots/um-jar/audio/
 
 # Atomic-write temp files (sats-log writes via mkstemp + os.replace; a crash
 # mid-write could leave one behind — never commit it).
@@ -118,3 +122,5 @@ scratchpad/
 
 # backfill_donor_notes.py dry-run output (regenerable; the sats-log autopush adds data/ wholesale)
 data/*.donor.json
+.venv-whisper/
+bots/um-jar/audio-large-v3/
