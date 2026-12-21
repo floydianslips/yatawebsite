@@ -82,6 +82,7 @@ sys.path.insert(0, str(HERE.parent / "shared"))
 
 CREDENTIALS_FILE = Path.home() / ".config/nostr-bots/credentials.env"
 STATE_FILE = HERE / "state.json"
+LOCK_FILE = HERE / ".run.lock"
 OUT_JSON = REPO_ROOT / "data" / "um-jar.json"
 REMOTE_NAME = "um-jar.json"
 VPS_KEY_FILE = Path.home() / ".ssh" / "relay_mynostr_ed25519"
@@ -1140,6 +1141,12 @@ def main(argv=None):
     ap.add_argument("--clear-pending", metavar="EP", help="forget a pending payment that did NOT go through")
     ap.add_argument("--mark-paid", metavar="EP", help="record a pending payment that DID go through")
     args = ap.parse_args(argv)
+
+    # One run at a time: the nightly run and jar_listen.py's refreshes both
+    # write the JSON (and a --pay run, state.json). Held until exit.
+    import fcntl
+    lock = open(LOCK_FILE, "w")
+    fcntl.flock(lock, fcntl.LOCK_EX)
 
     config = load_config(CREDENTIALS_FILE)
     state = load_state()

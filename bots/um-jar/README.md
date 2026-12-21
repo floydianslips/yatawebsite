@@ -87,6 +87,16 @@ backlog was run. Nightly, in yata's crontab:
 
     0 3 * * * cd $HOME/yatawebsite && .venv/bin/python bots/um-jar/audio_pass.py --device cpu --compute-type int8 --limit 1 >> $HOME/um-jar.log 2>&1; .venv/bin/python bots/um-jar/um_jar.py >> $HOME/um-jar.log 2>&1
 
+## Updating the moment sats land
+
+`jar_listen.py` keeps a connection open to the jar's NWC relay and waits for
+Alby Hub's payment notifications (turn on "Receive wallet notifications" for
+the jar connection). On a received payment it reruns `um_jar.py` (never with
+`--pay`), so the page catches up in about a minute. A burst of payments makes
+one run. It runs as the `yata-umjar-listen` systemd service; its log is
+`journalctl -u yata-umjar-listen`. `um_jar.py` takes a lock (`.run.lock`), so
+a refresh waits for the nightly run instead of racing it.
+
 ## If a payment is left pending
 
 A payment the wallet didn't confirm (a crash, a lost reply) is saved as
