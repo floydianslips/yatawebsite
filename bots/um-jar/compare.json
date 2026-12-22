@@ -1,53 +1,17 @@
 {
- "generated_at": "2026-12-21T23:00:37Z",
+ "generated_at": "2026-12-22T05:39:19Z",
  "model": "large-v3-turbo",
  "per_show": 3,
  "shows": [
   {
-   "name": "The Joe Rogan Experience",
-   "feed": "https://feeds.megaphone.fm/GLT1412515089",
-   "ums": 207,
-   "uhs": 99,
-   "likes": 622,
-   "words": 96253,
-   "ums_per_100": 0.22,
-   "fillers_per_100": 0.86,
-   "episodes": [
-    {
-     "title": "#2599 - Lucy Biggers",
-     "date": "2026-12-19",
-     "ums": 61,
-     "uhs": 16,
-     "likes": 418,
-     "words": 35874
-    },
-    {
-     "title": "#2598 - Dave Smith",
-     "date": "2026-12-18",
-     "ums": 62,
-     "uhs": 32,
-     "likes": 169,
-     "words": 31217
-    },
-    {
-     "title": "#2597 - Timothy Alberino",
-     "date": "2026-12-17",
-     "ums": 84,
-     "uhs": 51,
-     "likes": 35,
-     "words": 29162
-    }
-   ]
-  },
-  {
    "name": "Chad and Reeds Podcast",
    "feed": "https://serve.podhome.fm/rss/7c6f7875-2b73-491e-b32c-e2c8d6e91d53",
-   "ums": 556,
-   "uhs": 165,
-   "likes": 228,
-   "words": 79233,
-   "ums_per_100": 0.7,
-   "fillers_per_100": 0.99,
+   "ums": 1651,
+   "uhs": 555,
+   "likes": 1722,
+   "words": 361575,
+   "ums_per_100": 0.46,
+   "fillers_per_100": 0.93,
    "episodes": [
     {
      "title": "018. slapps",
@@ -72,6 +36,126 @@
      "uhs": 58,
      "likes": 68,
      "words": 27031
+    },
+    {
+     "title": "015. ask your agents",
+     "date": "2026-11-20",
+     "ums": 73,
+     "uhs": 24,
+     "likes": 76,
+     "words": 23427
+    },
+    {
+     "title": "014. What is a musicL playlist?",
+     "date": "2026-11-13",
+     "ums": 66,
+     "uhs": 24,
+     "likes": 84,
+     "words": 19716
+    },
+    {
+     "title": "013. Leveling up",
+     "date": "2026-11-06",
+     "ums": 57,
+     "uhs": 19,
+     "likes": 179,
+     "words": 19368
+    },
+    {
+     "title": "012. Stay Awhile",
+     "date": "2026-10-30",
+     "ums": 99,
+     "uhs": 52,
+     "likes": 207,
+     "words": 24220
+    },
+    {
+     "title": "011. Leading with culture",
+     "date": "2026-10-23",
+     "ums": 57,
+     "uhs": 18,
+     "likes": 149,
+     "words": 21643
+    },
+    {
+     "title": "010. Jihobbyist 2.0 Electric Boostaloo",
+     "date": "2026-10-09",
+     "ums": 115,
+     "uhs": 46,
+     "likes": 45,
+     "words": 25184
+    },
+    {
+     "title": "009. yawn-boarding",
+     "date": "2026-10-02",
+     "ums": 66,
+     "uhs": 21,
+     "likes": 68,
+     "words": 18922
+    },
+    {
+     "title": "008. What is the Value of a podcast?",
+     "date": "2026-09-25",
+     "ums": 68,
+     "uhs": 18,
+     "likes": 119,
+     "words": 20323
+    },
+    {
+     "title": "007. The show must go one",
+     "date": "2026-09-18",
+     "ums": 172,
+     "uhs": 96,
+     "likes": 13,
+     "words": 13463
+    },
+    {
+     "title": "006. I play favorites :)",
+     "date": "2026-09-11",
+     "ums": 56,
+     "uhs": 14,
+     "likes": 104,
+     "words": 21170
+    },
+    {
+     "title": "005. Set it and forget it",
+     "date": "2026-09-04",
+     "ums": 53,
+     "uhs": 7,
+     "likes": 96,
+     "words": 19493
+    },
+    {
+     "title": "004. Your new \"favorite\" app",
+     "date": "2026-08-28",
+     "ums": 73,
+     "uhs": 15,
+     "likes": 127,
+     "words": 15409
+    },
+    {
+     "title": "003. Dimly LIT",
+     "date": "2026-08-21",
+     "ums": 47,
+     "uhs": 13,
+     "likes": 112,
+     "words": 15060
+    },
+    {
+     "title": "002. Idea Economy",
+     "date": "2026-08-15",
+     "ums": 65,
+     "uhs": 19,
+     "likes": 59,
+     "words": 15009
+    },
+    {
+     "title": "001. Chad and Reed Start a Podcast",
+     "date": "2026-08-10",
+     "ums": 28,
+     "uhs": 4,
+     "likes": 56,
+     "words": 9935
     }
    ]
   },
@@ -114,12 +198,12 @@
   {
    "name": "Local Bitcoiners",
    "feed": "https://serve.podhome.fm/rss/56fbb1aa-da79-5e4b-bebc-3b934ab8914c",
-   "ums": 808,
-   "uhs": 351,
-   "likes": 214,
-   "words": 67298,
-   "ums_per_100": 1.2,
-   "fillers_per_100": 1.52,
+   "ums": 11096,
+   "uhs": 5067,
+   "likes": 2024,
+   "words": 889954,
+   "ums_per_100": 1.25,
+   "fillers_per_100": 1.47,
    "episodes": [
     {
      "title": "The Nine Forms of Capital: Meetups, Podcasting and Nostr | Ep. 041",
@@ -144,6 +228,310 @@
      "uhs": 132,
      "likes": 104,
      "words": 25665
+    },
+    {
+     "title": "Bitcoin Meetup Essentials: Starting & Growing Meetups Revisited | Ep. 038",
+     "date": "2026-11-25",
+     "ums": 215,
+     "uhs": 115,
+     "likes": 60,
+     "words": 23573
+    },
+    {
+     "title": "Vancouver Recap: What Perseverance Looks Like | Ep. 037",
+     "date": "2026-11-18",
+     "ums": 227,
+     "uhs": 130,
+     "likes": 56,
+     "words": 24668
+    },
+    {
+     "title": "There is no Secret Ingredient w/Curtis & Leo: Vancouver, BC | Ep. 036",
+     "date": "2026-11-11",
+     "ums": 209,
+     "uhs": 103,
+     "likes": 38,
+     "words": 20111
+    },
+    {
+     "title": "Bitcoin is Secret Knowledge w/James: Chilliwack, BC | Ep. 035",
+     "date": "2026-11-04",
+     "ums": 334,
+     "uhs": 126,
+     "likes": 61,
+     "words": 21180
+    },
+    {
+     "title": "VanCity Inflation Mints Meetups w/Kurtis and Fustler: Vancouver, BC | Ep. 034",
+     "date": "2026-10-28",
+     "ums": 310,
+     "uhs": 121,
+     "likes": 57,
+     "words": 23729
+    },
+    {
+     "title": "The Succession of Bitcoin Culture | Ep. 033",
+     "date": "2026-10-21",
+     "ums": 347,
+     "uhs": 154,
+     "likes": 44,
+     "words": 24498
+    },
+    {
+     "title": "The Death Throes of Toxic Maximalism w/Johnny: Pittsburgh PA | Ep. 032",
+     "date": "2026-10-14",
+     "ums": 178,
+     "uhs": 90,
+     "likes": 22,
+     "words": 19939
+    },
+    {
+     "title": "Curiosity Freed the Cat w/Business Cat: Central PA | Ep. 031",
+     "date": "2026-10-07",
+     "ums": 266,
+     "uhs": 120,
+     "likes": 67,
+     "words": 24668
+    },
+    {
+     "title": "You Can Just Do Things w/Average Gary: Middletown, VA | Ep. 030",
+     "date": "2026-09-30",
+     "ums": 282,
+     "uhs": 118,
+     "likes": 56,
+     "words": 24797
+    },
+    {
+     "title": "Cooking Up Community at Nostr Valley w/Seth: State College, PA | Ep. 029",
+     "date": "2026-09-23",
+     "ums": 284,
+     "uhs": 111,
+     "likes": 64,
+     "words": 24214
+    },
+    {
+     "title": "Reducing Friction and Increasing Velocity builds Culture | Ep. 028",
+     "date": "2026-09-09",
+     "ums": 274,
+     "uhs": 155,
+     "likes": 44,
+     "words": 25299
+    },
+    {
+     "title": "Quiet on Quantum Loud on Privacy w/Satsie and Armin: Boston, MA | Ep. 027",
+     "date": "2026-09-02",
+     "ums": 203,
+     "uhs": 92,
+     "likes": 58,
+     "words": 24343
+    },
+    {
+     "title": "Fedimint Socratic Seminar w/Justin: Minneapolis, MN | Ep. 026",
+     "date": "2026-08-27",
+     "ums": 467,
+     "uhs": 172,
+     "likes": 54,
+     "words": 24732
+    },
+    {
+     "title": "Bitdevs are Bitcoin Meetups w/Shinobi: Chicago, IL | Ep. 025",
+     "date": "2026-08-19",
+     "ums": 232,
+     "uhs": 110,
+     "likes": 52,
+     "words": 21443
+    },
+    {
+     "title": "Meetups Decentralize Bitcoin Culture | Ep. 024",
+     "date": "2026-08-12",
+     "ums": 220,
+     "uhs": 135,
+     "likes": 31,
+     "words": 26833
+    },
+    {
+     "title": "Michigan Meetup Roundtable w/Buffalo: Grand Rapids, MI | Ep. 023",
+     "date": "2026-08-05",
+     "ums": 556,
+     "uhs": 245,
+     "likes": 43,
+     "words": 22066
+    },
+    {
+     "title": "Getting Lucky with Meetups w/Jacob: Indianapolis, IN | Ep. 022",
+     "date": "2026-07-29",
+     "ums": 337,
+     "uhs": 128,
+     "likes": 57,
+     "words": 24756
+    },
+    {
+     "title": "The Great Lakes Megalopolis w/Matthew D: Ann Arbor, MI | Ep. 021",
+     "date": "2026-07-22",
+     "ums": 390,
+     "uhs": 223,
+     "likes": 28,
+     "words": 22368
+    },
+    {
+     "title": "Chicago Bitcoin Collective w/Jon, Brady & Foise: Chicago, IL | Ep. 020",
+     "date": "2026-07-16",
+     "ums": 316,
+     "uhs": 176,
+     "likes": 28,
+     "words": 23151
+    },
+    {
+     "title": "Recording the Revolution w/Shannon: Columbus, OH | Ep. 019",
+     "date": "2026-07-08",
+     "ums": 253,
+     "uhs": 147,
+     "likes": 54,
+     "words": 22760
+    },
+    {
+     "title": "Upping Your Meetup Game w/Steve, Scott & Tali: Louisville, KY | Ep. 018",
+     "date": "2026-07-01",
+     "ums": 216,
+     "uhs": 91,
+     "likes": 33,
+     "words": 21600
+    },
+    {
+     "title": "The Subjective Value of Meetups w/Clay Seal: Cincinnati, OH | Ep. 017",
+     "date": "2026-06-24",
+     "ums": 226,
+     "uhs": 122,
+     "likes": 62,
+     "words": 24157
+    },
+    {
+     "title": "Parallel Systems for Silent Bitcoiners w/Bit_ish: Cleveland, OH | Ep. 016",
+     "date": "2026-06-17",
+     "ums": 288,
+     "uhs": 113,
+     "likes": 27,
+     "words": 23467
+    },
+    {
+     "title": "Privacy is Sovereignty w/Btcwrestle: Columbia, SC | Ep. 015",
+     "date": "2026-06-10",
+     "ums": 353,
+     "uhs": 163,
+     "likes": 63,
+     "words": 21919
+    },
+    {
+     "title": "Permaculture for Bitcoin Culture w/Sourcenode: Greenville, SC | Ep. 014",
+     "date": "2026-06-04",
+     "ums": 59,
+     "uhs": 49,
+     "likes": 28,
+     "words": 20665
+    },
+    {
+     "title": "Big Upsides, Small Risks: The Value of Bitcoin Meetups | Ep. 013",
+     "date": "2026-05-27",
+     "ums": 20,
+     "uhs": 18,
+     "likes": 27,
+     "words": 23515
+    },
+    {
+     "title": "Leveraging Social Capital in Charlotte & Peru: Charlotte, NC | Ep. 012",
+     "date": "2026-05-21",
+     "ums": 329,
+     "uhs": 128,
+     "likes": 62,
+     "words": 27993
+    },
+    {
+     "title": "Attendee to Organizer to Conference Host: Portland, OR | Ep. 011",
+     "date": "2026-05-13",
+     "ums": 195,
+     "uhs": 80,
+     "likes": 48,
+     "words": 18318
+    },
+    {
+     "title": "Evolution & Development of a Meetup: Niagara Canada | Ep. 010",
+     "date": "2026-05-09",
+     "ums": 483,
+     "uhs": 249,
+     "likes": 65,
+     "words": 26135
+    },
+    {
+     "title": "Growing Slow Builds Strong Communities: KC Bitcoiners | Ep. 009",
+     "date": "2026-05-02",
+     "ums": 268,
+     "uhs": 150,
+     "likes": 90,
+     "words": 23359
+    },
+    {
+     "title": "Making Meetups Fun & Sustainable: Bitcoin Bay | Ep. 008",
+     "date": "2026-04-22",
+     "ums": 298,
+     "uhs": 138,
+     "likes": 31,
+     "words": 16393
+    },
+    {
+     "title": "How Meetups can Benefit from V4V, Nostr and Valuechains | Ep. 007",
+     "date": "2026-04-15",
+     "ums": 156,
+     "uhs": 60,
+     "likes": 28,
+     "words": 14396
+    },
+    {
+     "title": "Grassroots Recap: Philly Suburbs & Bitcoin Park Nashville | Ep. 006",
+     "date": "2026-04-08",
+     "ums": 217,
+     "uhs": 87,
+     "likes": 53,
+     "words": 15852
+    },
+    {
+     "title": "The Meetup Is the Farmer's Market: Kansas City, MO | Ep. 005",
+     "date": "2026-03-25",
+     "ums": 389,
+     "uhs": 141,
+     "likes": 84,
+     "words": 19464
+    },
+    {
+     "title": "Cypherpunks Write Code: AI, Meetups & the Meshtadel | Ep. 004",
+     "date": "2026-03-12",
+     "ums": 155,
+     "uhs": 50,
+     "likes": 40,
+     "words": 14544
+    },
+    {
+     "title": "Meetups & Podcasts are the Signal: Ottawa, CA | Ep. 003",
+     "date": "2026-02-26",
+     "ums": 143,
+     "uhs": 82,
+     "likes": 54,
+     "words": 14538
+    },
+    {
+     "title": "Meetups are the Ultimate Web of Trust: Jersey City, NJ | Ep. 002",
+     "date": "2026-02-16",
+     "ums": 347,
+     "uhs": 131,
+     "likes": 28,
+     "words": 15029
+    },
+    {
+     "title": "001. Starting and Growing Meetups | Western MA and South Bend, IN",
+     "date": "2026-02-02",
+     "ums": 246,
+     "uhs": 93,
+     "likes": 13,
+     "words": 12184
     }
    ]
   }

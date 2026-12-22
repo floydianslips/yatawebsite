@@ -43,15 +43,19 @@ FEED_MAX_BYTES = 40 * 1024 * 1024  # some big shows' feeds are tens of MB
 
 
 def load_shows(path=SHOWS_FILE):
-    """[(name, feed_url)] from 'Name | https://feed' lines."""
+    """[(name, feed_url, how_many)] from 'Name | https://feed' lines, with an
+    optional third field: a number of latest episodes, or 'all' (Josh,
+    2026-12-21: the small shows' "entire catalogue"). how_many is None
+    for --per-show, 0 for all."""
     out = []
     for line in Path(path).read_text().splitlines():
         line = line.split("#", 1)[0].strip()
-        if "|" not in line:
+        parts = [x.strip() for x in line.split("|")]
+        if len(parts) < 2 or not parts[0] or not parts[1].startswith("https://"):
             continue
-        name, url = (x.strip() for x in line.split("|", 1))
-        if name and url.startswith("https://"):
-            out.append((name, url))
+        n = parts[2].lower() if len(parts) > 2 else ""
+        how = 0 if n == "all" else int(n) if n.isdigit() and int(n) > 0 else None
+        out.append((parts[0], parts[1], how))
     return out
 
 
@@ -75,7 +79,7 @@ def duration_minutes(text):
 
 
 def latest_episodes(rss, n, min_minutes=MIN_MINUTES):
-    """The n newest items with audio and at least min_minutes (when the feed
+    """The n newest (n=0: all) items with audio and at least min_minutes (when the feed
     says how long), newest first: [{key, title, date, audio, minutes}]."""
     eps = []
     for item in re.findall(r"<item\b[^>]*>([\s\S]*?)</item>", rss):
@@ -100,7 +104,7 @@ def latest_episodes(rss, n, min_minutes=MIN_MINUTES):
     eps.sort(key=lambda e: e["when"], reverse=True)
     for e in eps:
         del e["when"]
-    return eps[:n]
+    return eps[:n] if n else eps
 
 
 def count_vtt(vtt):
@@ -147,7 +151,7 @@ def main(argv=None):
 
     model = None
     shows = []
-    for name, feed in load_shows():
+    for name, feed, how_many in load_shows():
         print(f"{name}: reading {feed}", flush=True)
         try:
             r = requests.get(feed, timeout=60, headers={"User-Agent": "YATA-Bots/1.0 (+https://youarethealgo.com)"})
@@ -159,7 +163,7 @@ def main(argv=None):
         folder = HEARD_DIR / slug(name)
         folder.mkdir(parents=True, exist_ok=True)
         heard = []
-        for ep in latest_episodes(rss, args.per_show):
+        for ep in latest_episodes(rss, args.per_show if how_many is None else how_many):
             vtt_path = folder / f"{ep['key']}.vtt"
             if not vtt_path.exists():
                 if args.count_only:
@@ -191,7 +195,7 @@ def main(argv=None):
     out = {
         "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "model": args.model,
-        "per_show": args.per_show,
+        "per_show": args.per_show,  # the default; a show may ask for more
         "shows": sorted(shows, key=lambda s: s["ums_per_100"] or 0),
     }
     OUT_FILE.write_text(json.dumps(out, indent=1, ensure_ascii=False) + "\n")

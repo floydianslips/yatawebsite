@@ -1,9 +1,11 @@
 # Shows the Like'um Jar compares YATA with (compare.py). One a line:
-#   Name | RSS feed (https)
+#   Name | RSS feed (https) | how many episodes (optional: a number, or all;
+#                               the default is compare.py --per-show, 3)
 # Josh, 2026-12-21: "chad and reed's podcast, local bitcoiners, the bitcoin and
-# podcast, and joe rogan".
+# podcast, and joe rogan"; the two small shows whole: "can local bitcoiners and
+# chad and reed's be done for the entire catalogue".
 
-Local Bitcoiners | https://serve.podhome.fm/rss/56fbb1aa-da79-5e4b-bebc-3b934ab8914c
+Local Bitcoiners | https://serve.podhome.fm/rss/56fbb1aa-da79-5e4b-bebc-3b934ab8914c | all
 Bitcoin And | https://serve.podhome.fm/rss/43a4f801-04a3-5897-bc32-9f905e163a36
 The Joe Rogan Experience | https://feeds.megaphone.fm/GLT1412515089
-Chad and Reeds Podcast | https://serve.podhome.fm/rss/7c6f7875-2b73-491e-b32c-e2c8d6e91d53
+Chad and Reeds Podcast | https://serve.podhome.fm/rss/7c6f7875-2b73-491e-b32c-e2c8d6e91d53 | all

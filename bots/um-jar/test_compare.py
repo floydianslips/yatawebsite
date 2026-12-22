@@ -35,6 +35,7 @@ def test_latest_full_episodes_newest_first():
     assert eps[0]["date"] == "2026-12-21" and eps[0]["audio"] == "https://a/3.mp3"
     assert len(eps[0]["key"]) == 12 and eps[0]["key"] != eps[1]["key"]
     assert [e["title"] for e in cp.latest_episodes(RSS, 5)][-1] == "Ep 1"  # no duration: kept
+    assert len(cp.latest_episodes(RSS, 0)) == 3                            # 0: all of them
 
 
 def test_count_vtt_and_summary():
@@ -49,8 +50,10 @@ def test_count_vtt_and_summary():
 
 def test_load_shows():
     f = Path(tempfile.mkdtemp()) / "shows.txt"
-    f.write_text("# c\nA Show | https://a/feed  # note\nBad | http://insecure\nnobar\n")
-    assert cp.load_shows(f) == [("A Show", "https://a/feed")]
+    f.write_text("# c\nA Show | https://a/feed  # note\nBad | http://insecure\nnobar\n"
+                 "Small | https://s/feed | all\nSome | https://m/feed | 5\nOdd | https://o/feed | lots\n")
+    assert cp.load_shows(f) == [("A Show", "https://a/feed", None), ("Small", "https://s/feed", 0),
+                                ("Some", "https://m/feed", 5), ("Odd", "https://o/feed", None)]
 
 
 if __name__ == "__main__":
