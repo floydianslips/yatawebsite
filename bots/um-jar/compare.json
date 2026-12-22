@@ -1,8 +1,44 @@
 {
- "generated_at": "2026-12-22T05:39:19Z",
+ "generated_at": "2026-12-22T15:21:23Z",
  "model": "large-v3-turbo",
  "per_show": 3,
  "shows": [
+  {
+   "name": "The Joe Rogan Experience",
+   "feed": "https://feeds.megaphone.fm/GLT1412515089",
+   "ums": 207,
+   "uhs": 99,
+   "likes": 622,
+   "words": 96253,
+   "ums_per_100": 0.22,
+   "fillers_per_100": 0.86,
+   "episodes": [
+    {
+     "title": "#2599 - Lucy Biggers",
+     "date": "2026-12-19",
+     "ums": 61,
+     "uhs": 16,
+     "likes": 418,
+     "words": 35874
+    },
+    {
+     "title": "#2598 - Dave Smith",
+     "date": "2026-12-18",
+     "ums": 62,
+     "uhs": 32,
+     "likes": 169,
+     "words": 31217
+    },
+    {
+     "title": "#2597 - Timothy Alberino",
+     "date": "2026-12-17",
+     "ums": 84,
+     "uhs": 51,
+     "likes": 35,
+     "words": 29162
+    }
+   ]
+  },
   {
    "name": "Chad and Reeds Podcast",
    "feed": "https://serve.podhome.fm/rss/7c6f7875-2b73-491e-b32c-e2c8d6e91d53",

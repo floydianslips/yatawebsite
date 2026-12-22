@@ -56,6 +56,18 @@ def test_load_shows():
                                 ("Some", "https://m/feed", 5), ("Odd", "https://o/feed", None)]
 
 
+def test_a_show_not_counted_this_run_keeps_its_last_numbers(tmp_path=None):
+    import tempfile
+    d = Path(tmp_path or tempfile.mkdtemp())
+    p = d / "compare.json"
+    p.write_text(__import__("json").dumps({"shows": [{"name": "Rogan", "ums_per_100": 0.2}, {"name": "Gone", "ums_per_100": 1},
+                                        {"name": "LB", "ums_per_100": 1.2}]}))
+    new = [{"name": "LB", "ums_per_100": 1.25}]
+    got = cp.keep_earlier(new, ["LB", "Rogan"], p)
+    assert [s["name"] for s in got] == ["LB", "Rogan"] and got[0]["ums_per_100"] == 1.25
+    assert cp.keep_earlier(new, ["LB"], d / "missing.json") == new
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

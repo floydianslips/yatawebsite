@@ -137,6 +137,21 @@ def summarize(name, feed, episodes):
     }
 
 
+def keep_earlier(shows, listed, path):
+    """A listed show this run could not count (its feed was down, a download
+    failed, --count-only with nothing heard) keeps its last numbers instead of
+    dropping off the page. A show taken out of compare-shows.txt goes."""
+    try:
+        before = json.loads(Path(path).read_text(encoding="utf-8")).get("shows") or []
+    except (OSError, ValueError):
+        return shows
+    have = {s["name"] for s in shows}
+    kept = [s for s in before if isinstance(s, dict) and s.get("name") in listed and s["name"] not in have]
+    for s in kept:
+        print(f"{s['name']}: not counted this run, keeping its last numbers")
+    return shows + kept
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--per-show", type=int, default=3, help="latest full episodes to hear per show")
@@ -192,6 +207,7 @@ def main(argv=None):
             print(f"  → {s['ums_per_100']} ums per 100 words over {len(heard)} episodes")
             shows.append(s)
 
+    shows = keep_earlier(shows, [n for n, *_ in load_shows()], OUT_FILE)
     out = {
         "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "model": args.model,
