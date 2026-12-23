@@ -142,9 +142,9 @@ await ok('a settled keysend under another hash re-keys the 30078 and the leg', (
 })
 await ok('invoices are fetched with the rich comment, cut by truncateComment', () => {
   assert.equal((src.match(/formatBoostComment\(/g) || []).length, 3)
-  // the show's own invoice leg gets its comment from showLegComment, in both
-  // the presign and the run paths
-  assert.equal((src.match(/await showLegComment\(/g) || []).length, 2)
+  // the show's own invoice leg gets its comment from showLegComment, in
+  // the presign, the run and the "Pay with any wallet" paths
+  assert.equal((src.match(/await showLegComment\(/g) || []).length, 3)
   assert.ok(src.includes('fetchBoostDescriptor('))
   assert.ok(!/comment\.slice\(0, allowed\)/.test(src))
 })

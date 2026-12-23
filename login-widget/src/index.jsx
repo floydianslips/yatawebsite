@@ -64,8 +64,8 @@ const pageListeners = new Set()    // window.LBLogin.onChange: the publicUser co
 // ⚠️ WHAT THE PAGES GET OF THE MEMBER, AND WHAT THEY MAY HAVE SIGNED (the
 // Coordinator's review after the Primal worm, 2026-12-09). `window.LBLogin`
 // is reachable by any script on the origin, so it never hands out the NDK
-// instance or the NDKUser (whose `.ndk.signer` holds the nsec, or the NIP-46
-// client secret): `getUser()` and `onChange` give a plain copy, and the
+// instance or the NDKUser (whose `.ndk.signer` holds the NIP-46 client
+// secret): `getUser()` and `onChange` give a plain copy, and the
 // pages' one use of the signer beyond signing, encryption, has its own
 // narrow method. And it signs only the kinds the pages ask for: a reply
 // (1), a legacy DM (4), a repost (6) or generic repost (16), a like (7), a

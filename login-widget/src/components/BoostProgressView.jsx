@@ -95,6 +95,8 @@ export default function BoostProgressView({
   // { url, filename } when the boost carried a voice message: the done screen
   // offers the booster a copy of what they sent (Reed's ask, 2026-11-28).
   voiceCopy = null,
+  // The donor paid an invoice from their own app ("Pay with any wallet").
+  paidElsewhere = false,
 }) {
   const totalWeight = recipients.reduce((acc, r) => acc + (r?.splitWeight || 0), 0) || 1
   const total = recipients.length
@@ -160,7 +162,7 @@ export default function BoostProgressView({
 
         {allOk && (
           <>
-            <p className="text-base font-semibold text-[var(--ok,#2f7a3a)]">⚡ Boost delivered!</p>
+            <p className="text-base font-semibold text-[var(--ok,#2f7a3a)]">{paidElsewhere ? '⚡ Paid! Your boost is in.' : '⚡ Boost delivered!'}</p>
             <p className="text-xs text-[var(--muted,#6b5a3e)]">
               All {total} {total === 1 ? 'recipient' : 'recipients'} paid
               ({totalSats.toLocaleString()} sats). Thanks for the support.

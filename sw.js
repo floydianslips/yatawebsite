@@ -360,7 +360,11 @@
 //   (2.56 ums and uhs per 100 words, Bortfeld et al. 2001); um-jar.js is cached.
 // lb-v174 (2026-12-21): the jar page's "How YATA stacks up" (Josh: "check against a
 //   list of podcasts to compare"), from bots/um-jar/compare.py; um-jar.js is cached.
-const VERSION = 'lb-v174';
+// lb-v175 (2026-12-22): the login screen no longer offers to paste an nsec (Josh).
+// Bump evicts the cached widget bundle that still shows the field. Same version: the
+// wallet and login screens in plain words, with "New to this? Get a wallet" steps, and
+// "Pay with any wallet" on the show boost (an invoice as a QR code).
+const VERSION = 'lb-v175';
 const STATIC_CACHE = `${VERSION}-static`;
 const HTML_CACHE = `${VERSION}-html`;
 const WIDGET_CACHE = `${VERSION}-widgets`;

@@ -320,7 +320,12 @@ async function payNodeLegViaKeysend({ leg, update, baseResult, wallet, episodeMe
  * The burner strips the npub (a burner cannot vouch for it); the bots recover
  * attribution from the boost receipt's claimed sender (_classify_website).
  */
-async function publishLegMetadata({ paymentHash, leg, donorNpub, message, pageUrl, extraTags, burnerSk, allowUserSign = true }) {
+async function publishLegMetadata(params) {
+  return publishSignedBoostagram(await signLegMetadata(params))
+}
+
+/** The signing half, for a caller that needs the event itself. */
+async function signLegMetadata({ paymentHash, leg, donorNpub, message, pageUrl, extraTags, burnerSk, allowUserSign = true }) {
   let signed = null
   if (donorNpub && allowUserSign) {
     try {
@@ -351,8 +356,78 @@ async function publishLegMetadata({ paymentHash, leg, donorNpub, message, pageUr
     })
     signed = signDonationBoostagramWithBurner(template, burnerSk)
   }
-  return publishSignedBoostagram(signed)
+  return signed
 }
+
+/** Can this boost be paid with one invoice from an unconnected wallet? Only
+ *  when the whole of it goes to the show's own address: a split would need the
+ *  donor to scan one code per recipient. */
+export function canPayWithAnyWallet(recipients) {
+  return Array.isArray(recipients) && recipients.length === 1
+    && recipients[0]?.type === 'lnaddress' && shouldPublishMetadata(recipients[0].address)
+}
+
+/**
+ * "Pay with any wallet" (Josh, 2026-12-22): fetch the show's invoice and put
+ * the boost's kind 30078 on the relays, BEFORE the donor sees anything they
+ * could pay. The bots skip a payment with no 30078, and here nothing else is
+ * coming: the donor may pay and never return to this page. So unlike a leg
+ * paid by a connected wallet, a record no relay took stops the boost, with
+ * nothing paid.
+ *
+ * Returns the invoice plus the `presigned` bundle submitBoost takes once it is
+ * paid, so the settled boost goes through the same queue (note, receipt) as
+ * any other. Always an invoice, never a keysend, whatever wallet is connected.
+ * Throws with a message fit to show.
+ */
+export async function prepareShowInvoice({
+  recipients, totalMsats, message, donorNpub, pageUrl, episodeMeta, boostSession, wireSenderName = '', lnurlCache,
+}) {
+  if (!canPayWithAnyWallet(recipients)) throw new Error('This boost can’t be paid with a single code.')
+  const leg = { recipient: recipients[0], index: 0, msats: totalMsats }
+  const { address } = leg.recipient
+  const meta = lnurlCache?.[address] || await fetchLnurlMeta(address)
+  if (typeof meta.minSendable === 'number' && totalMsats < meta.minSendable) {
+    throw new Error(`The smallest boost this can take is ${Math.ceil(meta.minSendable / 1000).toLocaleString()} sats.`)
+  }
+  if (typeof meta.maxSendable === 'number' && totalMsats > meta.maxSendable) {
+    throw new Error(`The largest boost this can take is ${Math.floor(meta.maxSendable / 1000).toLocaleString()} sats.`)
+  }
+  const comment = await showLegComment({
+    leg, allowed: meta.commentAllowed || 0, episodeMeta, message, wireSenderName, boostSession, totalMsats,
+  })
+  const { pr, verify } = await fetchLnurlInvoice(meta.callback, totalMsats, comment, address)
+  const paymentHash = bolt11PaymentHash(pr)
+  if (!paymentHash) throw new Error('We got an invoice we couldn’t read. Nothing was paid. Try again.')
+
+  const burnerSk = generateBurnerKeypair().sk
+  let signedEvent
+  try {
+    signedEvent = await signLegMetadata({
+      paymentHash, leg, donorNpub, message, pageUrl, burnerSk,
+      extraTags: buildLegExtraTags({ episodeMeta, boostSession, legIndex: 0, legCount: 1, totalMsats }),
+    })
+  } finally {
+    burnerSk.fill(0)
+  }
+  let { published } = await publishSignedBoostagram(signedEvent)
+  if (!published) ({ published } = await publishSignedBoostagram(signedEvent))
+  if (!published) throw new Error('We couldn’t save your boost message, so we stopped before you paid. Try again in a moment.')
+
+  return {
+    invoice: pr,
+    paymentHash,
+    verifyUrl: verify || null,
+    presigned: { boostSession, byAddress: { [address]: { invoice: pr, signedEvent, verify: verify || null } } },
+  }
+}
+
+/** The adapter submitBoost gets for an invoice the donor has ALREADY paid from
+ *  their own app: it sends nothing and reports what the verify URL proved. */
+export const PAID_ELSEWHERE_WALLET = Object.freeze({
+  kind: 'invoice',
+  payInvoice: async () => ({ preimage: null, settled: true }),
+})
 
 /**
  * The show's OWN lightning address (META_PUBLISH_ALLOWLIST) paid as a keysend,
@@ -845,15 +920,19 @@ async function runLeg({
     // we'd tell the donor "nothing was charged" and invite a double-paying
     // retry — exactly the bug this replaces.
     let preimage = null
+    let paidElsewhere = false
     let payError = null
     try {
       const payRes = await wallet.payInvoice({ invoice })
       preimage = payRes?.preimage || null
+      // Only PAID_ELSEWHERE_WALLET is believed without a preimage: a real
+      // wallet's reply is never proof on its own.
+      paidElsewhere = wallet === PAID_ELSEWHERE_WALLET && payRes?.settled === true
     } catch (e) {
       payError = e
     }
 
-    if (preimage) {
+    if (preimage || paidElsewhere) {
       update({ status: STATUSES.PAID })
       return { ...baseResult }
     }

@@ -181,10 +181,17 @@ async function probe(nwcUri) {
  */
 export async function connect(nwcUri, currentUser) {
   if (typeof nwcUri !== 'string' || !nwcUri.startsWith('nostr+walletconnect://')) {
-    throw new Error('That doesn\'t look like a NWC connection string. It should start with nostr+walletconnect://')
+    throw new Error('That isn\'t a wallet connection code. Look for one starting with nostr+walletconnect://')
   }
 
-  const { client, alias } = await probe(nwcUri)
+  // SDK and relay errors mean nothing to the reader; log the real one.
+  let client, alias
+  try {
+    ({ client, alias } = await probe(nwcUri))
+  } catch (e) {
+    console.warn('[lb-nwc] probe failed', scrubSecrets(String(e?.message || e)))
+    throw new Error('We couldn\'t reach your wallet. Open the app, copy a new code and try again.')
+  }
 
   // Session-only path: no Nostr identity, so no signer, so nothing to
   // encrypt the URI to. The client is live for this page and the URI
@@ -203,7 +210,7 @@ export async function connect(nwcUri, currentUser) {
   const ndk = getNDK()
   if (!ndk?.signer) {
     try { client.close() } catch {}
-    throw new Error('Signer unavailable — please re-log-in.')
+    throw new Error('Your login has expired. Log in again, then connect your wallet.')
   }
 
   // Same 8 s bound as ensureReady's decrypt path. Remote signers can
@@ -214,7 +221,7 @@ export async function connect(nwcUri, currentUser) {
     ciphertext = await withTimeout(
       encryptForSelf(ndk.signer, ndk.getUser({ pubkey: currentUser.pubkey }), nwcUri),
       8000,
-      'Your signer didn\'t respond. If you use a remote signer (bunker/Amber), check that it\'s online and try again.',
+      'Your login app didn\'t respond. Open it and try again.',
     )
   } catch (e) {
     // Log full error for debugging; surface a generic message to the
@@ -223,9 +230,9 @@ export async function connect(nwcUri, currentUser) {
     console.warn('[lb-nwc] encrypt failed', scrubSecrets(String(e?.message || e)))
     try { client.close() } catch {}
     if (/timeout/i.test(String(e?.message || ''))) {
-      throw new Error('Your signer didn\'t respond. Check that your bunker / signer app is online and try again.')
+      throw new Error('Your login app didn\'t respond. Open it and try again.')
     }
-    throw new Error('Couldn\'t secure your wallet connection. Check that your signer is responsive and try again.')
+    throw new Error('We couldn\'t save your wallet connection. Open your login app or extension and try again.')
   }
 
   const ownerNpub = currentUser.npub || nip19.npubEncode(currentUser.pubkey)
@@ -287,7 +294,7 @@ export async function ensureReady(currentUser) {
         blob.ciphertext,
       ),
       8000,
-      'Your signer didn\'t respond. If you use a remote signer (bunker/Amber), check that it\'s online and try again.',
+      'Your login app didn\'t respond. Open it and try again.',
     )
     console.info('[lb-nwc] ensureReady: decrypt ok')
   } catch (e) {
@@ -297,7 +304,7 @@ export async function ensureReady(currentUser) {
     // generic error and shows a "Reset saved wallet" option if the
     // user wants to wipe and start fresh. Original error logged above.
     if (/timeout/i.test(String(e?.message || ''))) {
-      throw new Error('Your signer didn\'t respond. Check that your bunker / signer app is online and try again.')
+      throw new Error('Your login app didn\'t respond. Open it and try again.')
     }
     throw new Error('Couldn\'t unlock your wallet connection. Reconnect to keep boosting.')
   }

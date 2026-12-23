@@ -1221,7 +1221,7 @@ export default function ExternalBoostModal({ user, onClose, onRequestSignIn, onR
                   <p className="text-[10px] text-[var(--muted,#6b5a3e)] leading-snug text-center">
                     {awaitingWallet
                       ? 'Waiting for a wallet. Connect one and this boost sends itself.'
-                      : 'No wallet connected yet. We\u2019ll ask for one when you press Boost.'}
+                      : 'You\u2019ll need a bitcoin wallet to boost. Press Boost and we\u2019ll help you connect one.'}
                   </p>
                 )}
               </>

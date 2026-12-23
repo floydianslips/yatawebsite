@@ -33,6 +33,12 @@ export default function WalletConnectModal({ user, onClose, onConnected, onReque
   // Mutiny. Surfacing this option only when the extension is actually
   // installed avoids a dead button on every other browser.
   const [weblnAvailable] = useState(() => wallet.isWeblnAvailable())
+  // The "Get a wallet" steps start open for someone with no wallet, and
+  // closed for a member who is here to reconnect one.
+  const [helpOpen, setHelpOpen] = useState(() => {
+    const st = wallet.getStatus()
+    return !(st.connected || st.remembered)
+  })
 
   // No Esc / backdrop close — site convention for wallet-and-payment
   // modals is an explicit ✕ only, so a misclick can't discard a pasted
@@ -62,7 +68,7 @@ export default function WalletConnectModal({ user, onClose, onConnected, onReque
   async function handleConnect() {
     setError('')
     const trimmed = uri.trim()
-    if (!trimmed) { setError('Paste your NWC connection string above.'); return }
+    if (!trimmed) { setError('Paste the code from your wallet app first.'); return }
 
     setConnecting(true)
     try {
@@ -78,7 +84,7 @@ export default function WalletConnectModal({ user, onClose, onConnected, onReque
       console.warn('[lb-nwc] connect failed', scrubSecrets(String(e?.message || e)))
       const msg = String(e?.message || '')
       const looksFriendly = msg.length > 0 && msg.length < 200 && !/Error:|stack|undefined/i.test(msg)
-      setError(looksFriendly ? msg : 'Couldn\'t connect to your wallet. Check the connection string and that your wallet is online.')
+      setError(looksFriendly ? msg : 'We couldn\'t reach your wallet. Open the app, copy a new code and try again.')
     } finally {
       setConnecting(false)
     }
@@ -94,13 +100,13 @@ export default function WalletConnectModal({ user, onClose, onConnected, onReque
       <div
         className="fixed inset-0 z-[79] flex items-start sm:items-center justify-center p-3 pt-20 sm:p-4 overflow-y-auto overflow-x-hidden"
         role="dialog"
-        aria-label="Connect Lightning Wallet"
+        aria-label="Connect a wallet"
       >
         <div className={`bg-[var(--modal-bg,#fbf6ea)] border border-[var(--modal-line,#d4c4a0)] rounded-lg w-full max-w-sm flex flex-col shadow-[0_24px_60px_-12px_rgba(11,58,82,0.28),0_0_0_1px_rgba(11,58,82,0.06)] my-4 sm:my-8 transition-[opacity,transform] duration-200 ${visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2'}`}>
 
           {/* Header */}
           <div className="flex items-center justify-between px-4 sm:px-6 py-4 border-b border-[var(--modal-line,#d4c4a0)]">
-            <h2 className="text-base font-semibold text-[var(--ink,#2d2010)] font-[family-name:var(--font-display,'IM_Fell_English_SC',Georgia,serif)]">⚡ Connect Lightning Wallet</h2>
+            <h2 className="text-base font-semibold text-[var(--ink,#2d2010)] font-[family-name:var(--font-display,'IM_Fell_English_SC',Georgia,serif)]">⚡ Connect a wallet</h2>
             <button
               onClick={requestClose}
               disabled={connecting}
@@ -120,7 +126,7 @@ export default function WalletConnectModal({ user, onClose, onConnected, onReque
                 opens FROM the Boost button, so the reader already knows why
                 they are here; what they do not know is whose wallet pays. */}
             <p className="text-xs text-[var(--muted,#6b5a3e)] leading-snug">
-              Boosts are paid from your own wallet.
+              Boosts are small bitcoin payments, sent from a wallet app you control. Connect it once, then boost with a tap.
             </p>
 
             {/* The session-only trade, stated before the paste. A wallet
@@ -138,8 +144,8 @@ export default function WalletConnectModal({ user, onClose, onConnected, onReque
                     Nostr words went with it; this modal predates the
                     vocabulary rule the rest of the widget follows. */}
                 <p className="text-[11px] text-[var(--ink,#2d2010)] leading-snug">
-                  <strong className="font-semibold">This tab only.</strong>{' '}
-                  You can boost right away, but it won't be here next time.
+                  <strong className="font-semibold">No account needed.</strong>{' '}
+                  You can boost now, but you'll have to reconnect next visit.
                 </p>
                 {onRequestSignIn && (
                   <button
@@ -148,7 +154,7 @@ export default function WalletConnectModal({ user, onClose, onConnected, onReque
                     disabled={connecting}
                     className="text-[11px] font-medium text-[var(--brand-d,#d97b0e)] hover:text-[var(--brand-dd,#a85500)] disabled:opacity-40 transition-colors"
                   >
-                    Log in to save it
+                    Have an account? Log in to stay connected
                   </button>
                 )}
               </div>
@@ -167,12 +173,12 @@ export default function WalletConnectModal({ user, onClose, onConnected, onReque
                   <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                     <path fillRule="evenodd" d="M14.615 1.595a.75.75 0 0 1 .359.852L12.982 9.75h7.268a.75.75 0 0 1 .548 1.262l-10.5 11.25a.75.75 0 0 1-1.272-.71l1.992-7.302H3.75a.75.75 0 0 1-.548-1.262l10.5-11.25a.75.75 0 0 1 .913-.143Z" clipRule="evenodd"/>
                   </svg>
-                  {connecting ? 'Connecting…' : 'Use my browser extension'}
+                  {connecting ? 'Connecting…' : 'Use the wallet in my browser'}
                 </button>
                 {/* The caption here read "Detected a Lightning extension
                     (Alby, Mutiny, etc.) — one tap to enable, no copy/paste
-                    required." The button above it says "Use my browser
-                    extension" and only renders when one was detected, so
+                    required." The button above it says "Use the wallet
+                    in my browser" and only renders when one was detected, so
                     every word of that was already on screen. */}
 
                 <div className="flex items-center gap-3 my-1">
@@ -183,23 +189,53 @@ export default function WalletConnectModal({ user, onClose, onConnected, onReque
               </>
             )}
 
+            {/* ⚠️ ONLY WALLETS THAT CAN HAND OUT A CONNECTION CODE BELONG HERE.
+                Wallet of Satoshi can't, as far as its docs say, so a reader
+                sent there would be stuck at the paste box (Josh, 2026-12-22). */}
+            <details
+              open={helpOpen}
+              onToggle={e => setHelpOpen(e.currentTarget.open)}
+              className="rounded-lg border border-[var(--modal-line,#d4c4a0)] bg-[var(--modal-inset,#f1e8d2)] px-3 py-2.5"
+            >
+              <summary className="text-xs font-semibold text-[var(--ink,#2d2010)] cursor-pointer">
+                New to this? Get a wallet
+              </summary>
+              <div className="mt-2 space-y-2 text-xs text-[var(--ink,#2d2010)] leading-snug">
+                <p>
+                  A wallet is an app that holds a little bitcoin, like cash in your pocket.
+                  Boosts are counted in sats, which are tiny pieces of a bitcoin.
+                </p>
+                <ol className="list-decimal pl-4 space-y-1">
+                  <li>
+                    Get{' '}
+                    <a href="https://primal.net/downloads" target="_blank" rel="noopener noreferrer" className="font-semibold underline text-[var(--ink,#2d2010)]">Primal</a>
+                    {' '}(iPhone or Android) or open{' '}
+                    <a href="https://coinos.io" target="_blank" rel="noopener noreferrer" className="font-semibold underline text-[var(--ink,#2d2010)]">Coinos</a>
+                    {' '}in your browser.
+                  </li>
+                  <li>Set up the wallet and add a small amount of bitcoin.</li>
+                  <li>In the wallet's settings, find "Connected apps" or "Nostr Wallet Connect" and create a connection called YATA.</li>
+                  <li>Set a small spending limit.</li>
+                  <li>Copy the code, come back here and paste it below.</li>
+                </ol>
+              </div>
+            </details>
+
             <div>
-              <label className="block text-xs text-[var(--muted,#6b5a3e)] mb-1.5">NWC connection string</label>
+              <label className="block text-xs text-[var(--muted,#6b5a3e)] mb-1.5" htmlFor="lb-wallet-code">Paste your wallet's connection code</label>
               <textarea
+                id="lb-wallet-code"
                 value={uri}
                 onChange={e => setUri(e.target.value)}
                 rows={3}
-                placeholder="nostr+walletconnect://…"
+                placeholder="Starts with nostr+walletconnect://"
                 className="w-full bg-[var(--modal-field,#fffdf7)] border border-[var(--modal-line,#d4c4a0)] rounded-lg px-3 py-2 text-xs text-[var(--ink,#2d2010)] font-mono focus:outline-none focus:border-[var(--brand,#f7931a)] focus:ring-2 focus:ring-[var(--brand-ring,rgba(247,147,26,0.35))]"
               />
-              {/* The wallet names stay: they are how a reader recognises
-                  that they have one of these. What went is "Cross-device
-                  option" (the label above already implies it) and the
-                  restatement of the storage rule, which the box above
-                  makes for a signed-out reader. */}
-              <p className="mt-1.5 text-[10px] text-[var(--muted,#6b5a3e)] leading-snug">
-                From Alby Hub, Primal, Mutiny, Coinos or any NIP-47 wallet.{' '}
-                {user ? 'Encrypted before saving.' : 'Never written to storage.'}
+              {/* This code is a spending credential, so the line says so before
+                  the paste, and the storage half is true for this reader. */}
+              <p className="mt-1.5 text-[11px] text-[var(--muted,#6b5a3e)] leading-snug">
+                This code lets YATA send boosts from your wallet, so treat it like a password and set a spending limit.{' '}
+                {user ? 'We encrypt it before saving.' : 'We don\'t save it.'}
               </p>
             </div>
 
@@ -212,7 +248,7 @@ export default function WalletConnectModal({ user, onClose, onConnected, onReque
               disabled={connecting}
               className="w-full py-3 rounded-lg bg-[var(--modal-inset,#f1e8d2)] border border-[var(--brand,#f7931a)] hover:bg-[var(--brand-tint,rgba(247,147,26,0.14))] disabled:opacity-40 disabled:cursor-not-allowed text-sm font-semibold text-[var(--brand-dd,#a85500)] transition-colors"
             >
-              {connecting ? 'Connecting…' : 'Connect via NWC'}
+              {connecting ? 'Connecting…' : 'Connect wallet'}
             </button>
           </div>
         </div>

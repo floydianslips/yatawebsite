@@ -147,7 +147,7 @@ export async function enable({ pubkey, sessionOnly = false, timeoutMs = 15000 } 
     throw new Error('Sign in before connecting your browser extension.')
   }
   if (!isAvailable()) {
-    throw new Error('No WebLN provider detected — install a browser extension like Alby first.')
+    throw new Error('We couldn\'t find a wallet in this browser. Install one like Alby first.')
   }
   // Same user, call already outstanding → hand back the in-flight one.
   // A different pubkey can't share the result (the flag is per-pubkey),

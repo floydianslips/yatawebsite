@@ -40,10 +40,14 @@ import * as wallet from '../lib/wallet.js'
 import { submitBoost } from '../lib/boostQueue.js'
 import { setBoostModalProgressVisible } from '../lib/boostModalSignal.js'
 import { detectBrowser, detectWalletProvider } from '../lib/clientInfo.js'
-import { presignAllowlistedLegs, newBoostSession } from '../lib/payAllLegs.js'
+import {
+  presignAllowlistedLegs, newBoostSession,
+  canPayWithAnyWallet, prepareShowInvoice, PAID_ELSEWHERE_WALLET,
+} from '../lib/payAllLegs.js'
 import { shouldPublishMetadata } from '../lib/recipientOverrides.js'
 import BoostExpectations from './BoostExpectations.jsx'
 import BoostProgressView from './BoostProgressView.jsx'
+import AnyWalletInvoice from './AnyWalletInvoice.jsx'
 import VoiceRecorder from './VoiceRecorder.jsx'
 import { uploadVoiceClip } from '../lib/voiceUpload.js'
 import { composeVoiceMessage, voiceFilename, VOICE_TEXT_MAX } from '../lib/voiceMessage.js'
@@ -86,6 +90,9 @@ export default function MultiLegBoostForm({
   // The voice message (components/VoiceRecorder.jsx). Show and episode boosts
   // only, as upstream: the Feature boost leaves it off.
   allowVoice = false,
+  // Offer "Pay with any wallet". The show boost only (Josh, 2026-12-22), and
+  // even there only when the whole boost goes to the show's own address.
+  allowAnyWallet = false,
 }) {
   // Cancellation flag for the presign step. Set true when the form's
   // parent begins to close so a slow signer prompt that resolves after
@@ -237,7 +244,11 @@ export default function MultiLegBoostForm({
   // hits Boost we flip to 'sending' (live per-leg progress) and then
   // 'done' (success/partial/failed summary). The boost itself runs in
   // boostQueue regardless of this state, so unmounting mid-send is safe.
-  const [phase, setPhase] = useState('form')          // 'form' | 'sending' | 'done'
+  // 'invoice' sits between them for "Pay with any wallet": a code is on the
+  // screen and nothing is known to be paid.
+  const [phase, setPhase] = useState('form')          // 'form' | 'invoice' | 'sending' | 'done'
+  const [pendingInvoice, setPendingInvoice] = useState(null)   // { invoice, …, finish }
+  const [paidElsewhere, setPaidElsewhere] = useState(false)
   const [legStates, setLegStates] = useState([])      // per-recipient onStatus payloads
   const [result, setResult] = useState(null)          // final payAllLegs result
   // Recipients + sats for the CURRENT run. Usually the full splitsBundle,
@@ -283,7 +294,7 @@ export default function MultiLegBoostForm({
   // up (it's the primary surface now). progressVisible is a boolean so
   // the sending→done transition doesn't re-toggle it; cleanup on unmount
   // flips it back so the banner can take over if the user force-closes.
-  const progressVisible = phase !== 'form'
+  const progressVisible = phase === 'sending' || phase === 'done'
   useEffect(() => {
     setBoostModalProgressVisible(progressVisible)
     return () => setBoostModalProgressVisible(false)
@@ -298,8 +309,11 @@ export default function MultiLegBoostForm({
   // recipient set, optionally signs the share-to-feed note, then hands off
   // to the background queue and flips the modal into its live progress
   // view. Caller is responsible for amount validation.
-  async function runBoost({ recipients, totalWeight, totalSats, includeShare }) {
-    if (!wallet.isReady()) {
+  //
+  // `viaInvoice` is "Pay with any wallet": same message, same notes, but it
+  // stops at an invoice on the screen and reaches the queue only once paid.
+  async function runBoost({ recipients, totalWeight, totalSats, includeShare, viaInvoice = false }) {
+    if (!viaInvoice && !wallet.isReady()) {
       setError('Wallet not connected — press Boost again to connect one.')
       return
     }
@@ -327,6 +341,7 @@ export default function MultiLegBoostForm({
       : 'unavailable'   // donor route; survives only a signer failure
 
     let presigned = null
+    let prepared = null
     let signedKindOne = null
     try {
       // ⚠️ THE CLIP IS UPLOADED BEFORE ANY PAYMENT, because its link rides in
@@ -353,7 +368,29 @@ export default function MultiLegBoostForm({
       }
       sentMessageRef.current = trimmedMessage
 
-      if (senderNpub && allowlisted > 0) {
+      if (viaInvoice) {
+        setPrepareLabel(senderNpub ? 'Approve the boost receipt in your login app…' : 'Getting your code…')
+        try {
+          prepared = await prepareShowInvoice({
+            recipients,
+            totalMsats: totalSats * 1000,
+            message: trimmedMessage,
+            donorNpub: senderNpub,
+            pageUrl: SITE_URL,
+            episodeMeta,
+            boostSession,
+            wireSenderName,
+            lnurlCache,
+          })
+        } catch (e) {
+          console.warn('[lb] any-wallet invoice failed', e?.message || e)
+          payStartedRef.current = false   // nothing was paid
+          if (!cancelledRef.current) setError(e?.message || 'We couldn’t get a code. Nothing was paid. Try again.')
+          return
+        }
+        if (cancelledRef.current) return
+        presigned = prepared.presigned
+      } else if (senderNpub && allowlisted > 0) {
         setPrepareLabel(allowlisted === 1
           ? 'Approve the boost receipt in your signer…'
           : `Approve ${allowlisted} boost receipts in your signer…`)
@@ -411,12 +448,13 @@ export default function MultiLegBoostForm({
       setPrepareLabel('')
     }
 
-    // Seed this run's progress: one 'pending' row per recipient so the
+    // Seed this run's progress: one row per recipient so the
     // view renders the full split immediately, before onStatus arrives.
     setResult(null)
     setProgressRecipients(recipients)
     setProgressTotalSats(totalSats)
     setLegStates((recipients || []).map(() => ({ status: 'pending', msats: null })))
+    setPaidElsewhere(viaInvoice)
 
     // The site-signed route: the show key signs the bots' standalone note for
     // a boost with no npub on it, once at least one leg has paid. Built from
@@ -451,7 +489,7 @@ export default function MultiLegBoostForm({
         }
       : null
 
-    const handle = submitBoost({
+    const submit = () => submitBoost({
       episode: episodeMeta,
       splits: { recipients, totalWeight },
       totalSats,
@@ -459,19 +497,44 @@ export default function MultiLegBoostForm({
       message: trimmedMessage,
       donorNpub: senderNpub,
       lnurlCache,
-      wallet: wallet.getActiveWallet(),
+      wallet: viaInvoice ? PAID_ELSEWHERE_WALLET : wallet.getActiveWallet(),
       presigned,
       signedKindOne,
       signNoteAfterSettle,
       shareStatus,
       senderName,
       wireSenderName,
-      onStatus: handleLegStatus,
+      onStatus: viaInvoice ? undefined : handleLegStatus,
       clientInfo: {
-        walletProvider: detectWalletProvider({ kind: walletStatus.kind, alias: walletStatus.alias }),
+        walletProvider: viaInvoice ? 'unknown' : detectWalletProvider({ kind: walletStatus.kind, alias: walletStatus.alias }),
         browser: detectBrowser(),
       },
     })
+
+    if (viaInvoice) {
+      setPendingInvoice({
+        invoice: prepared.invoice,
+        paymentHash: prepared.paymentHash,
+        verifyUrl: prepared.verifyUrl,
+        sats: totalSats,
+        // Runs once, when the verify URL says the invoice is paid. The screen
+        // says so at once; the queue only has the note and receipt left to do.
+        finish: () => {
+          setLegStates([{ status: 'paid', msats: totalSats * 1000 }])
+          setPendingInvoice(null)
+          setPhase('done')
+          submit()?.settled.then((r) => {
+            if (cancelledRef.current) return
+            setResult(r)
+            try { onSettled?.(r) } catch {}
+          })
+        },
+      })
+      setPhase('invoice')
+      return
+    }
+
+    const handle = submit()
 
     // Null only on defensive validation failure inside the queue (the
     // checks above should already cover it) — stay where we are.
@@ -492,17 +555,46 @@ export default function MultiLegBoostForm({
     })
   }
 
-  async function handleBoost() {
+  /** The amount in the field, or null with the reason on screen. */
+  function readSats() {
     setError('')
     const sats = parseInt(amount, 10)
     if (!Number.isFinite(sats) || sats < MIN_SATS) {
       setError(`Minimum boost is ${MIN_SATS} sats (covers splits + fees).`)
-      return
+      return null
     }
     if (sats > MAX_SATS) {
       setError(`Max ${MAX_SATS.toLocaleString()} sats per boost — split a larger gift across multiple boosts.`)
-      return
+      return null
     }
+    return sats
+  }
+
+  const anyWallet = allowAnyWallet && canPayWithAnyWallet(splitsBundle?.recipients)
+
+  async function handleAnyWallet() {
+    const sats = readSats()
+    if (sats == null) return
+    // A wallet connecting now must not also pay this boost.
+    setAwaitingWallet(false)
+    await runBoost({
+      recipients: splitsBundle.recipients,
+      totalWeight: splitsBundle.totalWeight,
+      totalSats: sats,
+      includeShare: true,
+      viaInvoice: true,
+    })
+  }
+
+  function leaveInvoice() {
+    setPendingInvoice(null)
+    setPhase('form')
+    payStartedRef.current = false
+  }
+
+  async function handleBoost() {
+    const sats = readSats()
+    if (sats == null) return
     if (!wallet.isReady()) {
       // Fire and forget. It either unlocks a remembered wallet (in which case
       // the effect below picks the boost straight back up), opens the connect
@@ -679,6 +771,20 @@ export default function MultiLegBoostForm({
 
   // Once the boost is in flight, the form is replaced by the live
   // progress view (sending → done). Done closes the modal.
+  if (phase === 'invoice' && pendingInvoice) {
+    return (
+      <AnyWalletInvoice
+        invoice={pendingInvoice.invoice}
+        paymentHash={pendingInvoice.paymentHash}
+        verifyUrl={pendingInvoice.verifyUrl}
+        sats={pendingInvoice.sats}
+        onPaid={pendingInvoice.finish}
+        onBack={leaveInvoice}
+        onRenew={() => { leaveInvoice(); handleAnyWallet() }}
+      />
+    )
+  }
+
   if (phase !== 'form') {
     return (
       <BoostProgressView
@@ -689,6 +795,7 @@ export default function MultiLegBoostForm({
         result={result}
         onDone={cancelAndClose}
         onRetryLeg={handleRetryLeg}
+        paidElsewhere={paidElsewhere}
         voiceCopy={voiceClip && voiceUploadRef.current?.blob === voiceClip.blob ? { url: voiceClip.url, filename: voiceFilename(episodeMeta?.number) } : null}
       />
     )
@@ -898,7 +1005,9 @@ export default function MultiLegBoostForm({
         <p className="text-[10px] text-[var(--muted,#6b5a3e)] leading-snug text-center">
           {awaitingWallet
             ? 'Waiting for a wallet. Connect one and this boost sends itself.'
-            : 'No wallet connected yet. We\u2019ll ask for one when you press Boost.'}
+            : anyWallet
+              ? 'Have a Lightning wallet? Press \u201cPay with any wallet\u201d. Or press Boost to connect one and boost with a tap.'
+              : 'You\u2019ll need a bitcoin wallet to boost. Press Boost and we\u2019ll help you connect one.'}
         </p>
       )}
 
@@ -921,6 +1030,17 @@ export default function MultiLegBoostForm({
         </svg>
         {prepareLabel ? 'Preparing boost…' : buttonLabel}
       </button>
+
+      {anyWallet && (
+        <button
+          type="button"
+          onClick={handleAnyWallet}
+          disabled={!!prepareLabel || voiceBusy}
+          className="w-full py-3 rounded-lg bg-[var(--modal-inset,#f1e8d2)] border border-[var(--brand,#f7931a)] hover:bg-[var(--brand-tint,rgba(247,147,26,0.14))] disabled:opacity-40 disabled:cursor-not-allowed text-sm font-semibold text-[var(--brand-dd,#a85500)] transition-colors"
+        >
+          Pay with any wallet
+        </button>
+      )}
     </>
   )
 }

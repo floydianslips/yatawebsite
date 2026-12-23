@@ -1,6 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
-import { NDKNip07Signer, NDKPrivateKeySigner } from '@nostr-dev-kit/ndk'
-import { nip19 } from 'nostr-tools'
+import { NDKNip07Signer } from '@nostr-dev-kit/ndk'
 import { createNostrConnectURI } from 'nostr-tools/nip46'
 import { QRCodeSVG } from 'qrcode.react'
 import { getNDK, resetNDK, connectAndWait, ensureUserWriteRelays } from '../lib/ndk.js'
@@ -89,6 +88,9 @@ const PENDING_NIP46_MAX_AGE_MS = 10 * 60 * 1000
 const NC_SIGN_KINDS = [1, 4, 6, 7, 13, 16, 9734, 24242, 30078, 31922, 31923]
 const NC_PERMS = ['get_public_key', ...NC_SIGN_KINDS.map((k) => `sign_event:${k}`)]
 
+// Shown as is, with no prefix (see startQrFlow's catch).
+const NO_RELAY_MSG = 'We couldn\'t reach the login service. Check your internet connection and try again.'
+
 export const NC_RELAYS = [
   'wss://relay.primal.net',
   'wss://relay.ditto.pub',
@@ -152,11 +154,11 @@ function clearPendingNip46() {
 
 // Top-level (stable identity) — safe to use as a JSX element type. The
 // stateful sections below it are deliberately render *helpers* called as
-// `{renderKeySection()}`, NOT components used as `<KeySection />`: an
+// `{renderExtensionSection()}`, NOT components used as `<ExtensionSection />`: an
 // arrow component defined inside LoginScreen gets a new function identity
 // every render, so React treats it as a different element type and
 // unmounts/remounts the whole subtree — which drops input focus (and the
-// mobile keyboard) on every keystroke in the nsec/bunker fields. Calling
+// mobile keyboard) on every keystroke in the bunker field. Calling
 // them as functions inlines their elements into LoginScreen's own tree,
 // so <input> identity is stable across renders.
 /**
@@ -166,10 +168,14 @@ function clearPendingNip46() {
  * `--modal-field`, which on the light theme is the brightest surface there is.
  *
  * It matters more here than the same pattern did in the boost modal, where a
- * divider was removed for reading as a section break: **these three ARE
- * different sections.** An extension, a pasted key and a remote signer are
- * three unrelated ways in, not two halves of one choice, so the break is the
- * information rather than noise.
+ * divider was removed for reading as a section break: **these two ARE
+ * different sections.** An extension and a remote signer are unrelated ways
+ * in, not two halves of one choice, so the break is the information rather
+ * than noise.
+ *
+ * ⚠️ THERE IS NO PASTE-YOUR-NSEC OPTION, ON PURPOSE (Josh, 2026-12-22). A
+ * member's private key is never typed into this site. Don't port it back
+ * from upstream.
  */
 const Divider = () => (
   <div className="flex items-center gap-3" aria-hidden="true">
@@ -181,7 +187,6 @@ const Divider = () => (
 
 export default function LoginScreen({ onLogin, embedded = false }) {
   const isMobile = useIsMobile()
-  const [nsecValue, setNsecValue] = useState('')
   const [bunkerValue, setBunkerValue] = useState('')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
@@ -323,7 +328,7 @@ export default function LoginScreen({ onLogin, embedded = false }) {
     // under the main menu). The timeout is only hit on failure, so a
     // longer ceiling doesn't slow down the happy path.
     await withTimeout(signer.blockUntilReady(), 60000, '__timeout__')
-    setLoadingStep('Connecting to relays…')
+    setLoadingStep('Almost there…')
     await connectAndWait(ndk)
     const pubkey = await signer.user()
     await ensureUserWriteRelays(ndk, pubkey.pubkey)
@@ -354,7 +359,7 @@ export default function LoginScreen({ onLogin, embedded = false }) {
         && window.location?.protocol === 'http:'
         && window.location?.hostname !== 'localhost'
         && window.location?.hostname !== '127.0.0.1'
-      const base = 'No Nostr extension detected. Supported: Alby, nos2x, keys.band, Nostore.'
+      const base = 'We couldn\'t find a Nostr extension in this browser. Alby, nos2x, keys.band and Nostore all work.'
       const originHint = insecureOrigin
         ? ' If you have one installed, this page origin may not be permitted — try http://localhost instead of a LAN IP, or use HTTPS.'
         : ''
@@ -369,7 +374,7 @@ export default function LoginScreen({ onLogin, embedded = false }) {
     } catch (err) {
       const msg = err?.message || 'unknown error'
       if (msg === '__timeout__') {
-        setError('Extension did not respond in time. If you are using keys.band, open the extension and approve this site first, then try again.')
+        setError('Your extension didn\'t respond. Open it, approve this site, then try again.')
       } else if (isExtensionApprovalPendingError(msg)) {
         // First attempt failed because of the message-channel race. Show
         // the helpful prompt, then auto-retry once after a 5s delay —
@@ -377,7 +382,7 @@ export default function LoginScreen({ onLogin, embedded = false }) {
         // approval popup. If THAT fails, we keep the error and let the
         // user retry manually.
         setLoadingStep('Waiting for extension approval…')
-        setError('Your extension needs to approve this site. Open the extension (Firefox menu → Extensions → nos2x / Alby / etc.), tap Allow on the pending prompt — we\'ll retry automatically.')
+        setError('Your extension needs to approve this site. Open the extension (Firefox menu → Extensions → nos2x / Alby / etc.), and tap Allow. We\'ll try again automatically.')
         await new Promise(r => setTimeout(r, 5000))
         try {
           const user = await performExtensionLogin()
@@ -386,58 +391,19 @@ export default function LoginScreen({ onLogin, embedded = false }) {
         } catch (retryErr) {
           const retryMsg = retryErr?.message || 'unknown error'
           if (isExtensionApprovalPendingError(retryMsg)) {
-            setError('Still waiting on your extension. Open it, tap Allow on the pending prompt for this site, then click Login again.')
+            setError('Still waiting on your extension. Open it, tap Allow for this site, then try logging in again.')
           } else if (retryMsg === '__timeout__') {
-            setError('Extension did not respond in time. Try opening the extension manually and approving this site, then click Login again.')
+            setError('Your extension didn\'t respond. Open it, approve this site, then try logging in again.')
           } else {
-            setError('Extension login failed: ' + retryMsg)
+            setError('We couldn\'t log you in with your extension: ' + retryMsg)
           }
         }
       } else {
-        setError('Extension login failed: ' + msg)
+        setError('We couldn\'t log you in with your extension: ' + msg)
       }
     } finally {
       setLoading(false)
       setLoadingStep('')
-    }
-  }
-
-  async function loginWithKey() {
-    setError('')
-    cancelActiveQrFlow()
-    // Lowercase the value before bech32 decode. Bech32 is case-sensitive
-    // in the sense that mixed-case strings are invalid — and iOS likes
-    // to capitalize the first character of pasted text, producing
-    // "Nsec1..." which fails decode with a confusing "Invalid checksum".
-    // All-lowercase is what nip19.decode wants.
-    const val = nsecValue.trim().toLowerCase()
-    if (!val) {
-      setError('Please paste your nsec key.')
-      return
-    }
-    setLoading(true)
-    try {
-      resetNDK()
-      const decoded = nip19.decode(val)
-      const ndk = getNDK()
-
-      if (decoded.type !== 'nsec') {
-        throw new Error('Input must be an nsec private key.')
-      }
-
-      const signer = new NDKPrivateKeySigner(decoded.data)
-      ndk.signer = signer
-      await connectAndWait(ndk)
-      const ndkUser = await signer.user()
-      await ensureUserWriteRelays(ndk, ndkUser.pubkey)
-      const user = await fetchUserProfile(ndk, ndkUser.pubkey)
-      // nsec is in-memory only — intentionally not persisted.
-      onLogin(user)
-    } catch (err) {
-      setError(err.message || 'Invalid key.')
-    } finally {
-      setLoading(false)
-      setNsecValue('')
     }
   }
 
@@ -491,7 +457,7 @@ export default function LoginScreen({ onLogin, embedded = false }) {
         // preflight budget before the QR appears and removes the failure mode
         // where the signer picks a dead relay out of the URI and the user
         // waits out the whole timeout for a reply that can never arrive.
-        setQrStatus('Checking signer relays…')
+        setQrStatus('Getting your login link ready…')
         const live = await probeRelayReachability(NC_RELAYS)
         if (aborter.signal.aborted) return
         // Fall back to the full list rather than block login on a strict
@@ -500,7 +466,7 @@ export default function LoginScreen({ onLogin, embedded = false }) {
         // in seconds is the entire point of this preflight.
         if (!live.length) {
           throw new Error(
-            'Could not reach any signer relay. Check your internet connection and try again.'
+            NO_RELAY_MSG
           )
         }
         const relays = live.length >= 2 ? live : NC_RELAYS
@@ -546,9 +512,9 @@ export default function LoginScreen({ onLogin, embedded = false }) {
         // because they've already switched back to the browser.
         onStage: (stage) => {
           if (stage === 'waiting') {
-            setQrStatus('Waiting for you to approve in your signer app…')
+            setQrStatus('Waiting for you to approve in your login app…')
           } else if (stage === 'get_public_key') {
-            setQrStatus('Approved — waiting for your signer to send your pubkey (check for a SECOND prompt)')
+            setQrStatus('Approved. Check your login app for a SECOND request and approve that too.')
           }
         },
         // 180s, down from 300s, matching the bunker path. The ceiling is
@@ -597,7 +563,7 @@ export default function LoginScreen({ onLogin, embedded = false }) {
       const msg = err?.message || 'unknown error'
       // The preflight message is already written for the user and names the
       // actual cause; prefixing it with "QR login failed" would bury that.
-      setError(/signer relay/i.test(msg) ? msg : 'QR login failed: ' + msg)
+      setError(msg === NO_RELAY_MSG ? msg : 'We couldn\'t log you in: ' + msg)
     } finally {
       setLoading(false)
     }
@@ -646,15 +612,15 @@ export default function LoginScreen({ onLogin, embedded = false }) {
     cancelActiveQrFlow()
     const token = bunkerValue.trim()
     if (!token) {
-      setError('Please paste your bunker:// connection string.')
+      setError('Paste the login code from your app first.')
       return
     }
     if (!token.startsWith('bunker://')) {
-      setError('Connection string must start with bunker://')
+      setError('That isn\'t a login code. Look for one starting with bunker://')
       return
     }
     setLoading(true)
-    setLoadingStep('Sending connect request…')
+    setLoadingStep('Contacting your login app…')
     let authRequested = false
     const clientSecretKey = generateSecretKey()
     const clientSecret = bytesToHex(clientSecretKey)
@@ -683,14 +649,14 @@ export default function LoginScreen({ onLogin, embedded = false }) {
         // a stuck second-prompt looks identical to a stuck connect.
         onStage: (stage) => {
           if (stage === 'connect') {
-            setLoadingStep('Waiting for approval in your signer app…')
+            setLoadingStep('Waiting for you to approve in your login app…')
           } else if (stage === 'get_public_key') {
-            setLoadingStep('Got connect ack — waiting for read-pubkey approval (check your signer for a SECOND prompt)')
+            setLoadingStep('Approved. Check your login app for a SECOND request and approve that too.')
           }
         },
         timeoutMs: 180000,
       })
-      setLoadingStep('Connecting to relays…')
+      setLoadingStep('Almost there…')
       ndk.signer = signer
       await connectAndWait(ndk)
       await ensureUserWriteRelays(ndk, signer.pubkey)
@@ -709,13 +675,13 @@ export default function LoginScreen({ onLogin, embedded = false }) {
         // bs.connect() otherwise) but get_public_key never returned.
         // 95% of the time this is "user didn't see the second prompt
         // in their signer app". Tell them exactly what to look for.
-        setError('Connect was acknowledged, but the signer didn\'t return your pubkey. Open your signer app — there\'s usually a SECOND prompt asking to read your pubkey. Approve it, then try again.')
+        setError('Almost there, but your login app didn\'t share your account. Open it, approve the SECOND request, then try again.')
       } else if (/timeout|did not/i.test(msg)) {
         setError(authRequested
-          ? 'Bunker requested approval but never completed. Tap the approval link above, then try again.'
-          : 'Bunker did not respond in time. Check that the connection string is valid and the bunker is online.')
+          ? 'Your login app asked for approval but it never came through. Try again and approve it when asked.'
+          : 'Your login app didn\'t respond. Open it, copy a new login code and try again.')
       } else {
-        setError('Bunker login failed: ' + msg)
+        setError('We couldn\'t log you in: ' + msg)
       }
     } finally {
       setLoading(false)
@@ -728,48 +694,6 @@ export default function LoginScreen({ onLogin, embedded = false }) {
   // ─── Shared render helpers (see the note above Divider — these must be
   // called as functions, never used as JSX element types) ─────────────────
 
-  const renderKeySection = () => (
-    <div className="space-y-3">
-      <div className="space-y-1">
-        <label htmlFor="nsec-input" className="block text-sm text-[var(--muted,#6b5a3e)]">
-          {isMobile ? 'Paste your nsec' : 'Private key (nsec)'}
-        </label>
-        <input
-          id="nsec-input"
-          type="password"
-          value={nsecValue}
-          onChange={e => setNsecValue(e.target.value)}
-          onKeyDown={e => e.key === 'Enter' && loginWithKey()}
-          placeholder="nsec1..."
-          autoComplete="off"
-          spellCheck={false}
-          inputMode="text"
-          autoCapitalize="none"
-          autoCorrect="off"
-          className="w-full px-4 py-3 rounded-lg bg-[var(--modal-field,#fffdf7)] border border-[var(--modal-line,#d4c4a0)] text-[var(--ink,#2d2010)] placeholder-[var(--muted,#6b5a3e)] focus:outline-none focus:border-[var(--brand,#f7931a)] focus:ring-2 focus:ring-[var(--brand-ring,rgba(247,147,26,0.35))] font-mono text-sm"
-          aria-label="Nostr nsec input"
-        />
-      </div>
-
-      {/* ⚠️ NOT `--warn`. This is reassurance — nothing is stored, nothing can
-          leak — and in warning colour it read as an error the reader had
-          caused. Warn is UNCERTAIN and danger is FAILED on the boost path, and
-          spending either on a calm fact is what makes them stop meaning
-          anything. Muted, in an inset panel, is what a footnote looks like. */}
-      <p className="text-xs text-[var(--muted,#6b5a3e)] leading-relaxed rounded-lg bg-[var(--modal-inset,#f1e8d2)] px-3 py-2">
-        Your key is held in memory only and cleared when you close this page. Never stored.
-      </p>
-
-      <button
-        onClick={loginWithKey}
-        disabled={loading || !nsecValue.trim()}
-        className="w-full py-3 px-4 rounded-lg bg-[var(--modal-inset,#f1e8d2)] hover:bg-[var(--brand-tint,rgba(247,147,26,0.14))] text-[var(--brand-dd,#a85500)] font-semibold transition-colors border border-[var(--brand,#f7931a)] disabled:opacity-40 disabled:cursor-not-allowed"
-      >
-        {loading ? 'Connecting...' : 'Login with Key'}
-      </button>
-    </div>
-  )
-
   const renderExtensionSection = () => (
     <div className="space-y-3">
       <button
@@ -777,7 +701,7 @@ export default function LoginScreen({ onLogin, embedded = false }) {
         disabled={loading}
         className="w-full py-3 px-4 rounded-lg bg-[var(--brand-dd,#a85500)] hover:bg-[var(--brand-ddd,#8a4500)] disabled:opacity-40 disabled:cursor-not-allowed text-white font-medium transition-colors"
       >
-        {loading ? 'Connecting...' : 'Login with Extension'}
+        {loading ? 'Connecting...' : 'Log in with my browser extension'}
       </button>
       {/* Loading sub-state — visible only during an extension login.
           Tells the user *what* we're waiting on, especially valuable
@@ -791,7 +715,7 @@ export default function LoginScreen({ onLogin, embedded = false }) {
       )}
       {!hasExtension && !isMobile && (
         <p className="text-xs text-[var(--muted,#6b5a3e)] text-center">
-          Works with Alby, nos2x, Nostore, keys.band, and other NIP-07 extensions.
+          Works with Alby, nos2x and similar extensions.
         </p>
       )}
     </div>
@@ -800,7 +724,7 @@ export default function LoginScreen({ onLogin, embedded = false }) {
   const renderNostrConnectSection = () => (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <span className="text-sm text-[var(--muted,#6b5a3e)]">Nostr Connect</span>
+        <span className="text-sm text-[var(--muted,#6b5a3e)]">Log in with a phone app</span>
         {!isMobile && (
           <div className="flex rounded-md overflow-hidden border border-[var(--modal-line,#d4c4a0)] text-xs">
             <button
@@ -813,7 +737,7 @@ export default function LoginScreen({ onLogin, embedded = false }) {
               onClick={() => switchNcTab('paste')}
               className={`px-3 py-1.5 transition-colors border-l border-[var(--modal-line,#d4c4a0)] ${ncTab === 'paste' ? 'bg-[var(--brand-dd,#a85500)] text-white font-semibold' : 'bg-[var(--modal-field,#fffdf7)] text-[var(--muted,#6b5a3e)] hover:text-[var(--ink,#2d2010)]'}`}
             >
-              Paste string
+              Paste code
             </button>
           </div>
         )}
@@ -832,9 +756,9 @@ export default function LoginScreen({ onLogin, embedded = false }) {
               href={qrUri}
               className="w-full py-3 px-4 rounded-lg bg-[var(--brand-dd,#a85500)] hover:bg-[var(--brand-ddd,#8a4500)] text-white font-medium transition-colors flex items-center justify-center gap-2"
               style={{ textDecoration: 'none' }}
-              aria-label="Open in signer app"
+              aria-label="Open my login app"
             >
-              Open in Signer App
+              Open my login app
             </a>
           ) : (
             <button
@@ -851,7 +775,7 @@ export default function LoginScreen({ onLogin, embedded = false }) {
               disabled={loading}
               className="w-full py-2 px-4 rounded-lg bg-[var(--modal-field,#fffdf7)] hover:bg-[var(--modal-inset,#f1e8d2)] disabled:opacity-40 disabled:cursor-not-allowed text-[var(--ink,#2d2010)] text-xs border border-[var(--modal-line,#d4c4a0)] transition-colors"
             >
-              {copied ? 'Copied!' : 'Copy connection link'}
+              {copied ? 'Copied!' : 'Copy login link'}
             </button>
           )}
           {/* Not gated on qrUri: the reachability preflight runs before the
@@ -860,16 +784,15 @@ export default function LoginScreen({ onLogin, embedded = false }) {
           {qrWaiting && !qrStuckPrompt && (
             <div className="flex items-start justify-center gap-2 text-xs text-[var(--muted,#6b5a3e)] text-center leading-snug">
               <span className="inline-block w-2 h-2 rounded-full bg-[var(--brand,#f7931a)] animate-pulse flex-shrink-0 mt-1" />
-              <span>{qrStatus || 'Waiting for signer...'}</span>
+              <span>{qrStatus || 'Waiting for your login app…'}</span>
             </div>
           )}
 
           {qrWaiting && qrUri && qrStuckPrompt && (
             <div className="space-y-2 px-3 py-2.5 rounded-lg border border-[#d8a76a] bg-[rgba(180,83,9,0.08)]">
               <p className="text-xs text-[var(--warn,#7a5c00)] leading-snug">
-                Didn't see your approval. Mobile can drop the connection
-                while you're in the signer — try again with a fresh
-                connection link.
+                We didn't get your approval. Phones can drop the connection
+                while you're in the other app. Try again with a fresh link.
               </p>
               <button
                 type="button"
@@ -882,7 +805,7 @@ export default function LoginScreen({ onLogin, embedded = false }) {
           )}
 
           <p className="text-xs text-[var(--muted,#6b5a3e)] text-center">
-            Your phone will open whichever signer app claimed the nostrconnect link. Using a different signer? Copy the link above and paste it in.
+            This opens the Nostr login app on your phone, such as Amber or Primal. If the wrong app opens, copy the link above and paste it into the right one.
           </p>
 
           {/* Amber-specific guidance. Amber on Android frequently fails on
@@ -894,12 +817,12 @@ export default function LoginScreen({ onLogin, embedded = false }) {
               all of this — Amber generates a stable URL with the user's
               pubkey already embedded, no relay round-trip handshake. */}
           <div className="rounded-md border border-[var(--modal-line,#d4c4a0)] bg-[var(--modal-inset,#f1e8d2)] px-3 py-2 text-[11px] text-[var(--muted,#6b5a3e)] leading-relaxed">
-            <strong className="text-[var(--ink,#2d2010)]">Amber on Android?</strong> If login gets stuck, tap "Open in Signer App" again — Amber will remember your approval and reconnect quickly. Still stuck? Use the <strong>bunker URL</strong> option below instead: in Amber, go to Settings → Connected Apps → Generate bunker URL, then paste it here. That path is more reliable on mobile.
+            <strong className="text-[var(--ink,#2d2010)]">Amber on Android?</strong> If login gets stuck, tap "Open my login app" again. Amber remembers your approval. Still stuck? In Amber, go to Settings → Connected Apps → Generate bunker URL, then paste that code below.
           </div>
 
           <div className="flex items-center gap-3">
             <div className="flex-1 h-px bg-[var(--modal-field,#fffdf7)]" />
-            <span className="text-xs text-[var(--muted,#6b5a3e)]">or paste a bunker string</span>
+            <span className="text-xs text-[var(--muted,#6b5a3e)]">or paste a login code</span>
             <div className="flex-1 h-px bg-[var(--modal-field,#fffdf7)]" />
           </div>
 
@@ -950,7 +873,7 @@ export default function LoginScreen({ onLogin, embedded = false }) {
                   <QRCodeSVG value={qrUri} size={200} />
                 </div>
                 <p className="text-xs text-[var(--muted,#6b5a3e)] text-center">
-                  Scan with Amber, Primal, or any NIP-46 signer app
+                  Scan with Amber, Primal or another Nostr login app
                 </p>
                 <div className="flex gap-2 w-full">
                   <button
@@ -969,15 +892,14 @@ export default function LoginScreen({ onLogin, embedded = false }) {
                 {!qrStuckPrompt && (
                   <div className="flex items-start gap-2 text-xs text-[var(--muted,#6b5a3e)] text-center leading-snug">
                     <span className="inline-block w-2 h-2 rounded-full bg-[var(--brand,#f7931a)] animate-pulse flex-shrink-0 mt-1" />
-                    <span>{qrStatus || 'Waiting for signer to connect...'}</span>
+                    <span>{qrStatus || 'Waiting for your login app…'}</span>
                   </div>
                 )}
                 {qrStuckPrompt && (
                   <div className="w-full space-y-2 px-3 py-2.5 rounded-lg border border-[#d8a76a] bg-[rgba(180,83,9,0.08)]">
                     <p className="text-xs text-[var(--warn,#7a5c00)] leading-snug">
-                      Didn't see your approval. The connection may have
-                      been dropped while you were in the signer — try
-                      again with a fresh QR.
+                      We didn't get your approval. The connection may have
+                      dropped. Try again with a fresh QR code.
                     </p>
                     <button
                       type="button"
@@ -1005,7 +927,7 @@ export default function LoginScreen({ onLogin, embedded = false }) {
                 Generate QR code
               </button>
               <p className="text-[11px] text-[var(--muted,#6b5a3e)] text-center max-w-[260px]">
-                Click to open a one-time NIP-46 signer invite.
+                Makes a one-time code to scan with your login app.
               </p>
             </div>
           )}
@@ -1017,7 +939,7 @@ export default function LoginScreen({ onLogin, embedded = false }) {
         <div className="space-y-3">
           <div className="space-y-1">
             <label htmlFor="bunker-input" className="block text-xs text-[var(--muted,#6b5a3e)]">
-              Paste your bunker:// connection string
+              Paste the login code from your app (starts with bunker://)
             </label>
             <input
               id="bunker-input"
@@ -1035,14 +957,14 @@ export default function LoginScreen({ onLogin, embedded = false }) {
             />
           </div>
           <p className="text-xs text-[var(--muted,#6b5a3e)] leading-relaxed">
-            Generate a connection string from Nsec.app or any NIP-46 bunker, then paste it here.
+            You can get this code from Amber, Nsec.app or another Nostr login app.
           </p>
           <button
             onClick={loginWithBunker}
             disabled={loading || !bunkerValue.trim()}
             className="w-full py-3 px-4 rounded-lg bg-[var(--modal-field,#fffdf7)] hover:bg-[var(--modal-inset,#f1e8d2)] disabled:opacity-40 disabled:cursor-not-allowed text-[var(--ink,#2d2010)] font-medium transition-colors border border-[var(--modal-line,#d4c4a0)]"
           >
-            {loading ? 'Connecting...' : 'Login with Bunker'}
+            {loading ? 'Connecting...' : 'Log in with code'}
           </button>
           {loading && loadingStep && (
             <p className="text-xs text-[var(--brand-d,#d97b0e)] flex items-center gap-1.5 leading-snug">
@@ -1069,11 +991,10 @@ export default function LoginScreen({ onLogin, embedded = false }) {
         <div className="text-center">
           <img src="/assets/yata-logo.png" alt="YATA" className="h-14 w-14 mx-auto rounded-full" />
           {/* The reader pressed a button reading "Log in", so this says the
-              same thing. The methods below still name themselves honestly —
-              extension, key, Nostr Connect — because those ARE what they are;
-              the vocabulary rule is about the way in, not about hiding the
-              mechanism from someone already looking at it. */}
+              same thing. The methods below are in plain words too (Josh, 2026-12-22):
+              "login app" and "login code", never signer, bunker or NIP-46. */}
           <h2 className="mt-3 text-lg font-semibold text-[var(--ink,#2d2010)] font-[family-name:var(--font-display,'IM_Fell_English_SC',Georgia,serif)]">Log in to YATA</h2>
+          <p className="mt-1.5 text-xs text-[var(--muted,#6b5a3e)] leading-snug">Log in with a Nostr account. You don't need one to boost.</p>
         </div>
 
         {isMobile ? (
@@ -1084,15 +1005,11 @@ export default function LoginScreen({ onLogin, embedded = false }) {
                 <Divider />
               </>
             )}
-            {renderKeySection()}
-            <Divider />
             {renderNostrConnectSection()}
           </>
         ) : (
           <>
             {renderExtensionSection()}
-            <Divider />
-            {renderKeySection()}
             <Divider />
             {renderNostrConnectSection()}
           </>
@@ -1103,7 +1020,7 @@ export default function LoginScreen({ onLogin, embedded = false }) {
         {authUrl && (
           <div className="rounded-lg border border-[var(--brand,#f7931a)] bg-[var(--brand-tint,rgba(247,147,26,0.14))] p-3 text-center space-y-2">
             <p className="text-xs text-[var(--brand-dd,#a85500)]">
-              Your bunker is asking you to approve this connection.
+              Your login app is asking you to approve this login.
             </p>
             <a
               href={authUrl}
@@ -1114,7 +1031,7 @@ export default function LoginScreen({ onLogin, embedded = false }) {
               Open approval page
             </a>
             <p className="text-[11px] text-[var(--muted,#6b5a3e)] leading-relaxed">
-              Approve in the new tab, then return here. Login finishes automatically.
+              Approve it in the new tab, then come back here. We'll finish logging you in.
             </p>
           </div>
         )}

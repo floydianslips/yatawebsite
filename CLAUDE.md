@@ -138,6 +138,25 @@ fail silently if missed:
   (`feeds.py`); the tag always leads the comment. `scripts/test-show-keysend.mjs`
   and `bots/shared/test_feed_gate.py` (`test_website_keysend`) hold both.
 
+## "Pay with any wallet" on the show boost (lb-v175, 2026-12-22)
+
+Josh: "it is for the show, it can be from any wallet". Under the Boost button,
+an invoice as a QR code and an "Open in wallet" link, for a wallet that can't
+connect (Wallet of Satoshi). Show boosts only, and only while the whole boost
+goes to the show's one address (`canPayWithAnyWallet`; a Feature boost splits).
+Things that fail silently if missed:
+
+- **The 30078 is on a relay before the code is on the screen**
+  (`prepareShowInvoice`, payAllLegs.js), and no relay means no code. The donor
+  may pay and never come back, and the bots skip a payment with no 30078.
+- **"Paid" comes only from the invoice's LUD-21 verify URL**
+  (`invoiceWatch.js`, `AnyWalletInvoice.jsx`), which getalby.com returns. The
+  paid boost then goes through `submitBoost` with `PAID_ELSEWHERE_WALLET`,
+  which sends nothing, so the note and receipt are the usual ones (receipt
+  `wallet` = `invoice`). Closed early: no receipt, and the bots post the note.
+- **Waiting is never an in-flight boost**: that arms a beforeunload prompt on
+  the tap that opens the wallet app. `scripts/test-any-wallet.mjs` holds all this.
+
 ## Pausing the site's boost notes (lb-v158, 2026-12-17)
 
 Josh: "can the nostr posting be paused while trying to sort out helipad?"
@@ -199,7 +218,12 @@ fixes, ported to YATA on 2026-12-15. Things that fail silently if missed:
   (kept one release for a page script cached from before; delete it after);
   `getUser()` and `onChange` give a frozen `{ pubkey, npub, profile }` copy
   (`publicUser`, through `pageListeners`), because the NDKUser's
-  `.ndk.signer` holds the nsec or the NIP-46 client secret. The widget's own
+  `.ndk.signer` holds the NIP-46 client secret. **There is no nsec login**
+  (Josh, 2026-12-22, lb-v175): the login screen offers an extension or a
+  signer app only. Don't port upstream's paste-a-key option back. The wallet and
+  login screens speak plainly (Josh, same day): "connection code", "login app",
+  "login code", never NWC, signer or NIP-anything. The wallet steps name only
+  wallets that can hand out a connection code. The widget's own
   components (`useSharedUser`, through `listeners`) keep the NDKUser: they
   read stub flags off it, and handing them the copy made a restoring
   session look signed in (the Coordinator's predeploy check). Pages use

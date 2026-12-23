@@ -132,7 +132,7 @@ export default function IdentityDropdown({
 
       {/* Wallet section */}
       <div className="px-4 py-3 border-b border-[var(--modal-line,#d4c4a0)] space-y-2">
-        <p className="text-[11px] text-[var(--muted,#6b5a3e)] uppercase tracking-wide">⚡ Lightning Wallet</p>
+        <p className="text-[11px] text-[var(--muted,#6b5a3e)] uppercase tracking-wide">⚡ Wallet</p>
         {/* `remembered` = a browser extension this user already enabled here,
             still installed, not yet engaged this page load (we no longer prod
             it before the user asks — see wallet.prewarm). It engages on the
@@ -193,7 +193,7 @@ export default function IdentityDropdown({
               onClick={() => { onClose(); onConnectWallet() }}
               className="w-full px-3 py-2 rounded-lg bg-[var(--brand-dd,#a85500)] hover:bg-[var(--brand-ddd,#8a4500)] text-xs font-medium text-white transition-colors"
             >
-              Connect Lightning Wallet
+              Connect a wallet
             </button>
           </>
         )}

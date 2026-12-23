@@ -316,7 +316,7 @@ export async function prewarm(currentUser) {
   // behind it). Defer it: getStatus() reports the blob as `remembered`
   // so the identity dot stays lit, and the first boost tap runs the
   // unlock through ensureReady() with a real gesture behind it. Other
-  // signer kinds (nsec, NIP-46 bunker) don't touch the extension, so
+  // signer kinds (NIP-46 bunker) don't touch the extension, so
   // they still warm eagerly.
   if (getNDK()?.signer instanceof NDKNip07Signer) return false
   try {

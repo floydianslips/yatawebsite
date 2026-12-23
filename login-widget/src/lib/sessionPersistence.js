@@ -35,8 +35,7 @@ function isHex64(s) {
 // dumps, not active XSS — the asymmetric improvement isn't worth the
 // complexity until we have a concrete need.
 //
-// nsec logins are deliberately NOT persisted — the LoginScreen warns the key
-// is in-memory only. The site's "no npub-only mode" choice means there is no
+// There is no nsec login (removed 2026-12-22, Josh). The site's "no npub-only mode" choice means there is no
 // read-only flow: you're either logged in with a usable signer or anonymous.
 
 const SESSION_KEY = 'lb_nostr_session'
