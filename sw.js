@@ -364,7 +364,10 @@
 // Bump evicts the cached widget bundle that still shows the field. Same version: the
 // wallet and login screens in plain words, with "New to this? Get a wallet" steps, and
 // "Pay with any wallet" on the show boost (an invoice as a QR code).
-const VERSION = 'lb-v175';
+// lb-v176 (2026-12-22): "Pay with any wallet" on episode boosts too (Josh), where the
+// episode pays only the show. Bump evicts the cached widget bundle. Same version: ready
+// for the Splits wallet (episodes that share their boosts), off until it has an address.
+const VERSION = 'lb-v176';
 const STATIC_CACHE = `${VERSION}-static`;
 const HTML_CACHE = `${VERSION}-html`;
 const WIDGET_CACHE = `${VERSION}-widgets`;

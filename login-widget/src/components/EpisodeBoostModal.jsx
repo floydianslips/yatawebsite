@@ -129,6 +129,7 @@ export default function EpisodeBoostModal({
                 onRequestSignIn={onRequestSignIn}
                 onRequestWallet={onRequestWallet}
                 allowVoice
+                allowAnyWallet
               />
             ) : (
               <p className="text-sm text-[var(--muted,#6b5a3e)]">Preparing recipients…</p>

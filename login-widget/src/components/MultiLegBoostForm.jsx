@@ -42,7 +42,7 @@ import { setBoostModalProgressVisible } from '../lib/boostModalSignal.js'
 import { detectBrowser, detectWalletProvider } from '../lib/clientInfo.js'
 import {
   presignAllowlistedLegs, newBoostSession,
-  canPayWithAnyWallet, prepareShowInvoice, PAID_ELSEWHERE_WALLET,
+  anyWalletPayee, prepareShowInvoice, PAID_ELSEWHERE_WALLET,
 } from '../lib/payAllLegs.js'
 import { shouldPublishMetadata } from '../lib/recipientOverrides.js'
 import BoostExpectations from './BoostExpectations.jsx'
@@ -90,8 +90,9 @@ export default function MultiLegBoostForm({
   // The voice message (components/VoiceRecorder.jsx). Show and episode boosts
   // only, as upstream: the Feature boost leaves it off.
   allowVoice = false,
-  // Offer "Pay with any wallet". The show boost only (Josh, 2026-12-22), and
-  // even there only when the whole boost goes to the show's own address.
+  // Offer "Pay with any wallet". Show boosts, and episode boosts since lb-v176
+  // (Josh, 2026-12-22). An episode that shares its boosts pays the Splits
+  // wallet, once there is one (anyWalletPayee).
   allowAnyWallet = false,
 }) {
   // Cancellation flag for the presign step. Set true when the form's
@@ -570,16 +571,17 @@ export default function MultiLegBoostForm({
     return sats
   }
 
-  const anyWallet = allowAnyWallet && canPayWithAnyWallet(splitsBundle?.recipients)
+  const anyWallet = allowAnyWallet
+    ? anyWalletPayee(splitsBundle?.recipients, episodeMeta?.number) : null
 
   async function handleAnyWallet() {
     const sats = readSats()
-    if (sats == null) return
+    if (sats == null || !anyWallet) return
     // A wallet connecting now must not also pay this boost.
     setAwaitingWallet(false)
     await runBoost({
-      recipients: splitsBundle.recipients,
-      totalWeight: splitsBundle.totalWeight,
+      recipients: anyWallet.recipients,
+      totalWeight: anyWallet.recipients.reduce((n, r) => n + r.splitWeight, 0),
       totalSats: sats,
       includeShare: true,
       viaInvoice: true,
@@ -1040,6 +1042,11 @@ export default function MultiLegBoostForm({
         >
           Pay with any wallet
         </button>
+      )}
+      {anyWallet?.shared && (
+        <p className="text-[11px] text-[var(--muted,#6b5a3e)] leading-snug text-center">
+          With any wallet, your boost is paid to the show, which passes on each guest’s share.
+        </p>
       )}
     </>
   )

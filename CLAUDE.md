@@ -138,12 +138,15 @@ fail silently if missed:
   (`feeds.py`); the tag always leads the comment. `scripts/test-show-keysend.mjs`
   and `bots/shared/test_feed_gate.py` (`test_website_keysend`) hold both.
 
-## "Pay with any wallet" on the show boost (lb-v175, 2026-12-22)
+## "Pay with any wallet" on show and episode boosts (lb-v175, episodes lb-v176, 2026-12-22)
 
 Josh: "it is for the show, it can be from any wallet". Under the Boost button,
 an invoice as a QR code and an "Open in wallet" link, for a wallet that can't
-connect (Wallet of Satoshi). Show boosts only, and only while the whole boost
-goes to the show's one address (`canPayWithAnyWallet`; a Feature boost splits).
+connect (Wallet of Satoshi). Offered only while the whole boost goes to the
+show's one address (`canPayWithAnyWallet`), or to the Splits wallet (next
+section). A Feature boost never offers it. Episodes whose feed value block pays
+someone else (1, 2, 21, 22 and 23 on 2026-12-22) show no button until there is
+a Splits wallet.
 Things that fail silently if missed:
 
 - **The 30078 is on a relay before the code is on the screen**
@@ -156,6 +159,32 @@ Things that fail silently if missed:
   `wallet` = `invoice`). Closed early: no receipt, and the bots post the note.
 - **Waiting is never an in-flight boost**: that arms a beforeunload prompt on
   the tap that opens the wallet app. `scripts/test-any-wallet.mjs` holds all this.
+
+## Splits: one code on an episode that shares its boosts (lb-v176, 2026-12-23)
+
+Josh: "is there any way to split them?", then "a hard stop so nobody else can
+break in and spend more?". The QR code pays the WHOLE boost to an Alby Hub
+sub-wallet, "Splits", and `bots/splits/splits.py` pays each guest from it, then
+moves the rest to the show. Setup and commands: `bots/splits/README.md`. **Off
+until both are set:** `SPLITS_APP_ID` (`bots/shared/feeds.py`, on the server
+first) and `SPLITS_LN_ADDRESS` (`recipientOverrides.js`, then rebuild);
+`test-any-wallet.mjs` fails on the address without the id. Things that fail
+silently if missed:
+
+- **The bot's connection is the Splits sub-wallet's own**, never the show's:
+  that wallet's balance is the hard stop. The bot also refuses a payment whose
+  `metadata.app_id` is not `SPLITS_APP_ID`.
+- **Who and how much come from the feed and the wallet**, never the comment,
+  the 30078 or the boost record, which the payer writes. The `YATAEpNNN` tag
+  only picks which episode's split applies.
+- **⚠️ `--pay` moves real sats** and also needs `SPLITS_LIVE=yes`. The ledger is
+  saved before each send; an uncertain send is never repeated (`--mark-paid` /
+  `--mark-unpaid`); no boost sends out more than it brought in, counting Alby
+  Hub's fee reserve (1%, at least 10 sats) for every payment still unsettled.
+- **One boost, one row.** `classify_lb_tx` reads a boost in Splits as exactly
+  what landed (`is_splits_tx`). The show's share must never carry a `YATAEp`
+  tag or an `rss::payment` link, or it becomes a second boost.
+  `test_splits.py` and `test_feed_gate.py` hold these.
 
 ## Pausing the site's boost notes (lb-v158, 2026-12-17)
 

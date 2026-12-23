@@ -30,6 +30,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import boost_formatter as bf  # noqa: E402
+import feeds  # noqa: E402
 
 FAILURES = []
 
@@ -620,13 +621,51 @@ def test_website_keysend():
         bf.safe_get = real_get
 
 
+# ── 11. a QR boost paid whole into the Splits sub-wallet (2026-12-23) ────────
+def test_splits_wallet():
+    print("splits sub-wallet")
+    real_get, real_id = bf.safe_get, feeds.SPLITS_APP_ID
+    bf.safe_get = _no_network
+    ph = "51" * 32
+    desc = "YATAEp028 | rss::payment::boost https://youarethealgo.com/boostagram/" + "a" * 32 + " | From: Josh | hi"
+    tx = {"type": "incoming", "state": "settled", "appId": 77, "amount": 1_000_000,
+          "description": desc, "paymentHash": ph, "settledAt": "2026-12-23T12:00:00Z"}
+
+    def cache_with(total):
+        c = _offline_cache()
+        c["kind_30078"][ph] = {"content": "hi", "tags": [
+            ["d", ph], ["sender", ""], ["amount", str(total)], ["amount_total", str(total)],
+            ["boost_session", "sess-sp"], ["item_guid", "guid-028"]]}
+        c["kind_30078_by_d"]["sess-sp"] = []
+        return c
+    try:
+        feeds.SPLITS_APP_ID = None
+        check("unregistered: ignored like any other wallet", bf.classify_lb_tx(tx, cache_with(1_000_000)) is None)
+        feeds.SPLITS_APP_ID = 77
+        info = bf.classify_lb_tx(tx, cache_with(1_000_000))
+        check("registered: one website boost, for the whole amount",
+              info is not None and info["source"] == "website" and info["total_sats"] == 1000
+              and info["our_sats"] == 1000 and info["episode_number"] == "028" and info["message"] == "hi")
+        info = bf.classify_lb_tx(tx, cache_with(2_500_000))
+        check("a 30078 claiming more than landed is not believed", info["total_sats"] == 1000)
+        for d in ("YATA splits, ep 28: the show's share", "", "hello"):
+            for app in (35, 77):
+                move = dict(tx, appId=app, amount=660_000, description=d, descriptionHash="cd" * 32,
+                            paymentHash="52" * 32)
+                c = _offline_cache()
+                c["kind_30078"]["52" * 32] = None
+                check(f"no second boost from {d!r} in wallet {app}", bf.classify_lb_tx(move, c) is None)
+    finally:
+        bf.safe_get, feeds.SPLITS_APP_ID = real_get, real_id
+
+
 def main():
     for t in (test_feed_verdict, test_host_matching, test_unknown_host_feed,
               test_classify_dispatch, test_no_substring_host_dispatch,
               test_registry, test_wallet_gate, test_unrouted_records,
               test_boost_session, test_podhome_move,
               test_episode_page_link, test_extract_episode_number,
-              test_episode_number_by_guid, test_website_keysend):
+              test_episode_number_by_guid, test_website_keysend, test_splits_wallet):
         t()
         print()
     if FAILURES:

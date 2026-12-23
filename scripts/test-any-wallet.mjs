@@ -67,7 +67,48 @@ ok('the boost reaches the queue only once the invoice is settled')
 assert.match(form, /setAwaitingWallet\(false\)\n    await runBoost\(\{[\s\S]{0,260}viaInvoice: true/)
 ok('a wallet connecting later cannot pay the same boost again')
 assert.match(src('components/BoostModal.jsx'), /allowAnyWallet=\{!feature\}/)
-assert.equal(/allowAnyWallet/.test(src('components/EpisodeBoostModal.jsx')), false)
-ok('offered on the show boost only')
+assert.match(src('components/EpisodeBoostModal.jsx'), /^ +allowAnyWallet$/m)
+assert.match(form, /const anyWallet = allowAnyWallet\n    \? anyWalletPayee\(splitsBundle\?\.recipients, episodeMeta\?\.number\) : null/)
+ok('offered on show and episode boosts, never on a Feature boost')
+
+// Who the code pays, run for real on the shapes the feed has (payAllLegs.js
+// imports the wallets, so the functions are lifted out of it).
+const overrides = src('lib/recipientOverrides.js')
+const lift = (text, name) => new RegExp(`export (function ${name}\\([\\s\\S]*?\\n\\})\\n`).exec(text)[1]
+const allow = /META_PUBLISH_ALLOWLIST = (new Set\(\[[\s\S]*?\]\))/.exec(overrides)[1]
+const payeeWith = (splits) => new Function(`const SPLITS_LN_ADDRESS = ${JSON.stringify(splits)}
+  const META_PUBLISH_ALLOWLIST = ${allow}
+  ${lift(overrides, 'shouldPublishMetadata')}; ${lift(pay, 'canPayWithAnyWallet')}; ${lift(pay, 'anyWalletPayee')}
+  return { payee: anyWalletPayee, can: canPayWithAnyWallet }`)()
+const show = { type: 'lnaddress', address: 'yatapermanerd@getalby.com', splitWeight: 99 }
+const guest = { type: 'lnaddress', address: 'guest@example.com', splitWeight: 33 }
+const node = { type: 'node', address: '03' + 'a'.repeat(64), splitWeight: 1 }
+const SPLITS = 'splits-test@getalby.com'
+for (const s of ['', SPLITS]) {
+  const got = payeeWith(s).payee([show], 24)
+  assert.deepEqual(got, { recipients: [show], shared: false })
+}
+ok('a boost that is all the show\'s pays the show, with or without a Splits wallet')
+for (const r of [[show, guest], [show, node], [guest], [node], [], null, undefined]) assert.equal(payeeWith('').payee(r, 22), null)
+ok('with no Splits wallet, an episode that shares its boosts has no button')
+const { payee, can } = payeeWith(SPLITS)
+const shared = payee([show, guest, node], 22)
+assert.equal(shared.shared, true)
+assert.deepEqual(shared.recipients.map((r) => r.address), [SPLITS])
+assert.equal(can(shared.recipients), true)
+ok('with one, the whole boost goes there in one code, and the form says so')
+for (const n of [null, undefined, '', 0, -1, 'x', 2.5]) assert.equal(payee([show, guest], n), null)
+ok('never without an episode number: the bot would have no split to follow')
+assert.match(form, /anyWallet\?\.shared && \([\s\S]{0,200}passes on each guest/)
+assert.match(form, /recipients: anyWallet\.recipients/)
+assert.equal((pay + form).match(/SPLITS_LN_ADDRESS/g).length, 3)
+ok('nothing but that button pays the Splits wallet')
+
+// Off or fully on: the address here and the wallet id the bots read go
+// together, or boosts are paid that no bot counts.
+const address = /SPLITS_LN_ADDRESS = '([^']*)'/.exec(overrides)[1]
+const appId = /^SPLITS_APP_ID = (.+)$/m.exec(readFileSync(new URL('../bots/shared/feeds.py', import.meta.url), 'utf8'))[1]
+assert.ok(address === '' || (/^[a-z0-9._-]+@getalby\.com$/.test(address) && /^\d+$/.test(appId)), 'set SPLITS_APP_ID in feeds.py first')
+ok(address ? 'the Splits wallet is set on both sides' : 'the Splits wallet is not set up yet: button off on those episodes')
 
 console.log(`\n${n} passed`)

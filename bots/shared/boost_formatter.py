@@ -38,7 +38,7 @@ from untrusted_text import sanitize_untrusted, sanitize_name, APP_NAME_CHARS, TI
 # wallets feed this show's pipeline. Every feed-identity constant in this module
 # is a view onto feeds.LB, so a show is described in exactly one place.
 from feeds import (  # noqa: F401 — re-exported for callers and tests
-    LB, FEEDS, feed_verdict, identify_feed, is_ingest_tx,
+    LB, FEEDS, feed_verdict, identify_feed, is_ingest_tx, is_splits_tx,
     FEED_MATCH, FEED_OTHER, FEED_ABSENT, _norm_feed_url, _norm_feed_id,
 )
 
@@ -1643,6 +1643,19 @@ def classify_lb_tx(tx, cache=None):
             record_unrouted(cache, tx, "wallet",
                             f"appId {tx.get('appId')!r} is not an ingest wallet for {LB.slug}")
         return None
+
+    # The Splits sub-wallet takes website boosts by invoice and nothing else,
+    # each one whole: what landed IS the boost, whatever the payer's 30078 or
+    # receipt claims.
+    if is_splits_tx(tx):
+        m = LB_WEBSITE_RE.match(desc.strip())
+        info = m and _classify_website(tx, m.group(1), payment_hash, settled_at, our_msats, cache)
+        if not info:
+            return None
+        sats = round(our_msats / 1000)
+        info.update(total_msats=our_msats, total_sats=sats, intended_sats=sats, legs_failed=0,
+                    uncertain_sats=0, divisor=1.0, amount_method="splits wallet (whole boost)")
+        return info
 
     # The site's own keysend leg first: Hub sets a keysend's description to
     # the boostagram's message, which is the donor's text and must not steer

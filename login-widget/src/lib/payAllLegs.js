@@ -65,7 +65,7 @@ import {
   publishSignedBoostagram,
 } from './boostagram.js'
 import { formatEpisodeComment, formatBoostComment, truncateComment } from './episodeData.js'
-import { shouldPublishMetadata, resolveNodeRecipients } from './recipientOverrides.js'
+import { shouldPublishMetadata, resolveNodeRecipients, SPLITS_LN_ADDRESS } from './recipientOverrides.js'
 import { isCleanPaymentDecline } from './utils.js'
 import { walletCanKeysend, noteKeysendUnsupported, nodePubkeyOf, lookupKeysendTarget } from './keysendLookup.js'
 import { buildBoostagram, toTlvHex, toWeblnRecords, randomPreimageHex } from './externalBoostagram.js'
@@ -365,6 +365,23 @@ async function signLegMetadata({ paymentHash, leg, donorNpub, message, pageUrl, 
 export function canPayWithAnyWallet(recipients) {
   return Array.isArray(recipients) && recipients.length === 1
     && recipients[0]?.type === 'lnaddress' && shouldPublishMetadata(recipients[0].address)
+}
+
+/**
+ * Who the one code pays: `{ recipients, shared }`, or null for no button.
+ * The show itself when the boost is all the show's. When the episode shares
+ * its boosts, the Splits wallet, which the splitter bot pays everyone out of
+ * (`shared`: the form says so). Only an episode has a published split for the
+ * bot to follow, so a show-level boost never goes there.
+ */
+export function anyWalletPayee(recipients, episodeNumber) {
+  if (canPayWithAnyWallet(recipients)) return { recipients, shared: false }
+  const n = Number(episodeNumber)
+  if (!SPLITS_LN_ADDRESS || !Number.isInteger(n) || n < 1 || !recipients?.length) return null
+  return {
+    recipients: [{ name: 'Everyone on this episode', address: SPLITS_LN_ADDRESS, type: 'lnaddress', splitWeight: 100 }],
+    shared: true,
+  }
 }
 
 /**

@@ -98,6 +98,20 @@ class Feed:
 # wins); our own show goes first.
 # ─────────────────────────────────────────────────────────────────────────────
 
+# The Alby Hub id of the "Splits" sub-wallet (bots/splits): on an episode that
+# splits its boosts, a boost paid with one QR code lands there WHOLE, and the
+# splitter passes the shares on. None until Josh has made the wallet; its id is
+# the 696969 value in getalby.com/.well-known/keysend/<its address's name>.
+# The show's part then moves on to wallet 35 as a plain payment with no boost
+# tag, which nothing below counts: one boost, one row, one note.
+SPLITS_APP_ID = None
+SHOW_APP_IDS = frozenset({35})
+
+
+def is_splits_tx(tx):
+    return SPLITS_APP_ID is not None and tx.get("appId") == SPLITS_APP_ID
+
+
 LB = Feed(
     slug="localbitcoiners",
     title="YATA - You Are The Algorithm",   # the feed's <title>, exactly
@@ -265,5 +279,7 @@ def is_ingest_tx(tx, feed):
     wallets. `appId` is None for a keysend that reached the node with no app
     attached; a registry entry lists None explicitly when it wants those."""
     if feed.ours and tx.get("appId") in EXTRA_INGEST_APP_IDS:
+        return True
+    if feed is LB and is_splits_tx(tx):
         return True
     return tx.get("appId") in feed.ingest_app_ids
