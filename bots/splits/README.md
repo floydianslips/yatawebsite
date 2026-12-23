@@ -43,13 +43,39 @@ last step.
    `python3 bots/splits/splits.py`.
 6. **Site:** set `SPLITS_LN_ADDRESS` in
    `login-widget/src/lib/recipientOverrides.js`, rebuild, bump `sw.js`, deploy.
-7. **First boost:** pay one, read the dry run, then add `SPLITS_LIVE=yes` and
-   run `--pay --limit 1` until it is done. Then the timer:
+7. **First boost:** pay one, read the dry run, then pay by hand with the
+   setting on for that one command:
 
-       */5 * * * * cd $HOME/yatawebsite && .venv/bin/python bots/splits/splits.py --pay >> $HOME/splits.log 2>&1
+       SPLITS_LIVE=yes .venv/bin/python bots/splits/splits.py --pay --limit 1
 
-To stop it, remove `SPLITS_LIVE=yes`. To stop new boosts, empty
-`SPLITS_LN_ADDRESS` and deploy.
+8. **Timer** (the VPS has no cron). As root, two files in `/etc/systemd/system`:
+
+       # yata-splits.service
+       [Unit]
+       Description=YATA Splits: pay the guests' shares of QR boosts
+       Wants=network-online.target
+       After=network-online.target
+       [Service]
+       Type=oneshot
+       User=yata
+       WorkingDirectory=/home/yata/yatawebsite
+       Environment=SPLITS_LIVE=yes
+       ExecStart=/home/yata/yatawebsite/.venv/bin/python bots/splits/splits.py --pay
+
+       # yata-splits.timer
+       [Unit]
+       Description=Run YATA Splits every 5 minutes
+       [Timer]
+       OnCalendar=*:0/5
+       [Install]
+       WantedBy=timers.target
+
+   then `systemctl daemon-reload && systemctl enable --now yata-splits.timer`.
+   Its log is `journalctl -u yata-splits`. The service shows as "failed" while
+   something needs a person (`--status`); the timer goes on running.
+
+To stop all payouts: `systemctl disable --now yata-splits.timer`. To stop new
+boosts, empty `SPLITS_LN_ADDRESS` and deploy.
 
 ⚠️ `state.json` is the only record of what was paid. It is not in git. Never
 delete it and `--init` again while boosts are waiting: the waiting ones would

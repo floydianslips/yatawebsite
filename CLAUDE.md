@@ -145,8 +145,7 @@ an invoice as a QR code and an "Open in wallet" link, for a wallet that can't
 connect (Wallet of Satoshi). Offered only while the whole boost goes to the
 show's one address (`canPayWithAnyWallet`), or to the Splits wallet (next
 section). A Feature boost never offers it. Episodes whose feed value block pays
-someone else (1, 2, 21, 22 and 23 on 2026-12-22) show no button until there is
-a Splits wallet.
+someone else (1, 2, 21, 22 and 23 on 2026-12-22) pay the Splits wallet (lb-v177).
 Things that fail silently if missed:
 
 - **The 30078 is on a relay before the code is on the screen**
@@ -165,9 +164,10 @@ Things that fail silently if missed:
 Josh: "is there any way to split them?", then "a hard stop so nobody else can
 break in and spend more?". The QR code pays the WHOLE boost to an Alby Hub
 sub-wallet, "Splits", and `bots/splits/splits.py` pays each guest from it, then
-moves the rest to the show. Setup and commands: `bots/splits/README.md`. **Off
-until both are set:** `SPLITS_APP_ID` (`bots/shared/feeds.py`, on the server
-first) and `SPLITS_LN_ADDRESS` (`recipientOverrides.js`, then rebuild);
+moves the rest to the show. Setup and commands: `bots/splits/README.md`. The
+wallet is yatasplits@getalby.com, Hub id 64: `SPLITS_LN_ADDRESS`
+(`recipientOverrides.js`; empty it and rebuild to take the button off those
+episodes) and `SPLITS_APP_ID` (`bots/shared/feeds.py`, on the server first);
 `test-any-wallet.mjs` fails on the address without the id. Things that fail
 silently if missed:
 

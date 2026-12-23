@@ -98,16 +98,15 @@ export const META_PUBLISH_ALLOWLIST = new Set([
 ])
 
 /**
- * The "Splits" sub-wallet's Lightning address (Josh, 2026-12-23), or '' until
- * he has made it. On an episode that shares its boosts, "Pay with any wallet"
+ * The "Splits" sub-wallet's Lightning address (Josh, 2026-12-23). On an episode that shares its boosts, "Pay with any wallet"
  * pays the whole boost here and bots/splits passes the shares on, by the
  * feed's own split. Nothing else on the site pays it.
  *
- * ⚠️ EMPTY MEANS NO BUTTON on those episodes. Fill it only once
- * `SPLITS_APP_ID` in bots/shared/feeds.py is set on the server and the bot
- * runs, or boosts are paid that no bot counts and nobody passes on.
+ * ⚠️ Empty it ('') to take the button off those episodes. While it is set,
+ * `SPLITS_APP_ID` in bots/shared/feeds.py must be set on the server and the
+ * bot running, or boosts are paid that no bot counts and nobody passes on.
  */
-export const SPLITS_LN_ADDRESS = ''
+export const SPLITS_LN_ADDRESS = 'yatasplits@getalby.com'
 
 export function shouldPublishMetadata(address) {
   if (typeof address !== 'string' || !address) return false
