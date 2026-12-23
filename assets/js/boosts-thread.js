@@ -49,6 +49,21 @@ import {
 // every boost note replies to). Until it exists the boost feeds show "No boosts yet".
 export const ROOT_NEVENT = 'nevent1qqsyd7j9cuvz3erm0zwcm387mgeddu7axtxh4fc6a0wdv5xd0c6mzscpr4mhxue69uhkummnw3ezucnfw33k76twv4ezuum0vd5kzmp0qgs0vgelv3u3jlckrc2frpvej0uzuzdyesup6aeuwjyguy36t3utchqrqsqqqqqpeygktw'
 
+// The same note as its raw signed event, so the wall can render when its file
+// lacks the root: the publisher only appends its own boost replies, and the
+// root gets in only when build_boost_wall.py has run. On 2026-12-23 a file with
+// 226 boosts and no root was thrown away, and /boosts said "No boosts yet".
+// Replace this together with ROOT_NEVENT.
+const ROOT_EVENT = {
+  id: '46fa45c71828e47b789d8dc4feda32d6f3dd32cd7aa71aebdcd650cd7e35b143',
+  pubkey: 'f6233f6479197f161e1491859993f82e09a4cc381d773c74888e123a5c78bc5c',
+  created_at: 1797357647,
+  kind: 1,
+  tags: [['t', 'YATA'], ['t', 'yata'], ['client', 'Amethyst']],
+  content: '#YATA boost board.',
+  sig: '364dc8c01ab6a8f4af066ff33aa8bcc5de01c2aa80d3dce44bd03046ad17284df637128fc89ad3ac0ae2d6743517aef74863cb52193d97e683512a1b99727d86',
+}
+
 // The show's own pubkey, read off the root nevent's author TLV rather than
 // restated as a second constant. A card whose shown note is the show's (the
 // bot's boost-board reply) keeps a plain author; every other author is a
@@ -913,9 +928,13 @@ async function fetchThreadFromBoostWall(rootId) {
     for (const m of meta.values()) {
       if (m.donorEvent && !donorOk.has(m.donorEvent.id)) m.donorEvent = null
     }
-    // No root means buildThread would return nothing renderable. Treat a
-    // rootless file as a failed fetch rather than as an empty wall.
-    if (!notes.some((ev) => ev.id === rootId)) return null
+    // buildThread needs the root. A file without it still holds the boosts, so
+    // add the root we ship; only a file with nothing usable is a failed fetch.
+    if (!notes.length) return null
+    if (!notes.some((ev) => ev.id === rootId)) {
+      if (ROOT_EVENT.id !== rootId || !verifyEvent(ROOT_EVENT)) return null
+      notes.push(ROOT_EVENT)
+    }
     return { notes, meta }
   } catch {
     return null

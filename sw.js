@@ -369,7 +369,9 @@
 // for the Splits wallet (episodes that share their boosts), off until it has an address.
 // lb-v177 (Josh): the Splits wallet has its address (yatasplits@getalby.com), so episodes
 // that share their boosts offer "Pay with any wallet" too. Bump evicts the cached bundle.
-const VERSION = 'lb-v177';
+// lb-v178 (2026-12-23): boosts-thread.js shows the boost wall when its file lacks the
+// thread's root note, instead of dropping every boost.
+const VERSION = 'lb-v178';
 const STATIC_CACHE = `${VERSION}-static`;
 const HTML_CACHE = `${VERSION}-html`;
 const WIDGET_CACHE = `${VERSION}-widgets`;
