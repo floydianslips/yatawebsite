@@ -100,11 +100,11 @@ class Feed:
 
 # The Alby Hub id of the "Splits" sub-wallet (bots/splits): on an episode that
 # splits its boosts, a boost paid with one QR code lands there WHOLE, and the
-# splitter passes the shares on. None until Josh has made the wallet; its id is
-# the 696969 value in getalby.com/.well-known/keysend/<its address's name>.
+# splitter passes the shares on. yatasplits@getalby.com; the id is the 696969
+# value in getalby.com/.well-known/keysend/yatasplits (read 2026-12-23).
 # The show's part then moves on to wallet 35 as a plain payment with no boost
 # tag, which nothing below counts: one boost, one row, one note.
-SPLITS_APP_ID = None
+SPLITS_APP_ID = 64
 SHOW_APP_IDS = frozenset({35})
 
 
