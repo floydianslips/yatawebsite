@@ -156,6 +156,8 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--per-show", type=int, default=3, help="latest full episodes to hear per show")
     ap.add_argument("--count-only", action="store_true", help="count what is already heard; hear nothing")
+    ap.add_argument("--only", action="append", metavar="NAME",
+                    help="this show only (repeatable); the others keep their last numbers")
     ap.add_argument("--model", default="large-v3-turbo", help="keep it the same as YATA's audio_pass.py")
     ap.add_argument("--device", default="auto", choices=["auto", "cuda", "cpu"])
     ap.add_argument("--compute-type", default="auto")
@@ -167,6 +169,8 @@ def main(argv=None):
     model = None
     shows = []
     for name, feed, how_many in load_shows():
+        if args.only and name.lower() not in {o.lower() for o in args.only}:
+            continue
         print(f"{name}: reading {feed}", flush=True)
         try:
             r = requests.get(feed, timeout=60, headers={"User-Agent": "YATA-Bots/1.0 (+https://youarethealgo.com)"})

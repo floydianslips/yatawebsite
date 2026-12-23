@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-22T15:21:23Z",
+ "generated_at": "2026-12-23T17:26:50Z",
  "model": "large-v3-turbo",
  "per_show": 3,
  "shows": [
@@ -196,6 +196,58 @@
    ]
   },
   {
+   "name": "Bowl After Bowl",
+   "feed": "https://feed.bowlafterbowl.com/feed.xml",
+   "ums": 950,
+   "uhs": 820,
+   "likes": 476,
+   "words": 180162,
+   "ums_per_100": 0.53,
+   "fillers_per_100": 0.79,
+   "episodes": [
+    {
+     "title": "Episode 473 ★ Already Left the Pokemon",
+     "date": "2026-12-23",
+     "ums": 180,
+     "uhs": 157,
+     "likes": 63,
+     "words": 29670
+    },
+    {
+     "title": "Episode 472 ★ We Was Christmas",
+     "date": "2026-12-16",
+     "ums": 162,
+     "uhs": 134,
+     "likes": 92,
+     "words": 31566
+    },
+    {
+     "title": "Episode 471 ★ What the Moistures Are",
+     "date": "2026-12-09",
+     "ums": 218,
+     "uhs": 190,
+     "likes": 103,
+     "words": 39789
+    },
+    {
+     "title": "Episode 470 ★ No Purple",
+     "date": "2026-12-02",
+     "ums": 207,
+     "uhs": 190,
+     "likes": 92,
+     "words": 36307
+    },
+    {
+     "title": "Episode 469 ★ One of my Nipples",
+     "date": "2026-11-25",
+     "ums": 183,
+     "uhs": 149,
+     "likes": 126,
+     "words": 42830
+    }
+   ]
+  },
+  {
    "name": "Bitcoin And",
    "feed": "https://serve.podhome.fm/rss/43a4f801-04a3-5897-bc32-9f905e163a36",
    "ums": 257,
@@ -228,6 +280,98 @@
      "uhs": 10,
      "likes": 7,
      "words": 8365
+    }
+   ]
+  },
+  {
+   "name": "SpaceTomatoes",
+   "feed": "https://feeds.fountain.fm/rA9Moeo6g2dpLEniySI7",
+   "ums": 1233,
+   "uhs": 688,
+   "likes": 210,
+   "words": 123299,
+   "ums_per_100": 1.0,
+   "fillers_per_100": 1.17,
+   "episodes": [
+    {
+     "title": "Free Thinking Orbits - Marsha Enright on Building Minds That Actually Think",
+     "date": "2026-12-18",
+     "ums": 46,
+     "uhs": 30,
+     "likes": 2,
+     "words": 10871
+    },
+    {
+     "title": "Growing Native Elderberries & Predicting Harvests Caroline Hegstrom of Taiga Farm & Seed",
+     "date": "2026-12-11",
+     "ums": 128,
+     "uhs": 77,
+     "likes": 11,
+     "words": 9898
+    },
+    {
+     "title": "No Rulers, Absolute Batman & Why Kids Should (Almost) Touch the Hot Stove",
+     "date": "2026-12-04",
+     "ums": 99,
+     "uhs": 79,
+     "likes": 31,
+     "words": 15765
+    },
+    {
+     "title": "Paid to Farm Every Day - Beau Carterâs Solar Grazing Empire",
+     "date": "2026-11-21",
+     "ums": 244,
+     "uhs": 105,
+     "likes": 16,
+     "words": 13404
+    },
+    {
+     "title": "Collapse Aware Not Black Pilled Christian from Unshadowed-IAF on Food Water and Control",
+     "date": "2026-11-06",
+     "ums": 163,
+     "uhs": 95,
+     "likes": 15,
+     "words": 14860
+    },
+    {
+     "title": "An Economist on Socialism, Bubbles, and Bailing Out - Dr. Doug Cardell",
+     "date": "2026-10-31",
+     "ums": 50,
+     "uhs": 27,
+     "likes": 11,
+     "words": 11886
+    },
+    {
+     "title": "22 Million Kids a Year - A Marine's 5-Page Fix for Family Courts",
+     "date": "2026-10-23",
+     "ums": 114,
+     "uhs": 66,
+     "likes": 13,
+     "words": 12114
+    },
+    {
+     "title": "No Guests Just Chaos | Space Tomatoes S3-EP16",
+     "date": "2026-10-17",
+     "ums": 109,
+     "uhs": 89,
+     "likes": 23,
+     "words": 12221
+    },
+    {
+     "title": "Life in Woke America with Author Joel Rakow, Secret Labs, and the Liberty Scorecard S3-EP15",
+     "date": "2026-10-09",
+     "ums": 164,
+     "uhs": 68,
+     "likes": 6,
+     "words": 9046
+    },
+    {
+     "title": "The War That Didn't Happen Herman Forwood on Twilight of Democracy and the Empathy Cliff S3-EP14",
+     "date": "2026-10-03",
+     "ums": 116,
+     "uhs": 52,
+     "likes": 82,
+     "words": 13234
     }
    ]
   },

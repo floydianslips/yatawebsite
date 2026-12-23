@@ -9,3 +9,5 @@ Local Bitcoiners | https://serve.podhome.fm/rss/56fbb1aa-da79-5e4b-bebc-3b934ab8
 Bitcoin And | https://serve.podhome.fm/rss/43a4f801-04a3-5897-bc32-9f905e163a36
 The Joe Rogan Experience | https://feeds.megaphone.fm/GLT1412515089
 Chad and Reeds Podcast | https://serve.podhome.fm/rss/7c6f7875-2b73-491e-b32c-e2c8d6e91d53 | all
+Bowl After Bowl | https://feed.bowlafterbowl.com/feed.xml | 5
+SpaceTomatoes | https://feeds.fountain.fm/rA9Moeo6g2dpLEniySI7 | 10
